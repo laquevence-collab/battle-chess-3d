@@ -41,9 +41,10 @@
     width: 100%;
     height: 100%;
     cursor: grab;
+    touch-action: none;
   }
   #canvasWrap:active { cursor: grabbing; }
-  #canvasWrap canvas { display: block; width: 100%; height: 100%; }
+  #canvasWrap canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 
   button, select { font: inherit; color: inherit; }
   button {
@@ -240,7 +241,7 @@
     overflow-x: hidden;
     box-shadow: 0 14px 36px rgba(0,0,0,.5);
   }
-  @media (max-width: 780px) {
+  @media (max-width: 900px) {
     #sidePanel {
       top: auto;
       left: 10px;
@@ -421,7 +422,7 @@
     border-radius: 8px;
     pointer-events: none;
   }
-  @media (max-width: 780px) { #hintPill { display: none; } }
+  @media (max-width: 900px) { #hintPill { display: none; } }
 
   /* Modales (Promoción, Victoria, Error sin conexión) */
   .modal-back {
@@ -507,10 +508,10 @@
   <div>
     <div style="font-size:11px;font-weight:700;color:var(--dim);margin-bottom:5px;">Colores de ejércitos</div>
     <div class="theme-grid" id="armyChips">
-      <button class="theme-chip" data-pal="classic"><span class="swatch-pair"><i style="background:#d6333f"></i><i style="background:#2563d9"></i></span><span>Clásico (Rojo/Azul)</span></button>
-      <button class="theme-chip active" data-pal="hall"><span class="swatch-pair"><i style="background:#f2e9d8"></i><i style="background:#593b8a"></i></span><span>Medieval (Marfil/Púrp.)</span></button>
-      <button class="theme-chip" data-pal="fireice"><span class="swatch-pair"><i style="background:#f26419"></i><i style="background:#2ec4e8"></i></span><span>Fuego y Hielo</span></button>
-      <button class="theme-chip" data-pal="forest"><span class="swatch-pair"><i style="background:#1f9d60"></i><i style="background:#8f1b32"></i></span><span>Bosque y Sombra</span></button>
+      <button class="theme-chip" data-pal="classic"><span class="swatch-pair"><i style="background:#a93e36"></i><i style="background:#2e527d"></i></span><span>Clásico (Rojo/Azul)</span></button>
+      <button class="theme-chip active" data-pal="hall"><span class="swatch-pair"><i style="background:#dcd0b6"></i><i style="background:#6f5499"></i></span><span>Medieval (Marfil/Púrp.)</span></button>
+      <button class="theme-chip" data-pal="fireice"><span class="swatch-pair"><i style="background:#b55526"></i><i style="background:#7ca2b8"></i></span><span>Fuego y Hielo</span></button>
+      <button class="theme-chip" data-pal="forest"><span class="swatch-pair"><i style="background:#426e49"></i><i style="background:#6e2433"></i></span><span>Bosque y Sombra</span></button>
     </div>
   </div>
   <div>
@@ -710,31 +711,31 @@
   };
   const LEVEL_NAMES = ["", "Principiante", "Intermedio", "Táctico"];
 
-  // 4 Paletas de ejércitos (estilo anime vibrante / cel-shading)
+  // 4 Paletas de ejércitos en tonos óleo/acrílico/gouache (orgánicos, sin aspecto neón)
   const PALETTES = {
     classic: {
       name: "Clásico Battle Chess",
       short: "Rojo/Azul",
-      w: { name: "Rojo", main: 0xd8323e, dark: 0x821722, light: 0xff6b72, trim: 0xf5cc58, cloth: 0xa81d2a, metal: 0xebf0f7, skin: 0xf7d2b2, stone: 0xd66d68, stoneDark: 0x803230, eye: 0xfff599, glow: 0xff7b4d, dot: "#d8323e" },
-      b: { name: "Azul", main: 0x2563d9, dark: 0x15357d, light: 0x69a4ff, trim: 0xe3ecfa, cloth: 0x1a46a3, metal: 0xd9e3f2, skin: 0xf0c9a8, stone: 0x5c84cc, stoneDark: 0x2c4678, eye: 0x8ef8ff, glow: 0x54c6ff, dot: "#2563d9" },
+      w: { name: "Terracota", main: 0xa93e36, dark: 0x69221d, light: 0xc86457, trim: 0xc9a04e, cloth: 0x822823, metal: 0xc8ced4, skin: 0xdcb08e, stone: 0xad6b62, stoneDark: 0x6b3a35, eye: 0xf2df8d, glow: 0xe68f4c, dot: "#a93e36" },
+      b: { name: "Prusia", main: 0x2e527d, dark: 0x1b324f, light: 0x5278a3, trim: 0xbec7d1, cloth: 0x213d61, metal: 0xb8c2cd, skin: 0xd6ac8e, stone: 0x56718c, stoneDark: 0x314254, eye: 0x9fd8e8, glow: 0x6fb3cf, dot: "#2e527d" },
     },
     hall: {
       name: "Clásico Medieval",
       short: "Marfil/Púrp.",
-      w: { name: "Marfil", main: 0xf2ead7, dark: 0xa39175, light: 0xfffdf5, trim: 0xebb64d, cloth: 0xc48b29, metal: 0xebe6dc, skin: 0xf7d2b2, stone: 0xd9cfb8, stoneDark: 0x8e7f65, eye: 0xffe873, glow: 0xffce54, dot: "#f2ead7" },
-      b: { name: "Obsidiana", main: 0x382d52, dark: 0x1e1730, light: 0x685691, trim: 0xa875ff, cloth: 0x5c3694, metal: 0xb1a8cc, skin: 0xe8c0a2, stone: 0x4b4166, stoneDark: 0x28213a, eye: 0xd6a6ff, glow: 0xb875ff, dot: "#8c5ce6" },
+      w: { name: "Marfil", main: 0xdcd0b6, dark: 0x8c7b60, light: 0xeae1cc, trim: 0xc49540, cloth: 0x9e712e, metal: 0xc9c4b8, skin: 0xdcb08e, stone: 0xc2b69e, stoneDark: 0x7c705b, eye: 0xf0d575, glow: 0xe8b954, dot: "#dcd0b6" },
+      b: { name: "Obsidiana", main: 0x3e344f, dark: 0x241d30, light: 0x625478, trim: 0x8c6bb5, cloth: 0x523775, metal: 0x9ea0b0, skin: 0xd1a98c, stone: 0x4f475e, stoneDark: 0x2d2738, eye: 0xc5a3eb, glow: 0x9d74cc, dot: "#6f5499" },
     },
     fireice: {
       name: "Reinos de Fuego y Hielo",
       short: "Fuego/Hielo",
-      w: { name: "Fuego", main: 0xf26419, dark: 0x992e08, light: 0xff9f45, trim: 0xffda54, cloth: 0xc93b12, metal: 0xffdfa8, skin: 0xf7cda8, stone: 0xd96b34, stoneDark: 0x7d3212, eye: 0xfff480, glow: 0xff8024, dot: "#f26419" },
-      b: { name: "Hielo", main: 0x29bce0, dark: 0x146582, light: 0x91efff, trim: 0xeaf6ff, cloth: 0x1c8eb3, metal: 0xdcf0fa, skin: 0xf0d6c2, stone: 0x6ac9de, stoneDark: 0x317082, eye: 0xffffff, glow: 0x70f3ff, dot: "#29bce0" },
+      w: { name: "Fuego", main: 0xb55526, dark: 0x6e2e11, light: 0xcf7c48, trim: 0xc7923c, cloth: 0x8f3718, metal: 0xcfb993, skin: 0xdab08c, stone: 0xb0663f, stoneDark: 0x69381f, eye: 0xf2d979, glow: 0xe38436, dot: "#b55526" },
+      b: { name: "Hielo", main: 0x7ca2b8, dark: 0x486475, light: 0xa6c4d4, trim: 0xc9d4db, cloth: 0x567b91, metal: 0xc0cbd1, skin: 0xd9bfb0, stone: 0x7a96a6, stoneDark: 0x495c66, eye: 0xe3f6ff, glow: 0x8bc7de, dot: "#7ca2b8" },
     },
     forest: {
       name: "Bosque y Sombra",
       short: "Bosque/Sombra",
-      w: { name: "Esmeralda", main: 0x1f9e60, dark: 0x105734, light: 0x5bd492, trim: 0xe5c967, cloth: 0x177848, metal: 0xe3efe6, skin: 0xf5cfb0, stone: 0x48a876, stoneDark: 0x245e40, eye: 0xddff99, glow: 0x57f29b, dot: "#1f9e60" },
-      b: { name: "Sombra", main: 0x871b32, dark: 0x450b18, light: 0xc73e59, trim: 0xe87387, cloth: 0x5c1121, metal: 0xb8a3aa, skin: 0xe6baa0, stone: 0x783241, stoneDark: 0x3d171f, eye: 0xff8ca2, glow: 0xff426b, dot: "#c73e59" },
+      w: { name: "Musgo", main: 0x426e49, dark: 0x26422b, light: 0x6b9470, trim: 0xb5a057, cloth: 0x315437, metal: 0xbec7be, skin: 0xd9b292, stone: 0x5e7d62, stoneDark: 0x364a38, eye: 0xd4e68e, glow: 0x76ba7e, dot: "#426e49" },
+      b: { name: "Vino", main: 0x6e2433, dark: 0x3d121b, light: 0x944354, trim: 0xb57682, cloth: 0x521824, metal: 0xa89aa0, skin: 0xcfa48c, stone: 0x6b3d46, stoneDark: 0x3b1f25, eye: 0xeb98a8, glow: 0xc95f75, dot: "#6e2433" },
     },
   };
 
@@ -742,59 +743,59 @@
   const SCENARIOS = {
     castle: {
       name: "Gran Salón del Castillo",
-      bg: 0x17120e, fog: 0x17120e, fogDensity: 0.020,
-      lightSq: ["#f2e6cf", "#b59a72"], darkSq: ["#69462f", "#362114"],
-      wood: 0x4a2f1e, trim: 0xd4a44e, trimEmissive: 0x000000, trimEmInt: 0,
-      floor: 0x241d18, pillar: 0x433932, banner: 0x8a2026,
-      flame: 0xffa63d, torchColor: 0xff9b38, torchInt: 0.72,
-      hemiSky: 0xfff0d6, hemiGround: 0x2b1e16, hemiInt: 0.42,
-      keyColor: 0xfff2dc, keyInt: 0.78,
-      rimColor: 0xaed0ff, rimInt: 0.48,
-      spotColor: 0xffe4ad,
+      bg: 0x191410, fog: 0x191410, fogDensity: 0.020,
+      lightSq: ["#dfd0b4", "#a38762"], darkSq: ["#61422e", "#332014"],
+      wood: 0x452d1d, trim: 0xb88f46, trimEmissive: 0x000000, trimEmInt: 0,
+      floor: 0x261f19, pillar: 0x423830, banner: 0x732326,
+      flame: 0xf29f46, torchColor: 0xed923b, torchInt: 0.60,
+      hemiSky: 0xebd9bc, hemiGround: 0x2b1f18, hemiInt: 0.31,
+      keyColor: 0xfae6c8, keyInt: 0.56,
+      rimColor: 0x99b8db, rimInt: 0.40,
+      spotColor: 0xf2d49e,
       crackEmissive: 0x000000, crackInt: 0,
-      outline: 0x0d101c,
+      outline: 0x241b16,
     },
     obsidian: {
       name: "Fortaleza de Obsidiana",
-      bg: 0x0b0f21, fog: 0x0b0f21, fogDensity: 0.022,
-      lightSq: ["#4d5d82", "#28344f"], darkSq: ["#1c1f2e", "#0e101a"],
-      wood: 0x1f2436, trim: 0x7a8bb5, trimEmissive: 0x3b1f6e, trimEmInt: 0.35,
-      floor: 0x121626, pillar: 0x23293d, banner: 0x4d2280,
-      flame: 0xc06bff, torchColor: 0xa855f7, torchInt: 0.48,
-      hemiSky: 0x9fc2ff, hemiGround: 0x19122b, hemiInt: 0.36,
-      keyColor: 0xc7deff, keyInt: 0.72,
-      rimColor: 0xc780ff, rimInt: 0.58,
-      spotColor: 0xd0b0ff,
-      crackEmissive: 0x492180, crackInt: 0.45,
-      outline: 0x060814,
+      bg: 0x0f1221, fog: 0x0f1221, fogDensity: 0.022,
+      lightSq: ["#4a5875", "#293347"], darkSq: ["#202330", "#11131c"],
+      wood: 0x212536, trim: 0x6f7ea3, trimEmissive: 0x301b57, trimEmInt: 0.32,
+      floor: 0x141826, pillar: 0x262b3d, banner: 0x43246b,
+      flame: 0xa66ee0, torchColor: 0x9359cf, torchInt: 0.46,
+      hemiSky: 0x8ea9d9, hemiGround: 0x1b152b, hemiInt: 0.27,
+      keyColor: 0xb8cde8, keyInt: 0.52,
+      rimColor: 0xad78d6, rimInt: 0.48,
+      spotColor: 0xc2a8e3,
+      crackEmissive: 0x43216e, crackInt: 0.42,
+      outline: 0x1c1a24,
     },
     garden: {
       name: "Jardín Imperial Anime",
-      bg: 0x86c5f2, fog: 0xbde0f7, fogDensity: 0.014,
-      lightSq: ["#f5f0e2", "#ccc3ad"], darkSq: ["#55995d", "#33663a"],
-      wood: 0x9c825f, trim: 0xe6be63, trimEmissive: 0x000000, trimEmInt: 0,
-      floor: 0x629e65, pillar: 0xe8e2d5, banner: 0x1d8a7a,
-      flame: 0xffe484, torchColor: 0xffd66b, torchInt: 0.85,
-      hemiSky: 0xdcf1ff, hemiGround: 0x5c804d, hemiInt: 0.52,
-      keyColor: 0xfff8e6, keyInt: 0.78,
-      rimColor: 0xffe699, rimInt: 0.42,
-      spotColor: 0xfff6d1,
+      bg: 0x88b8d6, fog: 0xb7d4e3, fogDensity: 0.015,
+      lightSq: ["#e3dbc8", "#b3aa96"], darkSq: ["#4f7f54", "#2f5234"],
+      wood: 0x856e51, trim: 0xc7a352, trimEmissive: 0x000000, trimEmInt: 0,
+      floor: 0x567d57, pillar: 0xcfc7b8, banner: 0x286e63,
+      flame: 0xf0d17d, torchColor: 0xe6c163, torchInt: 0.55,
+      hemiSky: 0xd4e5f0, hemiGround: 0x4b6940, hemiInt: 0.37,
+      keyColor: 0xf2e8d3, keyInt: 0.56,
+      rimColor: 0xe6cc8a, rimInt: 0.36,
+      spotColor: 0xf0e4bc,
       crackEmissive: 0x000000, crackInt: 0,
-      outline: 0x1a2233,
+      outline: 0x2b241f,
     },
     volcano: {
       name: "Volcán de Lava",
-      bg: 0x1f0a07, fog: 0x290c08, fogDensity: 0.023,
-      lightSq: ["#665451", "#3d2f2d"], darkSq: ["#261c1d", "#140d0e"],
-      wood: 0x241614, trim: 0xff5a24, trimEmissive: 0xff3c0d, trimEmInt: 0.85,
-      floor: 0x1c0d0b, pillar: 0x2e2120, banner: 0x8c1e0c,
-      flame: 0xff621f, torchColor: 0xff4514, torchInt: 1.05,
-      hemiSky: 0xffa67a, hemiGround: 0x4a120a, hemiInt: 0.38,
-      keyColor: 0xffcca3, keyInt: 0.74,
-      rimColor: 0xff6d2e, rimInt: 0.62,
-      spotColor: 0xffb380,
-      crackEmissive: 0xff3b0a, crackInt: 1.15,
-      outline: 0x120605,
+      bg: 0x1f0e0b, fog: 0x2b120d, fogDensity: 0.023,
+      lightSq: ["#5e4e4a", "#382c2a"], darkSq: ["#292020", "#171111"],
+      wood: 0x261816, trim: 0xd9562b, trimEmissive: 0xcc3814, trimEmInt: 0.72,
+      floor: 0x1f110f, pillar: 0x302422, banner: 0x732114,
+      flame: 0xed6a2d, torchColor: 0xe04a1f, torchInt: 0.85,
+      hemiSky: 0xeba180, hemiGround: 0x40160f, hemiInt: 0.28,
+      keyColor: 0xebc29d, keyInt: 0.54,
+      rimColor: 0xd96838, rimInt: 0.52,
+      spotColor: 0xebad81,
+      crackEmissive: 0xcf3811, crackInt: 0.92,
+      outline: 0x241411,
     },
   };
 
@@ -1255,23 +1256,55 @@
   // =========================================================================
   // 4. TEXTURAS PROCEDURALES (CanvasTexture — cero imágenes externas)
   // =========================================================================
-  function makeMarbleTex(base, vein, grainAlpha = 0.08) {
+  function makeMarbleTex(base, vein, grainAlpha = 0.065) {
     const c = document.createElement("canvas"); c.width = 256; c.height = 256;
     const ctx = c.getContext("2d");
     ctx.fillStyle = base; ctx.fillRect(0, 0, 256, 256);
-    for (let i = 0; i < 1600; i++) {
-      ctx.fillStyle = i % 2 ? `rgba(255,255,255,${grainAlpha})` : `rgba(0,0,0,${grainAlpha})`;
+
+    // Pinceladas orgánicas de óleo/gouache
+    ctx.lineCap = "round";
+    for (let s = 0; s < 140; s++) {
+      ctx.strokeStyle = s % 2 ? "rgba(255,248,235,0.08)" : "rgba(28,18,12,0.08)";
+      ctx.lineWidth = 8 + Math.random() * 18;
+      const sx = Math.random() * 256, sy = Math.random() * 256;
+      const ang = -0.35 + (Math.random() - 0.5) * 0.5;
+      const len = 28 + Math.random() * 52;
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(sx + Math.cos(ang) * len, sy + Math.sin(ang) * len);
+      ctx.stroke();
+    }
+
+    // Grano sutil de lienzo/papel
+    for (let i = 0; i < 1400; i++) {
+      ctx.fillStyle = i % 2 ? `rgba(255,248,232,${grainAlpha})` : `rgba(24,16,10,${grainAlpha})`;
       ctx.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
     }
-    ctx.strokeStyle = vein; ctx.globalAlpha = 0.24;
-    for (let v = 0; v < 9; v++) {
-      ctx.lineWidth = 1 + Math.random() * 2.8;
+
+    // Vetas suaves pintadas
+    ctx.strokeStyle = vein; ctx.globalAlpha = 0.28;
+    for (let v = 0; v < 8; v++) {
+      ctx.lineWidth = 1.2 + Math.random() * 3.0;
       ctx.beginPath();
       let x = Math.random() * 256, y = 0;
       ctx.moveTo(x, y);
       while (y < 256) { x += (Math.random() - 0.45) * 28; y += 18 + Math.random() * 22; ctx.lineTo(x, y); }
       ctx.stroke();
     }
+    ctx.globalAlpha = 1;
+
+    // Sombreado / desgaste pintado a mano en los bordes de cada casilla
+    const vig = ctx.createRadialGradient(128, 128, 66, 128, 128, 184);
+    vig.addColorStop(0, "rgba(0,0,0,0)");
+    vig.addColorStop(0.75, "rgba(28,18,12,0.06)");
+    vig.addColorStop(1, "rgba(22,14,10,0.28)");
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, 256, 256);
+
+    ctx.strokeStyle = "rgba(32,20,14,0.22)";
+    ctx.lineWidth = 6;
+    ctx.strokeRect(3, 3, 250, 250);
+
     const tex = new THREE.CanvasTexture(c);
     tex.encoding = THREE.sRGBEncoding;
     return tex;
@@ -1335,22 +1368,364 @@
 
   const SCROLL_TEX = makeScrollTex();
 
-  // Gradiente Cel-Shading de 3 pasos (sombra marcada, tono medio, luz plena)
+  // Textura procedural pintada a mano (pinceladas orgánicas + grano sutil, rango 0.86..1.0)
+  function makeHandPaintedTex() {
+    const c = document.createElement("canvas");
+    c.width = 256; c.height = 256;
+    const ctx = c.getContext("2d");
+    // Base neutra cálida (~0.95) para evitar blancos quemados
+    ctx.fillStyle = "rgb(242,240,236)";
+    ctx.fillRect(0, 0, 256, 256);
+
+    // Pinceladas orgánicas suaves entre 0.86 (219) y 1.0 (255)
+    ctx.lineCap = "round";
+    for (let i = 0; i < 320; i++) {
+      const lum = Math.round(219 + Math.random() * 36); // strictly 0.86..1.0
+      const warm = Math.round(Math.random() * 6);
+      ctx.strokeStyle = `rgba(${Math.min(255, lum + warm)},${lum},${Math.max(215, lum - warm)},0.34)`;
+      ctx.lineWidth = 4 + Math.random() * 14;
+      const x = Math.random() * 256, y = Math.random() * 256;
+      const ang = -0.6 + (Math.random() - 0.5) * 1.1;
+      const len = 18 + Math.random() * 44;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.quadraticCurveTo(
+        x + Math.cos(ang + 0.15) * len * 0.5,
+        y + Math.sin(ang + 0.15) * len * 0.5,
+        x + Math.cos(ang) * len,
+        y + Math.sin(ang) * len
+      );
+      ctx.stroke();
+    }
+
+    // Sutil trama de lienzo / papel gouache
+    for (let y = 0; y < 256; y += 3) {
+      const l = 224 + Math.round(Math.random() * 20);
+      ctx.fillStyle = `rgba(${l},${l},${l},0.08)`;
+      ctx.fillRect(0, y, 256, 1);
+    }
+    for (let x = 0; x < 256; x += 4) {
+      const l = 226 + Math.round(Math.random() * 20);
+      ctx.fillStyle = `rgba(${l},${l},${l},0.07)`;
+      ctx.fillRect(x, 0, 1, 256);
+    }
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.encoding = THREE.sRGBEncoding;
+    return tex;
+  }
+  const HAND_PAINTED_TEX = makeHandPaintedTex();
+
+  // Rampa Toon pictórica suave de 5 tonos (sombra profunda -> tono base -> luz cálida, sin blancos quemados)
   function makeToonGradient() {
     const data = new Uint8Array([
-      82,  82,  92,  255, // sombra marcada con toque frío
-      176, 176, 182, 255, // tono medio
-      255, 255, 255, 255, // luz plena
+      84,  78,  94,  255, // sombra profunda cálida/fría
+      128, 122, 132, 255, // sombra media
+      178, 174, 170, 255, // tono base gouache
+      218, 212, 200, 255, // luz cálida suave
+      242, 236, 224, 255, // realce aterciopelado (sin quemar a 255)
     ]);
-    const tex = new THREE.DataTexture(data, 3, 1, THREE.RGBAFormat);
-    tex.minFilter = THREE.NearestFilter;
-    tex.magFilter = THREE.NearestFilter;
+    const tex = new THREE.DataTexture(data, 5, 1, THREE.RGBAFormat);
+    tex.minFilter = THREE.LinearFilter;
+    tex.magFilter = THREE.LinearFilter;
     tex.generateMipmaps = false;
     tex.needsUpdate = true;
     return tex;
   }
   const TOON_GRADIENT = makeToonGradient();
-  const OUTLINE_MAT = new THREE.MeshBasicMaterial({ color: 0x0d101c, side: THREE.BackSide });
+  const OUTLINE_MAT = new THREE.MeshBasicMaterial({ color: 0x241b16, side: THREE.BackSide });
+
+  // =========================================================================
+  // GENERADOR DE CARAS ANIME / CEL-SHADING (CanvasTexture con caché por paleta)
+  // =========================================================================
+  const hexCss = (n) => "#" + n.toString(16).padStart(6, "0");
+  const faceTexCache = new Map();
+
+  function makeFaceTexture(type, palKey, color, variant = 0) {
+    const v = type === "p" ? (variant & 3) : 0;
+    const key = `${type}_${palKey}_${color}_${v}`;
+    if (faceTexCache.has(key)) return faceTexCache.get(key);
+
+    const P = PALETTES[palKey][color];
+    const c = document.createElement("canvas");
+    c.width = 256;
+    c.height = 256;
+    const ctx = c.getContext("2d");
+    const ink = "#111320";
+    const iris = hexCss(P.glow);
+    const eyeGlow = hexCss(P.eye);
+    const stone = hexCss(P.stone);
+    const stoneDark = hexCss(P.stoneDark);
+    const trim = hexCss(P.trim);
+    const skin = hexCss(P.skin);
+    const cloth = hexCss(P.cloth);
+
+    ctx.clearRect(0, 0, 256, 256);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    const drawSparkle = (x, y, r) => {
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    };
+
+    if (type === "p") {
+      // PEÓN: recluta novato simpático con 4 variaciones de cejas/boca
+      // Mejillas sonrojadas
+      ctx.fillStyle = "rgba(235, 110, 110, 0.38)";
+      ctx.beginPath(); ctx.ellipse(54, 152, 20, 11, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(202, 152, 20, 11, 0, 0, Math.PI * 2); ctx.fill();
+
+      // Ojos redondos grandes estilo anime
+      for (const ex of [82, 174]) {
+        ctx.fillStyle = "#ffffff";
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 8;
+        ctx.beginPath(); ctx.ellipse(ex, 118, 28, 32, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = iris;
+        ctx.beginPath(); ctx.ellipse(ex, 121, 16, 19, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = ink;
+        ctx.beginPath(); ctx.arc(ex, 123, 9.5, 0, Math.PI * 2); ctx.fill();
+        drawSparkle(ex - 9, 108, 7.5);
+        drawSparkle(ex + 9, 132, 4);
+      }
+
+      // Cejas y boca con variación (0..3)
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 10;
+      if (v === 0) {
+        // Determinación / susto + boca abierta "o"
+        ctx.beginPath(); ctx.moveTo(52, 82); ctx.lineTo(106, 68); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(204, 82); ctx.lineTo(150, 68); ctx.stroke();
+        ctx.fillStyle = "#7a1f2b";
+        ctx.beginPath(); ctx.ellipse(128, 180, 16, 20, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      } else if (v === 1) {
+        // Cejas caídas preocupadas + sonrisa nerviosa ondulada
+        ctx.beginPath(); ctx.moveTo(50, 74); ctx.lineTo(104, 86); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(206, 74); ctx.lineTo(152, 86); ctx.stroke();
+        ctx.lineWidth = 8;
+        ctx.beginPath();
+        ctx.moveTo(86, 178);
+        ctx.quadraticCurveTo(106, 166, 128, 178);
+        ctx.quadraticCurveTo(150, 190, 170, 176);
+        ctx.stroke();
+      } else if (v === 2) {
+        // Recluta decidido + dientes apretados + gota anime de sudor
+        ctx.beginPath(); ctx.moveTo(54, 68); ctx.lineTo(108, 86); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(202, 68); ctx.lineTo(148, 86); ctx.stroke();
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath(); ctx.roundRect ? ctx.roundRect(96, 166, 64, 24, 9) : ctx.rect(96, 166, 64, 24);
+        ctx.fill(); ctx.stroke();
+        ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(116, 166); ctx.lineTo(116, 190); ctx.moveTo(140, 166); ctx.lineTo(140, 190); ctx.stroke();
+        // Gota de sudor anime
+        ctx.fillStyle = "#8ee3ff"; ctx.strokeStyle = ink; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(222, 42); ctx.quadraticCurveTo(240, 72, 222, 82); ctx.quadraticCurveTo(204, 72, 222, 42); ctx.fill(); ctx.stroke();
+      } else {
+        // Sorprendido simpático + media sonrisa nerviosa
+        ctx.beginPath(); ctx.moveTo(54, 74); ctx.quadraticCurveTo(80, 52, 108, 72); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(202, 74); ctx.quadraticCurveTo(176, 52, 148, 72); ctx.stroke();
+        ctx.lineWidth = 8;
+        ctx.beginPath(); ctx.moveTo(96, 176); ctx.quadraticCurveTo(128, 196, 162, 168); ctx.stroke();
+        ctx.fillStyle = "#7a1f2b";
+        ctx.beginPath(); ctx.arc(128, 180, 10, 0, Math.PI); ctx.fill();
+      }
+
+    } else if (type === "r") {
+      // TORRE: rostro de piedra rudo y cuadrado (gólem), ceño muy fruncido, ojos brillantes y mandíbula apretada
+      ctx.fillStyle = stone;
+      ctx.fillRect(0, 0, 256, 256);
+      // Grietas toon
+      ctx.strokeStyle = stoneDark;
+      ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.moveTo(32, 30); ctx.lineTo(58, 72); ctx.lineTo(42, 104); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(212, 144); ctx.lineTo(192, 176); ctx.lineTo(220, 210); ctx.stroke();
+
+      // Hueco sombrío bajo el arco de piedra
+      ctx.fillStyle = "#17141f";
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 10;
+      ctx.beginPath();
+      ctx.moveTo(26, 76); ctx.lineTo(128, 102); ctx.lineTo(230, 76);
+      ctx.lineTo(226, 140); ctx.lineTo(128, 134); ctx.lineTo(30, 140); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      // Ojos pequeños feroces brillantes
+      for (const [ex, tilt] of [[84, 0.25], [172, -0.25]]) {
+        ctx.save(); ctx.translate(ex, 114); ctx.rotate(tilt);
+        ctx.fillStyle = eyeGlow;
+        ctx.beginPath(); ctx.ellipse(0, 0, 22, 11, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath(); ctx.arc(0, 0, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+
+      // Ceño muy fruncido (bloque de piedra en V)
+      ctx.fillStyle = stoneDark;
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 9;
+      ctx.beginPath();
+      ctx.moveTo(16, 46); ctx.lineTo(128, 88); ctx.lineTo(240, 46);
+      ctx.lineTo(232, 78); ctx.lineTo(128, 108); ctx.lineTo(24, 78); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      // Mandíbula apretada de piedra
+      ctx.fillStyle = stoneDark;
+      ctx.fillRect(52, 168, 152, 46);
+      ctx.strokeStyle = ink; ctx.lineWidth = 9;
+      ctx.strokeRect(52, 168, 152, 46);
+      ctx.fillStyle = "#e8e3d5";
+      ctx.fillRect(64, 178, 128, 26);
+      ctx.strokeRect(64, 178, 128, 26);
+      ctx.lineWidth = 5;
+      for (let gx = 96; gx <= 160; gx += 32) {
+        ctx.beginPath(); ctx.moveTo(gx, 178); ctx.lineTo(gx, 204); ctx.stroke();
+      }
+      ctx.beginPath(); ctx.moveTo(64, 191); ctx.lineTo(192, 191); ctx.stroke();
+
+    } else if (type === "n") {
+      // CABALLO: ojos saltones cómicos/épicos de corcel orgulloso + cejas heroicas
+      for (const [ex, rx, ry] of [[78, 32, 36], [178, 32, 36]]) {
+        ctx.fillStyle = "#ffffff";
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 9;
+        ctx.beginPath(); ctx.ellipse(ex, 108, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = iris;
+        ctx.beginPath(); ctx.arc(ex + (ex < 128 ? 6 : -6), 112, 17, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = ink;
+        ctx.beginPath(); ctx.arc(ex + (ex < 128 ? 8 : -8), 112, 9.5, 0, Math.PI * 2); ctx.fill();
+        drawSparkle(ex - 8, 94, 8);
+        drawSparkle(ex + 10, 124, 4);
+      }
+      // Cejas épicas/cómicas muy arqueadas
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 11;
+      ctx.beginPath(); ctx.moveTo(40, 56); ctx.quadraticCurveTo(80, 42, 114, 72); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(216, 56); ctx.quadraticCurveTo(176, 42, 142, 72); ctx.stroke();
+      // Detalle heráldico frontal (estrella en la frente)
+      ctx.fillStyle = trim; ctx.strokeStyle = ink; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(128, 38); ctx.lineTo(142, 62); ctx.lineTo(128, 86); ctx.lineTo(114, 62); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+    } else if (type === "b") {
+      // ALFIL: rostro astuto/místico, cejas en ángulo, ojos traviesos y sonrisa de medio lado
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 9;
+      ctx.beginPath(); ctx.moveTo(42, 72); ctx.quadraticCurveTo(78, 52, 112, 82); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(214, 62); ctx.quadraticCurveTo(176, 42, 146, 78); ctx.stroke();
+
+      for (const [ex, sl] of [[80, 0.16], [176, -0.18]]) {
+        ctx.save(); ctx.translate(ex, 114); ctx.rotate(sl);
+        ctx.fillStyle = "#ffffff";
+        ctx.strokeStyle = ink; ctx.lineWidth = 8;
+        ctx.beginPath(); ctx.moveTo(-34, 4); ctx.quadraticCurveTo(0, -28, 34, 2); ctx.quadraticCurveTo(0, 26, -34, 4);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = eyeGlow;
+        ctx.beginPath(); ctx.arc(4, 2, 14, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = ink;
+        ctx.beginPath(); ctx.ellipse(4, 2, 5, 11, 0, 0, Math.PI * 2); ctx.fill();
+        drawSparkle(-6, -6, 5.5);
+        ctx.restore();
+      }
+
+      // Sonrisa traviesa de medio lado
+      ctx.strokeStyle = ink; ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.moveTo(86, 178);
+      ctx.quadraticCurveTo(132, 198, 178, 160);
+      ctx.stroke();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.moveTo(134, 179); ctx.quadraticCurveTo(156, 178, 172, 164); ctx.lineTo(148, 184); ctx.closePath();
+      ctx.fill();
+
+    } else if (type === "q") {
+      // DAMA / REINA: ojos anime rasgados con brillo y pestañas marcadas, cejas finas arqueadas, sonrisa confiada
+      ctx.fillStyle = "rgba(240, 120, 145, 0.34)";
+      ctx.beginPath(); ctx.ellipse(48, 152, 22, 10, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(208, 152, 22, 10, 0, 0, Math.PI * 2); ctx.fill();
+
+      // Cejas finas altivas
+      ctx.strokeStyle = ink; ctx.lineWidth = 6.5;
+      ctx.beginPath(); ctx.moveTo(46, 76); ctx.quadraticCurveTo(78, 52, 110, 74); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(210, 76); ctx.quadraticCurveTo(178, 52, 146, 74); ctx.stroke();
+
+      for (const [ex, dir] of [[78, -1], [178, 1]]) {
+        ctx.save(); ctx.translate(ex, 118);
+        ctx.fillStyle = "#ffffff";
+        ctx.strokeStyle = ink; ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(-34, 2);
+        ctx.quadraticCurveTo(0, -32, 34, 0);
+        ctx.quadraticCurveTo(0, 26, -34, 2);
+        ctx.fill(); ctx.stroke();
+
+        // Iris anime grande con doble tono
+        ctx.fillStyle = iris;
+        ctx.beginPath(); ctx.ellipse(0, 2, 19, 21, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = ink;
+        ctx.beginPath(); ctx.ellipse(0, 0, 10, 12, 0, 0, Math.PI * 2); ctx.fill();
+        drawSparkle(-8, -9, 7);
+        drawSparkle(9, 10, 4.2);
+
+        // Pestañas superiores dramáticas
+        ctx.strokeStyle = ink; ctx.lineWidth = 10;
+        ctx.beginPath();
+        ctx.moveTo(-36, 0);
+        ctx.quadraticCurveTo(0, -34, 36, -2);
+        ctx.stroke();
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.moveTo(dir * 32, -2); ctx.lineTo(dir * 46, -16);
+        ctx.moveTo(dir * 26, -10); ctx.lineTo(dir * 38, -24);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Labios pintados con sonrisa confiada
+      ctx.fillStyle = "#c93b52";
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(96, 178);
+      ctx.quadraticCurveTo(128, 200, 166, 170);
+      ctx.quadraticCurveTo(132, 182, 96, 178);
+      ctx.fill(); ctx.stroke();
+
+    } else if (type === "k") {
+      // REY: ojos grandes sorprendidos/enfurruñados + cejas pobladas grandilocuentes + sonrisa pompón
+      ctx.strokeStyle = color === "w" ? "#f7f3ea" : "#443d50";
+      ctx.lineWidth = 18;
+      ctx.beginPath(); ctx.moveTo(40, 74); ctx.quadraticCurveTo(78, 44, 114, 72); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(216, 74); ctx.quadraticCurveTo(178, 44, 142, 72); ctx.stroke();
+      ctx.strokeStyle = ink; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(40, 74); ctx.quadraticCurveTo(78, 44, 114, 72); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(216, 74); ctx.quadraticCurveTo(178, 44, 142, 72); ctx.stroke();
+
+      for (const ex of [82, 174]) {
+        ctx.fillStyle = "#ffffff";
+        ctx.strokeStyle = ink; ctx.lineWidth = 8;
+        ctx.beginPath(); ctx.arc(ex, 118, 28, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = iris;
+        ctx.beginPath(); ctx.arc(ex, 120, 14, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = ink;
+        ctx.beginPath(); ctx.arc(ex, 120, 8, 0, Math.PI * 2); ctx.fill();
+        drawSparkle(ex - 7, 108, 6.5);
+      }
+      // Nariz real cómica redondeada
+      ctx.fillStyle = skin; ctx.strokeStyle = ink; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.ellipse(128, 148, 16, 13, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Boca algo sorprendida/grandilocuente bajo el bigote
+      ctx.fillStyle = "#6e1c24";
+      ctx.beginPath(); ctx.ellipse(128, 192, 16, 12, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.encoding = THREE.sRGBEncoding;
+    tex.needsUpdate = true;
+    faceTexCache.set(key, tex);
+    return tex;
+  }
 
   // =========================================================================
   // 5. ESCENA 3D · GRAN SALÓN MEDIEVAL
@@ -1369,8 +1744,8 @@
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputEncoding = THREE.sRGBEncoding;
-  renderer.toneMapping = THREE.NoToneMapping;
-  renderer.toneMappingExposure = 1.0;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 0.92;
   wrapEl.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
@@ -1380,10 +1755,10 @@
   const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
 
   // Luces del Gran Salón
-  const hemiLight = new THREE.HemisphereLight(0xf6e6c8, 0x261c17, 0.72);
+  const hemiLight = new THREE.HemisphereLight(0xebd9bc, 0x2b1f18, 0.31);
   scene.add(hemiLight);
 
-  const keyLight = new THREE.DirectionalLight(0xfff1d6, 0.88);
+  const keyLight = new THREE.DirectionalLight(0xfae6c8, 0.56);
   keyLight.position.set(6, 15, 8);
   keyLight.castShadow = true;
   keyLight.shadow.mapSize.set(2048, 2048);
@@ -1403,6 +1778,10 @@
   battleSpot.position.set(0, 9.5, 0);
   scene.add(battleSpot);
   scene.add(battleSpot.target);
+
+  // Flash de impacto breve (luz cálida/blanca puntual en el choque)
+  const impactFlash = new THREE.PointLight(0xfff4d6, 0, 12, 1.5);
+  scene.add(impactFlash);
 
   // Suelo del salón
   const floorMat = new THREE.MeshStandardMaterial({ map: makeFloorTex(), color: 0xffffff, roughness: 0.88, metalness: 0.05 });
@@ -1620,6 +1999,8 @@
     curYaw: 0,
     curPitch: 0.74,
     curDist: 13.8,
+    roll: 0,
+    curRoll: 0,
     dragging: false,
     moved: false,
     lastX: 0, lastY: 0,
@@ -1630,6 +2011,7 @@
       this.saved = { target: this.target.clone(), yaw: this.yaw, pitch: this.pitch, dist: this.dist };
     },
     restore() {
+      this.roll = 0;
       if (!this.saved) return;
       this.target.copy(this.saved.target);
       this.yaw = this.saved.yaw; this.pitch = this.saved.pitch; this.dist = this.saved.dist;
@@ -1637,13 +2019,15 @@
     },
     focusDuel(center, facingYaw) {
       if (!this.saved) this.save();
-      this.target.set(center.x, 0.85, center.z);
-      this.yaw = facingYaw + 0.32;
-      this.pitch = 0.32;
-      this.dist = 4.9;
+      // Contra-picado heroico: hace que las piezas parezcan titanes sobre el tablero
+      this.target.set(center.x, 0.90, center.z);
+      this.yaw = facingYaw + 0.34;
+      this.pitch = 0.16;
+      this.dist = 4.25;
+      this.roll = 0;
     },
     update(dt) {
-      const k = 1 - Math.exp(-dt * 5.8);
+      const k = 1 - Math.exp(-dt * 6.2);
       this.curTarget.lerp(this.target, k);
       let dy = this.yaw - this.curYaw;
       while (dy > Math.PI) dy -= Math.PI * 2;
@@ -1651,30 +2035,39 @@
       this.curYaw += dy * k;
       this.curPitch += (this.pitch - this.curPitch) * k;
       this.curDist += (this.dist - this.curDist) * k;
+      this.curRoll += (this.roll - this.curRoll) * k;
 
       const cp = Math.cos(this.curPitch);
       let sx = 0, sy = 0;
       if (this.shake > 0.001) {
         sx = (Math.random() - 0.5) * this.shake;
         sy = (Math.random() - 0.5) * this.shake;
-        this.shake = Math.max(0, this.shake - dt * 2.4);
+        this.shake = Math.max(0, this.shake - dt * 2.2);
       }
       camera.position.set(
         this.curTarget.x + Math.sin(this.curYaw) * cp * this.curDist + sx,
-        this.curTarget.y + Math.sin(this.curPitch) * this.curDist + sy,
+        Math.max(0.45, this.curTarget.y + Math.sin(this.curPitch) * this.curDist + sy),
         this.curTarget.z + Math.cos(this.curYaw) * cp * this.curDist
       );
       camera.lookAt(this.curTarget);
+      if (Math.abs(this.curRoll) > 0.0005) camera.rotation.z += this.curRoll;
     },
   };
 
   // =========================================================================
   // 7. FÁBRICA DE FIGURAS MEDIEVALES 3D ARTICULADAS
   // =========================================================================
-  function createCharacter(type, color, palKey = "hall") {
+  function createCharacter(type, color, palKey = "hall", faceVariant = 0) {
     const P = PALETTES[palKey][color];
     const root = new THREE.Group();
-    const toon = (hex, extra = {}) => new THREE.MeshToonMaterial({ color: hex, gradientMap: TOON_GRADIENT, ...extra });
+    const toon = (hex, extra = {}) => new THREE.MeshToonMaterial({
+      color: hex,
+      gradientMap: TOON_GRADIENT,
+      map: HAND_PAINTED_TEX,
+      bumpMap: HAND_PAINTED_TEX,
+      bumpScale: 0.018,
+      ...extra,
+    });
     const mats = {
       main: toon(P.main),
       dark: toon(P.dark),
@@ -1687,9 +2080,9 @@
       stoneDark: toon(P.stoneDark),
       eye: new THREE.MeshBasicMaterial({ color: P.eye }),
       glow: new THREE.MeshBasicMaterial({ color: P.glow }),
-      wood: toon(0x70492b),
-      darkIron: toon(0x232533),
-      ermine: toon(0xfffaf0),
+      wood: toon(0x664228),
+      darkIron: toon(0x2a2730),
+      ermine: toon(0xdcd1bc),
       hair: toon(color === "w" ? P.trim : 0x20192b),
     };
 
@@ -1730,6 +2123,29 @@
       props: {},
     };
     root.add(refs.body);
+
+    // Cara expresiva en CanvasTexture (se actualiza en vivo con las 4 paletas)
+    const faceMat = new THREE.MeshBasicMaterial({
+      map: makeFaceTexture(type, palKey, color, faceVariant),
+      transparent: true,
+      alphaTest: 0.05,
+      depthWrite: false,
+    });
+    const addFaceDecal = (parent, w, h, y, z, curved = false, r = 0.17) => {
+      let mesh;
+      if (curved) {
+        // Parche cilíndrico curvo alrededor del frente de la cabeza (+Z)
+        const geo = new THREE.CylinderGeometry(r, r, h, 14, 1, true, -0.82, 1.64);
+        mesh = new THREE.Mesh(geo, faceMat);
+        mesh.position.set(0, y, 0);
+      } else {
+        mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), faceMat);
+        mesh.position.set(0, y, z);
+      }
+      mesh.renderOrder = 2;
+      parent.add(mesh);
+      return mesh;
+    };
 
     const addEyes = (parent, y, z, r = 0.036, irisColor = mats.glow) => {
       for (const sx of [-1, 1]) {
@@ -1812,12 +2228,12 @@
         merl.rotation.y = -a;
         refs.head.add(merl);
       }
-      const visor = mk(new THREE.BoxGeometry(0.36, 0.11, 0.08), mats.darkIron, { cast: false, noOutline: true });
-      visor.position.set(0, 0.18, 0.24); refs.head.add(visor);
-      for (const sx of [-1, 1]) {
-        const ge = mk(new THREE.SphereGeometry(0.042, 8, 8), mats.eye, { cast: false, noOutline: true });
-        ge.position.set(sx * 0.095, 0.18, 0.28); refs.head.add(ge);
-      }
+      // Placa facial cuadrada de gólem con textura toon ruda y brillante
+      const fPlate = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.30, 0.05), mats.stoneDark);
+      fPlate.position.set(0, 0.15, 0.245); refs.head.add(fPlate);
+      const rFace = addFaceDecal(refs.head, 0.36, 0.28, 0.15, 0.274, false);
+      rFace.material = new THREE.MeshBasicMaterial({ map: makeFaceTexture("r", palKey, color, 0) });
+      refs.props.faceMesh = rFace;
       refs.body.add(refs.head);
 
       // Brazos colosales con puños octogonales
@@ -1861,7 +2277,7 @@
       dome.position.y = 0.10; refs.head.add(dome);
       const finial = mk(new THREE.ConeGeometry(0.045, 0.14, 6), mats.trim, { outline: 1.09 });
       finial.position.y = 0.28; refs.head.add(finial);
-      addEyes(refs.head, 0.01, 0.145, 0.034);
+      addFaceDecal(refs.head, 0.24, 0.23, 0.005, 0, true, 0.172);
       refs.body.add(refs.head);
 
       refs.armL.position.set(-0.25, 0.73, 0);
@@ -1932,23 +2348,38 @@
         refs.body.add(rim);
       }
 
-      // Yelmo estilizado con gran penacho ondulado
+      // Cabeza de CABALLO/CORCEL épico y cómico (hocico esculpido + fosas nasales + dentadura + crin cel-shaded)
       refs.head.position.set(0, 1.08, 0);
-      const helm = mk(new THREE.CylinderGeometry(0.17, 0.20, 0.34, 8), mats.metal, { outline: 1.07 });
-      refs.head.add(helm);
-      const helmTop = mk(new THREE.SphereGeometry(0.175, 10, 8), mats.metal, { outline: 1.07 });
-      helmTop.position.y = 0.14; refs.head.add(helmTop);
-      const visor = mk(new THREE.BoxGeometry(0.26, 0.08, 0.06), mats.darkIron, { cast: false, noOutline: true });
-      visor.position.set(0, 0.02, 0.16); refs.head.add(visor);
+      const cranium = mk(new THREE.CylinderGeometry(0.165, 0.20, 0.34, 8), mats.main, { outline: 1.07 });
+      refs.head.add(cranium);
+      const brow = mk(new THREE.SphereGeometry(0.175, 10, 8), mats.light, { outline: 1.07 });
+      brow.position.set(0, 0.13, 0); refs.head.add(brow);
+      // Hocico proyectado hacia delante (+Z)
+      const snout = mk(new THREE.BoxGeometry(0.22, 0.20, 0.30), mats.light, { outline: 1.08 });
+      snout.position.set(0, -0.03, 0.22); snout.rotation.x = 0.22; refs.head.add(snout);
+      const muzzleTip = mk(new THREE.CylinderGeometry(0.105, 0.115, 0.10, 8), mats.metal, { outline: 1.08 });
+      muzzleTip.rotation.x = Math.PI / 2 + 0.22; muzzleTip.position.set(0, -0.07, 0.35); refs.head.add(muzzleTip);
+      // Fosas nasales marcadas
       for (const sx of [-1, 1]) {
-        const e = mk(new THREE.SphereGeometry(0.032, 6, 6), mats.eye, { cast: false, noOutline: true });
-        e.position.set(sx * 0.068, 0.02, 0.195); refs.head.add(e);
+        const nos = mk(new THREE.SphereGeometry(0.028, 6, 6), mats.darkIron, { cast: false, noOutline: true });
+        nos.position.set(sx * 0.055, -0.04, 0.398); refs.head.add(nos);
       }
-      // Penacho curvo de 2 segmentos
-      const p1 = mk(new THREE.ConeGeometry(0.095, 0.34, 7), mats.trim, { outline: 1.09 });
-      p1.position.set(0, 0.32, -0.04); p1.rotation.x = -0.35; refs.head.add(p1);
-      const p2 = mk(new THREE.ConeGeometry(0.085, 0.46, 7), mats.cloth, { outline: 1.09 });
-      p2.position.set(0, 0.28, -0.24); p2.rotation.x = -1.25; refs.head.add(p2);
+      // Dentadura / sonrisa orgullosa de caballero corcel
+      const teeth = mk(new THREE.BoxGeometry(0.14, 0.052, 0.04), mats.ermine, { outline: 1.08 });
+      teeth.position.set(0, -0.11, 0.365); refs.head.add(teeth);
+      // Orejas puntiagudas de corcel
+      for (const sx of [-1, 1]) {
+        const ear = mk(new THREE.ConeGeometry(0.055, 0.18, 5), mats.main, { outline: 1.09 });
+        ear.position.set(sx * 0.115, 0.29, -0.02); ear.rotation.z = -sx * 0.22;
+        refs.head.add(ear);
+      }
+      // Ojos saltones expresivos anime en CanvasTexture
+      addFaceDecal(refs.head, 0.30, 0.20, 0.09, 0.175, true, 0.185);
+      // Crin / penacho en cel-shading de 2 mechones dinámicos
+      const p1 = mk(new THREE.ConeGeometry(0.10, 0.38, 7), mats.trim, { outline: 1.09 });
+      p1.position.set(0, 0.33, -0.06); p1.rotation.x = -0.35; refs.head.add(p1);
+      const p2 = mk(new THREE.ConeGeometry(0.09, 0.48, 7), mats.cloth, { outline: 1.09 });
+      p2.position.set(0, 0.24, -0.24); p2.rotation.x = -1.25; refs.head.add(p2);
       refs.body.add(refs.head);
 
       // Escudo cometa heráldico
@@ -1989,7 +2420,11 @@
 
       refs.head.position.set(0, 1.08, 0);
       refs.head.add(mk(new THREE.SphereGeometry(0.16, 14, 14), mats.skin, { outline: 1.065 }));
-      addEyes(refs.head, 0.02, 0.142, 0.032);
+      addFaceDecal(refs.head, 0.24, 0.23, 0.015, 0, true, 0.168);
+      // Barba puntiaguda astuta de mago/clérigo
+      const wizBeard = mk(new THREE.ConeGeometry(0.085, 0.22, 6), mats.ermine, { outline: 1.08 });
+      wizBeard.rotation.x = Math.PI - 0.18; wizBeard.position.set(0, -0.15, 0.11);
+      refs.head.add(wizBeard);
       const mitre = mk(new THREE.ConeGeometry(0.19, 0.56, 6), mats.light, { outline: 1.07 });
       mitre.scale.z = 0.72; mitre.position.y = 0.33; refs.head.add(mitre);
       const mTrim = mk(new THREE.TorusGeometry(0.18, 0.028, 6, 12), mats.trim, { outline: 1.05 });
@@ -2038,7 +2473,7 @@
       hairBack.scale.set(1.05, 1.15, 1.0); hairBack.position.set(0, 0.02, -0.07); refs.head.add(hairBack);
       const ponytail = mk(new THREE.ConeGeometry(0.11, 0.46, 7), mats.hair, { outline: 1.08 });
       ponytail.position.set(0, -0.10, -0.22); ponytail.rotation.x = -0.35; refs.head.add(ponytail);
-      addEyes(refs.head, 0.015, 0.145, 0.036);
+      addFaceDecal(refs.head, 0.24, 0.23, 0.01, 0, true, 0.168);
       const tiara = mk(new THREE.CylinderGeometry(0.16, 0.13, 0.12, 7, 1, true), mats.trim, { outline: 1.06 });
       tiara.position.y = 0.16; refs.head.add(tiara);
       for (let i = 0; i < 6; i++) {
@@ -2075,9 +2510,16 @@
 
       refs.head.position.set(0, 1.18, 0);
       refs.head.add(mk(new THREE.SphereGeometry(0.175, 14, 14), mats.skin, { outline: 1.065 }));
-      const beard = mk(new THREE.ConeGeometry(0.16, 0.28, 8), mats.ermine, { outline: 1.08 });
-      beard.rotation.x = Math.PI; beard.position.set(0, -0.11, 0.08); refs.head.add(beard);
-      addEyes(refs.head, 0.025, 0.155, 0.034);
+      const beard = mk(new THREE.ConeGeometry(0.175, 0.34, 8), mats.ermine, { outline: 1.08 });
+      beard.rotation.x = Math.PI - 0.14; beard.position.set(0, -0.14, 0.09); refs.head.add(beard);
+      // Bigote frondoso cómico de monarca veterano
+      for (const sx of [-1, 1]) {
+        const must = mk(new THREE.ConeGeometry(0.055, 0.19, 6), mats.ermine, { outline: 1.09 });
+        must.rotation.z = sx * (Math.PI * 0.42);
+        must.position.set(sx * 0.095, -0.04, 0.165);
+        refs.head.add(must);
+      }
+      addFaceDecal(refs.head, 0.26, 0.24, 0.03, 0, true, 0.183);
       const crown = mk(new THREE.CylinderGeometry(0.21, 0.16, 0.20, 8), mats.trim, { outline: 1.065 });
       crown.position.y = 0.20; refs.head.add(crown);
       const cV = mk(new THREE.BoxGeometry(0.05, 0.26, 0.05), mats.trim, { outline: 1.09 }); cV.position.y = 0.40; refs.head.add(cV);
@@ -2142,6 +2584,13 @@
       mats.eye.color.setHex(N.eye);
       mats.glow.color.setHex(N.glow);
       if (color === "w") mats.hair.color.setHex(N.trim);
+      const newFaceTex = makeFaceTexture(type, newPalKey, color, faceVariant);
+      faceMat.map = newFaceTex;
+      faceMat.needsUpdate = true;
+      if (refs.props.faceMesh) {
+        refs.props.faceMesh.material.map = newFaceTex;
+        refs.props.faceMesh.material.needsUpdate = true;
+      }
     };
 
     const resetPose = () => {
@@ -2213,17 +2662,105 @@
     shockwaves.push({ mesh: ring, life, maxLife: life, maxScale });
   }
 
-  // Estela / arco de corte brillante al blandir armas (slash arc anime)
-  function spawnSlashArc(pos, yaw, colorHex, radius = 1.05, tilt = 0.35, life = 0.32) {
-    const arc = new THREE.Mesh(
-      new THREE.RingGeometry(radius * 0.62, radius, 20, 1, -0.9, 1.8),
-      new THREE.MeshBasicMaterial({ color: colorHex, side: THREE.DoubleSide, transparent: true, opacity: 0.95 })
+  // Doble onda de choque (plana en suelo + perpendicular hacia la cámara)
+  function spawnDoubleShockwave(pos, colorHex, maxScale = 3.6, life = 0.55) {
+    spawnShockwave(pos, colorHex, maxScale, life, false);
+    spawnShockwave(pos.clone().add(new THREE.Vector3(0, 0.85, 0)), 0xfff5d6, maxScale * 0.82, life * 0.78, true);
+  }
+
+  // Estela / arco de corte ancho y vibrante con núcleo blanco candente
+  function spawnSlashArc(pos, yaw, colorHex, radius = 1.25, tilt = 0.35, life = 0.38) {
+    const outer = new THREE.Mesh(
+      new THREE.RingGeometry(radius * 0.48, radius * 1.12, 24, 1, -1.05, 2.1),
+      new THREE.MeshBasicMaterial({ color: colorHex, side: THREE.DoubleSide, transparent: true, opacity: 0.94 })
     );
-    arc.position.set(pos.x, pos.y, pos.z);
-    arc.rotation.y = yaw + Math.PI * 0.5;
-    arc.rotation.z = tilt;
-    scene.add(arc);
-    shockwaves.push({ mesh: arc, life, maxLife: life, maxScale: 1.55 });
+    outer.position.set(pos.x, pos.y, pos.z);
+    outer.rotation.y = yaw + Math.PI * 0.5;
+    outer.rotation.z = tilt;
+    scene.add(outer);
+    shockwaves.push({ mesh: outer, life, maxLife: life, maxScale: 1.72 });
+
+    const core = new THREE.Mesh(
+      new THREE.RingGeometry(radius * 0.72, radius * 0.94, 24, 1, -0.95, 1.9),
+      new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, transparent: true, opacity: 0.96 })
+    );
+    core.position.copy(outer.position);
+    core.rotation.copy(outer.rotation);
+    scene.add(core);
+    shockwaves.push({ mesh: core, life: life * 0.82, maxLife: life * 0.82, maxScale: 1.62 });
+  }
+
+  // Aura translúcida de carga de energía alrededor del atacante
+  function spawnChargeAura(pos, colorHex, life = 0.95) {
+    const cyl = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.58, 0.76, 2.0, 18, 1, true),
+      new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.34, side: THREE.DoubleSide, depthWrite: false })
+    );
+    cyl.position.set(pos.x, 1.0, pos.z);
+    scene.add(cyl);
+    tempEffects.push({ mesh: cyl, life, maxLife: life, growY: true });
+
+    const baseGlow = new THREE.Mesh(
+      new THREE.RingGeometry(0.32, 0.85, 24),
+      new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.72, side: THREE.DoubleSide, depthWrite: false })
+    );
+    baseGlow.rotation.x = -Math.PI / 2;
+    baseGlow.position.set(pos.x, 0.03, pos.z);
+    scene.add(baseGlow);
+    shockwaves.push({ mesh: baseGlow, life: life * 0.9, maxLife: life * 0.9, maxScale: 1.85 });
+  }
+
+  // Cráter / grieta oscura temporal + anillo de humo que se disipa en la casilla
+  function spawnCrater(pos, colorHex = 0x1c1410, life = 3.0) {
+    const disc = new THREE.Mesh(
+      new THREE.CircleGeometry(0.66, 20),
+      new THREE.MeshBasicMaterial({ color: 0x16110e, transparent: true, opacity: 0.72, depthWrite: false })
+    );
+    disc.rotation.x = -Math.PI / 2;
+    disc.position.set(pos.x, 0.022, pos.z);
+    scene.add(disc);
+    tempEffects.push({ mesh: disc, life, maxLife: life });
+
+    const cracks = new THREE.Mesh(
+      new THREE.RingGeometry(0.52, 0.82, 12),
+      new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.65, side: THREE.DoubleSide, depthWrite: false })
+    );
+    cracks.rotation.x = -Math.PI / 2;
+    cracks.position.set(pos.x, 0.025, pos.z);
+    scene.add(cracks);
+    tempEffects.push({ mesh: cracks, life: life * 0.85, maxLife: life * 0.85 });
+
+    // Anillo de humo que se expande suave
+    spawnShockwave(pos, 0xcabaa8, 3.0, 0.9, false);
+  }
+
+  // Escombros de piedra volando para golpes pesados (Torre, Caballo, Dama, Rey)
+  const pGeoRock = new THREE.DodecahedronGeometry(0.11, 0);
+  function spawnDebris3D(pos, count = 14, colorHex = 0x857868) {
+    for (let i = 0; i < count; i++) {
+      const m = new THREE.Mesh(pGeoRock, new THREE.MeshToonMaterial({ color: colorHex, gradientMap: TOON_GRADIENT, transparent: true, opacity: 1 }));
+      m.position.set(pos.x, 0.25 + Math.random() * 0.35, pos.z);
+      m.scale.set(0.6 + Math.random() * 0.9, 0.5 + Math.random() * 0.7, 0.6 + Math.random() * 0.9);
+      const a = Math.random() * Math.PI * 2;
+      const spd = 1.4 + Math.random() * 3.8;
+      scene.add(m);
+      particles.push({
+        mesh: m,
+        vx: Math.cos(a) * spd,
+        vy: 2.6 + Math.random() * 3.8,
+        vz: Math.sin(a) * spd,
+        gravity: 10.5,
+        life: 1.1 + Math.random() * 0.5,
+        maxLife: 1.4,
+        spin: (Math.random() - 0.5) * 14,
+      });
+    }
+  }
+
+  function triggerImpactFlash(pos, colorHex = 0xfff4d6) {
+    impactFlash.color.setHex(colorHex);
+    impactFlash.position.set(pos.x, 1.05, pos.z);
+    impactFlash.intensity = 5.2;
   }
 
   function spawnBeam3D(fromPos, toPos, colorHex, life = 0.55, thick = 0.075) {
@@ -2270,11 +2807,19 @@
       pt.mesh.rotation.z += pt.spin * dt;
       pt.mesh.material.opacity = Math.max(0, pt.life / pt.maxLife);
     }
+    if (impactFlash.intensity > 0.01) {
+      impactFlash.intensity = Math.max(0, impactFlash.intensity - dt * 28);
+    }
     for (let i = tempEffects.length - 1; i >= 0; i--) {
       const ef = tempEffects[i];
       ef.life -= dt;
       if (ef.life <= 0) { scene.remove(ef.mesh); tempEffects.splice(i, 1); continue; }
-      ef.mesh.material.opacity = Math.min(1, (ef.life / ef.maxLife) * 1.4);
+      const r = ef.life / ef.maxLife;
+      ef.mesh.material.opacity = Math.min(0.85, r * 1.35);
+      if (ef.growY) {
+        const g = 1 + (1 - r) * 0.45;
+        ef.mesh.scale.set(1 + Math.sin((1 - r) * 18) * 0.06, g, 1 + Math.sin((1 - r) * 18) * 0.06);
+      }
     }
     for (let i = shockwaves.length - 1; i >= 0; i--) {
       const sw = shockwaves[i];
@@ -2376,13 +2921,57 @@
       $("lastDuelDesc").textContent = `${PIECE_NAMES[attackerChar.refs.type]} venció a ${PIECE_NAMES[defenderChar.refs.type]} — ${info.ref}.`;
 
       let done = false;
-      let startTs = null;
+      let lastTs = null;
+      let vMs = 0; // Tiempo virtual (permite slow-motion y hitstop exactos!)
       let hitstopUntil = 0;
-      const triggerHitstop = (ms = 105) => { hitstopUntil = performance.now() + ms; };
+      let defeatedBurst = false;
+      const heavyAttacker = ["r", "n", "q", "k"].includes(attackerChar.refs.type);
+      const triggerHitstop = (ms = 120) => { hitstopUntil = performance.now() + ms; };
       const fired = new Set();
       const once = (id, fn) => { if (!fired.has(id)) { fired.add(id); fn(); } };
       const aCol = attackerChar.refs.mats.glow.color.getHex();
       const dCol = defenderChar.refs.mats.glow.color.getHex();
+      const dMainCol = defenderChar.refs.mats.main.color.getHex();
+      const stoneDebrisCol = defenderChar.refs.mats.stone.color.getHex();
+
+      // Despedida parabólica + rebote único + desintegración en partículas del color del ejército
+      const applyDefeatArc = (defChar, fromV, dirV, prog, spinSign = 1) => {
+        const k = clamp(prog);
+        const dR = defChar.root;
+        const knock = 1.95 * easeOut(Math.min(1, k * 1.15));
+        // Parábola principal (0..0.55) + pequeño rebote (0.55..0.82)
+        let y = 0;
+        if (k < 0.55) {
+          y = Math.sin((k / 0.55) * Math.PI) * 1.15;
+        } else if (k < 0.82) {
+          const bk = (k - 0.55) / 0.27;
+          y = Math.sin(bk * Math.PI) * 0.34;
+          once("bounceDust", () => {
+            spawnShockwave(dR.position, 0xd8cbb8, 1.5, 0.36, false);
+            spawnBurst3D(dR.position.clone().add(new THREE.Vector3(0, 0.1, 0)), 8, dMainCol, 2.2, 5.0, 0.48, "ball", 0.7);
+          });
+        }
+        dR.position.set(fromV.x + dirV.x * knock, y, fromV.z + dirV.z * knock);
+        defChar.refs.body.rotation.x = -easeOut(Math.min(1, k * 1.6)) * 1.55;
+        defChar.refs.body.rotation.z = spinSign * k * 0.65;
+        if (k > 0.72) {
+          const fk = seg(k, 0.72, 1);
+          dR.scale.setScalar(Math.max(0.05, 1 - fk * 0.95));
+          if (!defeatedBurst) {
+            defeatedBurst = true;
+            spawnBurst3D(dR.position.clone().add(new THREE.Vector3(0, 0.45, 0)), 22, dMainCol, 4.2, 4.5, 0.85, "spark", 1.15);
+            spawnBurst3D(dR.position.clone().add(new THREE.Vector3(0, 0.45, 0)), 14, dCol, 3.6, 2.2, 0.75, "ball", 0.9);
+          }
+        }
+      };
+
+      const heavyImpactVfx = (pos) => {
+        triggerImpactFlash(pos, 0xfff3d4);
+        if (heavyAttacker) {
+          spawnCrater(pos, aCol, 3.0);
+          spawnDebris3D(pos, 14, stoneDebrisCol);
+        }
+      };
 
       const finish = () => {
         if (done) return;
@@ -2390,6 +2979,7 @@
         activeAnim = null;
         VoiceFX.stop();
         clearEffects();
+        impactFlash.intensity = 0;
         battleSpot.intensity = 0;
         $("duelBanner").hidden = true;
         $("btnTopSkip").hidden = true;
@@ -2404,15 +2994,39 @@
 
       const tick = (ts) => {
         if (done) return;
-        if (!startTs) startTs = ts;
+        if (!lastTs) lastTs = ts;
+        const realDt = Math.min(50, ts - lastTs);
+        lastTs = ts;
         if (performance.now() < hitstopUntil) {
-          startTs += 16; // micro-congelación de impacto (hitstop anime ~0.1s)
+          // Micro-congelación exacta (~0.12s) en el fotograma de impacto
           requestAnimationFrame(tick);
           return;
         }
-        const p = clamp((ts - startTs) / dur);
-        const t = (ts - startTs) / 1000;
+        // Micro-cámara lenta (~0.25s reales) justo antes de conectar el golpe principal
+        const rawP = clamp(vMs / dur);
+        let timeScale = 1.0;
+        if (rawP > 0.35 && rawP < 0.43 && !["eat", "trapdoor"].includes(info.arch)) {
+          timeScale = 0.28;
+        }
+        vMs += realDt * timeScale;
+        const p = clamp(vMs / dur);
+        const t = vMs / 1000;
         $("duelProgFill").style.width = (p * 100).toFixed(1) + "%";
+
+        // Dirección de cámara dinámica: contra-picado -> Dutch angle en tensión -> zoom-out rápido al impacto
+        if (p >= 0.18 && p < 0.43) {
+          camCtrl.roll = 0.11 * easeIO(seg(p, 0.18, 0.38)); // Dutch angle (~6°)
+          camCtrl.dist = lerp(4.25, 3.85, seg(p, 0.20, 0.42));
+          once("auraCharge", () => {
+            spawnChargeAura(aStand, aCol, 1.05);
+            spawnBurst3D(aStand.clone().add(new THREE.Vector3(0, 0.15, 0)), 14, aCol, 2.5, -1.8, 0.85, "spark", 0.9);
+          });
+        } else if (p >= 0.43 && p < 0.78) {
+          camCtrl.roll = lerp(0.11, -0.025, easeOut(seg(p, 0.43, 0.56)));
+          camCtrl.dist = lerp(3.85, 5.15, easeOut(seg(p, 0.43, 0.56))); // zoom-out rápido de impacto!
+        } else if (p >= 0.78) {
+          camCtrl.roll = lerp(-0.025, 0, easeIO(seg(p, 0.78, 1.0)));
+        }
 
         const A = attackerChar.refs, D = defenderChar.refs;
         const aR = attackerChar.root, dR = defenderChar.root;
@@ -2454,19 +3068,16 @@
             A.armR.rotation.x = -1.55;
             if (p > 0.56) {
               once("bang", () => {
-                AudioFX.gunshot(); triggerHitstop(105);
-                camCtrl.shake = 0.34;
-                spawnShockwave(dStand.clone().add(new THREE.Vector3(0, 0.9, 0)), 0xffe48a, 3.2, 0.45, true);
-                spawnShockwave(dStand, 0xffc86b, 2.8, 0.55, false);
-                spawnBurst3D(dStand.clone().add(new THREE.Vector3(0, 0.9, 0)), 14, 0xffffff, 5.2, 3.0, 0.5, "streak", 1.2);
+                AudioFX.gunshot(); triggerHitstop(125);
+                camCtrl.shake = 0.48;
+                heavyImpactVfx(dStand);
+                spawnDoubleShockwave(dStand, 0xffe48a, 3.6, 0.52);
+                spawnBurst3D(dStand.clone().add(new THREE.Vector3(0, 0.9, 0)), 16, 0xffffff, 5.4, 3.0, 0.52, "streak", 1.3);
                 spawnBurst3D(aStand.clone().add(new THREE.Vector3(0, 0.9, 0)), 14, 0xffe49e, 3.0, 2.0, 0.65, "ball", 1.2);
-                spawnBurst3D(dStand.clone().add(new THREE.Vector3(0, 0.9, 0)), 16, 0xffc86b, 3.8, 7.0, 0.9, "box", 0.9);
+                spawnBurst3D(dStand.clone().add(new THREE.Vector3(0, 0.9, 0)), 18, 0xffc86b, 4.0, 7.0, 0.95, "box", 0.95);
               });
-              const fk = easeOut(seg(p, 0.56, 0.72));
               A.armR.rotation.x = -1.55 - (1 - seg(p, 0.56, 0.66)) * 0.35;
-              D.body.rotation.x = -fk * 1.48;
-              dR.position.y = -fk * 0.14;
-              dR.scale.setScalar(1 - end * 0.9);
+              applyDefeatArc(defenderChar, dStand, dir, seg(p, 0.56, 1.0), 1);
             }
           }
         } else if (info.arch === "eat") {
@@ -2502,13 +3113,13 @@
             A.armR.rotation.x = -2.2 + easeOut(seg(p, 0.40, 0.52)) * 2.8;
             if (p > 0.50) {
               D.armR.visible = false;
-              once("m1", () => { AudioFX.sword(); triggerHitstop(95); camCtrl.shake = 0.26; spawnSlashArc(mid.clone().add(new THREE.Vector3(0,0.9,0)), faceYaw, aCol, 1.15, 0.45); spawnShockwave(dStand.clone().add(new THREE.Vector3(0,0.9,0)), 0xfff0a0, 2.4, 0.38, true); spawnBurst3D(dStand.clone().add(new THREE.Vector3(0, 0.9, 0)), 18, 0xffe48a, 4.0, 8.0, 0.9); });
+              once("m1", () => { AudioFX.sword(); triggerHitstop(110); camCtrl.shake = 0.34; heavyImpactVfx(dStand); spawnSlashArc(mid.clone().add(new THREE.Vector3(0,0.9,0)), faceYaw, aCol, 1.35, 0.45, 0.42); spawnShockwave(dStand.clone().add(new THREE.Vector3(0,0.9,0)), 0xfff0a0, 2.4, 0.38, true); spawnBurst3D(dStand.clone().add(new THREE.Vector3(0, 0.9, 0)), 18, 0xffe48a, 4.0, 8.0, 0.9); });
             }
           } else if (p < 0.72) {
             A.armR.rotation.x = -2.0 + easeOut(seg(p, 0.56, 0.68)) * 2.7;
             if (p > 0.66) {
               D.armL.visible = false;
-              once("m2", () => { AudioFX.sword(); triggerHitstop(100); camCtrl.shake = 0.28; spawnSlashArc(mid.clone().add(new THREE.Vector3(0,0.95,0)), faceYaw, aCol, 1.25, -0.45); spawnShockwave(dStand, 0xffd066, 2.6, 0.45, false); spawnBurst3D(dStand.clone().add(new THREE.Vector3(0, 0.9, 0)), 18, 0xffd066, 4.2, 8.0, 0.9); });
+              once("m2", () => { AudioFX.sword(); triggerHitstop(120); camCtrl.shake = 0.38; triggerImpactFlash(dStand, 0xfff3d4); spawnSlashArc(mid.clone().add(new THREE.Vector3(0,0.95,0)), faceYaw, aCol, 1.42, -0.45, 0.42); spawnShockwave(dStand, 0xffd066, 2.6, 0.45, false); spawnBurst3D(dStand.clone().add(new THREE.Vector3(0, 0.9, 0)), 18, 0xffd066, 4.2, 8.0, 0.9); });
             }
           } else {
             D.legL.visible = false; D.legR.visible = false;
@@ -2529,7 +3140,7 @@
             D.head.rotation.x = -0.18;
           } else {
             const fk = easeOut(seg(p, 0.65, 0.84));
-            once("txko", () => { AudioFX.hit(); camCtrl.shake = 0.18; spawnBurst3D(dStand.clone().add(new THREE.Vector3(0, 1.3, 0)), 16, 0xefc47e, 3.0, 6.0, 0.9); });
+            once("txko", () => { AudioFX.hit(); triggerHitstop(110); triggerImpactFlash(dStand, 0xf2d49e); camCtrl.shake = 0.30; spawnBurst3D(dStand.clone().add(new THREE.Vector3(0, 1.3, 0)), 16, 0xefc47e, 3.0, 6.0, 0.9); });
             D.body.rotation.x = -fk * 1.48;
             dR.scale.setScalar(1 - end * 0.9);
           }
@@ -2554,17 +3165,15 @@
             once("fu", () => AudioFX.fuse());
           } else if (p < 0.64) {
             once("bm", () => {
-              AudioFX.bomb(); triggerHitstop(120); camCtrl.shake = 0.42;
+              AudioFX.bomb(); triggerHitstop(130); camCtrl.shake = 0.56; heavyImpactVfx(dStand); spawnDoubleShockwave(dStand, 0xff7b24, 4.4, 0.62);
               spawnShockwave(dStand, 0xff7b24, 4.0, 0.6, false);
               spawnShockwave(dStand.clone().add(new THREE.Vector3(0,0.85,0)), 0xfff199, 3.6, 0.48, true);
               spawnBurst3D(dStand.clone().add(new THREE.Vector3(0,0.9,0)), 14, 0xffe48a, 6.0, 2.5, 0.55, "streak", 1.4);
               spawnBurst3D(dStand.clone().add(new THREE.Vector3(0, 0.8, 0)), 28, 0xff9a3d, 5.2, 6.0, 1.0, "ball", 1.35);
               spawnBurst3D(dStand.clone().add(new THREE.Vector3(0, 0.9, 0)), 18, 0xfff199, 4.4, 5.0, 0.9, "box", 1.0);
             });
-            const fk = easeOut(seg(p, 0.52, 0.72));
-            D.body.rotation.x = -fk * 1.5;
             D.head.visible = p < 0.58;
-            dR.scale.setScalar(1 - end * 0.92);
+            applyDefeatArc(defenderChar, dStand, dir, seg(p, 0.52, 1.0), 1);
           } else {
             dR.visible = false;
           }
@@ -2594,17 +3203,14 @@
           } else {
             once("mg", () => {
               info.arch === "reflect" ? AudioFX.shield() : AudioFX.zap();
-              triggerHitstop(95);
-              camCtrl.shake = 0.28;
-              spawnShockwave(dStand.clone().add(new THREE.Vector3(0,0.85,0)), info.arch === "reflect" ? 0x7ef9ff : aCol, 3.2, 0.46, true);
-              spawnShockwave(dStand, aCol, 3.0, 0.52, false);
-              spawnBeam3D(aStand.clone().add(new THREE.Vector3(0, 0.95, 0)), dStand.clone().add(new THREE.Vector3(0, 0.85, 0)), info.arch === "reflect" ? 0x7ef9ff : aCol, 0.85, 0.09);
-              spawnBurst3D(dStand.clone().add(new THREE.Vector3(0, 0.85, 0)), 24, aCol, 4.4, 5.0, 1.0, D.type === "r" ? "box" : "ball", 1.1);
+              triggerHitstop(120);
+              camCtrl.shake = 0.42;
+              heavyImpactVfx(dStand);
+              spawnDoubleShockwave(dStand, info.arch === "reflect" ? 0x7ef9ff : aCol, 3.8, 0.55);
+              spawnBeam3D(aStand.clone().add(new THREE.Vector3(0, 0.95, 0)), dStand.clone().add(new THREE.Vector3(0, 0.85, 0)), info.arch === "reflect" ? 0x7ef9ff : aCol, 0.92, 0.12);
+              spawnBurst3D(dStand.clone().add(new THREE.Vector3(0, 0.85, 0)), 26, aCol, 4.8, 5.0, 1.0, D.type === "r" ? "box" : "ball", 1.15);
             });
-            const fk = easeOut(seg(p, 0.48, 0.78));
-            D.body.rotation.x = -fk * 1.48;
-            D.body.rotation.z = Math.sin(t * 36) * (1 - fk) * 0.14;
-            dR.scale.setScalar(1 - end * 0.9);
+            applyDefeatArc(defenderChar, dStand, dir, seg(p, 0.48, 1.0), -1);
           }
         } else if (info.arch === "catfight") {
           // REINA VS REINA (Nube slapstick)
@@ -2630,16 +3236,16 @@
             A.armR.rotation.x = lerp(-2.4, 0.25, sk);
             if (p > 0.52) {
               once("sm", () => {
-                AudioFX.rock(); triggerHitstop(110); camCtrl.shake = 0.38;
-                setSquash(aR, 1.18, 0.86, 1.18);
-                spawnShockwave(dStand, 0xffe0a3, 3.8, 0.55, false);
-                spawnBurst3D(dStand.clone().add(new THREE.Vector3(0,0.3,0)), 12, 0xffffff, 5.0, 4.0, 0.5, "streak", 1.1);
-                spawnBurst3D(dStand.clone().add(new THREE.Vector3(0, 0.4, 0)), 24, 0xd8ceb8, 4.6, 8.5, 1.0, "box", 1.15);
+                AudioFX.rock(); triggerHitstop(125); camCtrl.shake = 0.52;
+                setSquash(aR, 1.22, 0.82, 1.22);
+                heavyImpactVfx(dStand);
+                spawnDoubleShockwave(dStand, 0xffe0a3, 4.2, 0.58);
+                spawnBurst3D(dStand.clone().add(new THREE.Vector3(0,0.3,0)), 14, 0xffffff, 5.2, 4.0, 0.55, "streak", 1.2);
+                spawnBurst3D(dStand.clone().add(new THREE.Vector3(0, 0.4, 0)), 24, 0xd8ceb8, 4.8, 8.5, 1.0, "box", 1.2);
               });
               if (info.arch === "decap") {
                 D.head.visible = false;
-                D.body.rotation.x = -easeOut(seg(p, 0.52, 0.78)) * 1.48;
-                dR.scale.setScalar(1 - end * 0.92);
+                applyDefeatArc(defenderChar, dStand, dir, seg(p, 0.52, 1.0), 1);
               } else {
                 const sq = easeOut(seg(p, 0.52, 0.68));
                 dR.scale.set(1 + sq * 0.4, Math.max(0.16, 1 - sq * 0.84), 1 + sq * 0.4);
@@ -2666,16 +3272,14 @@
             A.armR.rotation.x = lerp(-1.8, 0.55, easeOut(seg(p, 0.58, 0.70)));
             if (p > 0.64) {
               once("cl2", () => {
-                AudioFX.hit(); triggerHitstop(105); camCtrl.shake = 0.30;
-                setSquash(aR, 1.16, 0.86, 1.16);
-                spawnSlashArc(dStand.clone().add(new THREE.Vector3(0,0.85,0)), faceYaw, 0xffffff, 1.25, -0.3);
-                spawnShockwave(dStand, aCol, 3.1, 0.48, false);
-                spawnShockwave(dStand.clone().add(new THREE.Vector3(0,0.85,0)), 0xfff0a0, 2.5, 0.38, true);
-                spawnBurst3D(dStand.clone().add(new THREE.Vector3(0, 0.85, 0)), 22, aCol, 4.0, 7.5, 0.95);
+                AudioFX.hit(); triggerHitstop(120); camCtrl.shake = 0.44;
+                setSquash(aR, 1.20, 0.84, 1.20);
+                heavyImpactVfx(dStand);
+                spawnSlashArc(dStand.clone().add(new THREE.Vector3(0,0.85,0)), faceYaw, aCol, 1.38, -0.32, 0.42);
+                spawnDoubleShockwave(dStand, aCol, 3.6, 0.54);
+                spawnBurst3D(dStand.clone().add(new THREE.Vector3(0, 0.85, 0)), 24, aCol, 4.5, 7.0, 0.98, "spark", 1.15);
               });
-              const fk = easeOut(seg(p, 0.64, 0.84));
-              D.body.rotation.x = -fk * 1.48;
-              dR.scale.setScalar(1 - end * 0.9);
+              applyDefeatArc(defenderChar, dStand, dir, seg(p, 0.64, 1.0), 1);
             }
           }
         }
@@ -2725,7 +3329,7 @@
     for (let i = 0; i < 64; i++) {
       const p = state.chess.b[i];
       if (!p) continue;
-      const ch = createCharacter(p.type, p.color, state.palKey);
+      const ch = createCharacter(p.type, p.color, state.palKey, i & 7);
       ch.root.position.copy(boardToWorld(i));
       ch.root.rotation.y = p.color === "w" ? Math.PI : 0;
       ch.root.userData = { sqIdx: i };
@@ -3016,8 +3620,8 @@
     $("vaultMatrix").querySelectorAll("button.cell").forEach((b) => b.classList.toggle("active", b.dataset.a === state.galA && b.dataset.d === state.galD));
 
     const ac = state.galSwap ? "b" : "w", dc = state.galSwap ? "w" : "b";
-    const att = createCharacter(state.galA, ac, state.palKey);
-    const def = createCharacter(state.galD, dc, state.palKey);
+    const att = createCharacter(state.galA, ac, state.palKey, 0);
+    const def = createCharacter(state.galD, dc, state.palKey, 2);
     att.root.userData.applyPalette = att.applyPalette;
     def.root.userData.applyPalette = def.applyPalette;
     state.galGroup.add(att.root, def.root);
@@ -3103,7 +3707,7 @@
   dom.addEventListener("wheel", (e) => {
     if (activeAnim) return;
     e.preventDefault();
-    camCtrl.dist = clamp(camCtrl.dist + e.deltaY * 0.008, 5.4, 21);
+    camCtrl.dist = clamp(camCtrl.dist + e.deltaY * 0.008, 5.4, camCtrl.maxDist || 22);
   }, { passive: false });
 
   window.addEventListener("keydown", (e) => {
@@ -3113,11 +3717,48 @@
     }
   });
 
-  window.addEventListener("resize", () => {
-    camera.aspect = window.innerWidth / window.innerHeight;
+  function computeResponsiveCam() {
+    const w = window.innerWidth, h = Math.max(1, window.innerHeight);
+    const aspect = w / h;
+    const isNarrow = w < 900;
+    const isPortrait = aspect < 1;
+    const targetX = isNarrow || isPortrait ? 0 : 1.55;
+    const targetZ = isPortrait ? 0.15 : -0.35;
+    // Si es vertical (aspect < 1), aleja la cámara en función de (1 / aspect) para mostrar A–H completo con margen
+    const dist = isPortrait
+      ? Math.min(34, Math.max(14.0, 12.8 / aspect))
+      : (state.camPreset === "top" ? 13.0 : 13.8);
+    const pitch = isPortrait
+      ? Math.min(0.98, 0.80 + (1 - aspect) * 0.28)
+      : (state.camPreset === "top" ? 1.38 : 0.74);
+    return { targetX, targetZ, dist, pitch, isNarrow, isPortrait };
+  }
+
+  function applyResponsiveViewport(snap = false) {
+    const w = window.innerWidth, h = Math.max(1, window.innerHeight);
+    camera.aspect = w / h;
     camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
-  });
+    renderer.setSize(w, h);
+    const rc = computeResponsiveCam();
+    camCtrl.maxDist = Math.max(22, rc.dist + 8);
+    if (!activeAnim) {
+      camCtrl.target.set(rc.targetX, 0.35, rc.targetZ);
+      camCtrl.dist = rc.dist;
+      camCtrl.pitch = rc.pitch;
+      if (snap) {
+        camCtrl.curTarget.copy(camCtrl.target);
+        camCtrl.curDist = rc.dist;
+        camCtrl.curPitch = rc.pitch;
+      }
+    } else if (camCtrl.saved) {
+      camCtrl.saved.target.set(rc.targetX, 0.35, rc.targetZ);
+      camCtrl.saved.dist = rc.dist;
+      camCtrl.saved.pitch = rc.pitch;
+    }
+  }
+
+  window.addEventListener("resize", () => applyResponsiveViewport(false));
+  window.addEventListener("orientationchange", () => setTimeout(() => applyResponsiveViewport(true), 120));
 
   // =========================================================================
   // 13. ENLACES DE BOTONES DEL HUD
@@ -3184,11 +3825,9 @@
   $("btnEndNew").onclick = newGame;
   $("btnEndClose").onclick = () => { $("endModal").hidden = true; };
   $("btnCamPreset").onclick = () => {
-    if (state.camPreset === "hall") {
-      state.camPreset = "top"; camCtrl.pitch = 1.38; camCtrl.dist = 13.0; $("btnCamPreset").textContent = "Vista: Cenital";
-    } else {
-      state.camPreset = "hall"; camCtrl.pitch = 0.74; camCtrl.dist = 13.8; $("btnCamPreset").textContent = "Vista: Salón";
-    }
+    state.camPreset = state.camPreset === "hall" ? "top" : "hall";
+    $("btnCamPreset").textContent = state.camPreset === "top" ? "Vista: Cenital" : "Vista: Salón";
+    applyResponsiveViewport(false);
   };
   $("btnFlipCam").onclick = () => { camCtrl.yaw += Math.PI; };
 
@@ -3237,6 +3876,8 @@
 
   buildGalleryMatrix();
   applyScenario("castle");
+  if (window.innerWidth < 900) $("sidePanel").hidden = true;
+  applyResponsiveViewport(true);
   rebuildBoardPieces();
   updateUI();
   requestAnimationFrame(animate);
