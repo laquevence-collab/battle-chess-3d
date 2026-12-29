@@ -2,8 +2,14 @@
 <html lang="es">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover" />
 <title>Battle Chess 3D · Salón Medieval</title>
+<link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#16131c" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<link rel="apple-touch-icon" href="icon-192.png" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23efc47e' d='M10 55h45l2 6H7zm5-5c0-10 15-15 17-28-4 9-11 9-16 15l-7-2-3-7L20 9l-1-8 12 6C51 6 62 25 53 50H37c1-8 10-17 5-28 1 11-11 18-11 28z'/%3E%3C/svg%3E" />
 <style>
   :root {
@@ -27,12 +33,17 @@
     margin: 0;
     padding: 0;
     width: 100%;
-    height: 100%;
+    height: 100vh;
+    height: 100dvh;
     overflow: hidden;
+    overscroll-behavior: none;
     background: var(--bg);
     color: var(--ink);
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
   }
 
   #canvasWrap {
@@ -241,15 +252,135 @@
     overflow-x: hidden;
     box-shadow: 0 14px 36px rgba(0,0,0,.5);
   }
-  @media (max-width: 900px) {
-    #sidePanel {
-      top: auto;
+  /* Elementos exclusivos de móvil (ocultos en escritorio) */
+  #mobileDock { display: none; }
+  #sheetBackdrop { display: none; }
+  #sheetHandle { display: none; }
+  #mobileThemeBtnWrap { display: none; }
+
+  @media (max-width: 900px), (orientation: portrait) {
+    /* Barra superior ultra compacta de UNA sola fila */
+    #topbar {
+      top: max(6px, env(safe-area-inset-top));
+      left: 8px;
+      right: 8px;
+      padding: 6px 8px;
+      gap: 6px;
+      flex-wrap: nowrap;
+      border-radius: 12px;
+    }
+    #topbar .brand,
+    #btnModePlay,
+    #btnModeGallery,
+    #btnAnimToggle,
+    #btnThemeMenu,
+    #btnTopSkip { display: none !important; }
+    #topbar .top-group {
+      flex-wrap: nowrap;
+      gap: 5px;
+      min-width: 0;
+    }
+    #topbar .top-group:first-of-type { flex: 1; }
+    #turnBadge {
+      padding: 6px 9px;
+      font-size: 11.5px;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    #topbar button {
+      min-height: 36px;
+      padding: 0 9px;
+      font-size: 12px;
+    }
+
+    /* Bottom Dock flotante al alcance del pulgar (>= 44px de alto) */
+    #mobileDock {
+      position: fixed;
       left: 10px;
       right: 10px;
-      bottom: 10px;
-      width: auto;
-      max-height: 46vh;
+      bottom: max(10px, env(safe-area-inset-bottom));
+      z-index: 32;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      padding: 7px;
+      background: rgba(20, 16, 13, 0.90);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.58);
     }
+    #mobileDock button {
+      min-height: 46px;
+      padding: 4px 2px;
+      font-size: 11.5px;
+      font-weight: 800;
+      border-radius: 11px;
+      flex-direction: column;
+      gap: 2px;
+      line-height: 1.05;
+    }
+    #mobileDock button .ico { font-size: 15px; line-height: 1; }
+
+    /* Backdrop y Bottom Sheet animado para el panel de configuración */
+    #sheetBackdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 38;
+      background: rgba(6, 5, 4, 0.55);
+      backdrop-filter: blur(2px);
+      display: block;
+    }
+    #sheetHandle {
+      display: block;
+      width: 44px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(239, 196, 126, 0.42);
+      margin: -2px auto 6px;
+      flex-shrink: 0;
+    }
+    #mobileThemeBtnWrap { display: block; }
+    #sidePanel {
+      top: auto;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      z-index: 40;
+      max-height: 76dvh;
+      border-radius: 20px 20px 0 0;
+      border-left: 0;
+      border-right: 0;
+      border-bottom: 0;
+      background: rgba(22, 18, 15, 0.96);
+      padding: 10px 14px max(16px, env(safe-area-inset-bottom));
+      animation: sheetUp .22s cubic-bezier(.22,.8,.26,1);
+    }
+    @keyframes sheetUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    /* Popover de tema centrado encima en móvil */
+    #themePopover {
+      top: auto;
+      bottom: max(12px, env(safe-area-inset-bottom));
+      left: 10px;
+      right: 10px;
+      width: auto;
+      z-index: 50;
+    }
+
+    /* Banner de duelo encima del dock */
+    #duelBanner {
+      bottom: calc(84px + env(safe-area-inset-bottom)) !important;
+      width: min(95vw, 520px) !important;
+    }
+    #hintPill { display: none !important; }
   }
   .sec-title {
     font-size: 12.5px;
@@ -526,7 +657,9 @@
 </div>
 
 <!-- Panel lateral flotante -->
+<div id="sheetBackdrop" hidden></div>
 <aside id="sidePanel">
+  <div id="sheetHandle" aria-hidden="true"></div>
   <!-- Vista PARTIDA -->
   <div id="panelPlay" style="display:flex;flex-direction:column;gap:9px;flex:1;">
     <div class="sec-title">
@@ -573,6 +706,9 @@
     </div>
 
     <button id="btnDemo" class="primary">▶ Demo IA vs IA</button>
+    <div id="mobileThemeBtnWrap">
+      <button id="btnMobileTheme" style="width:100%;">🎨 Escenarios y colores en vivo</button>
+    </div>
 
     <div class="grid-2">
       <button id="btnUndo">↶ Deshacer</button>
@@ -645,6 +781,14 @@
   <div id="duelQuote"></div>
   <div class="duel-prog"><div id="duelProgFill"></div></div>
 </div>
+
+<!-- Barra inferior flotante tipo dock para móvil -->
+<nav id="mobileDock" aria-label="Controles rápidos móviles">
+  <button id="dockUndo"><span class="ico">↶</span><span>Deshacer</span></button>
+  <button id="dockFlip"><span class="ico">↻</span><span>Girar</span></button>
+  <button id="dockGallery"><span class="ico">🎬</span><span id="dockGalLbl">Galería</span></button>
+  <button id="dockNew"><span class="ico">＋</span><span>Nueva</span></button>
+</nav>
 
 <div id="hintPill">Arrastra: rotar · Rueda: zoom · Espacio: saltar</div>
 
@@ -2966,6 +3110,7 @@
       };
 
       const heavyImpactVfx = (pos) => {
+        try { navigator.vibrate?.([30, 40, 60]); } catch {}
         triggerImpactFlash(pos, 0xfff3d4);
         if (heavyAttacker) {
           spawnCrater(pos, aCol, 3.0);
@@ -3408,6 +3553,8 @@
     $("moveCounter").textContent = "Jugada " + state.chess.full;
     $("statusMini").textContent = res ? "Finalizada" : (state.mode === "local" ? "2 jugadores" : (state.mode === "demo" ? "Demo IA" : `IA · ${LEVEL_NAMES[state.aiLevel]}`));
     $("btnUndo").disabled = state.busy || state.chess.history.length === 0;
+    if ($("dockUndo")) $("dockUndo").disabled = $("btnUndo").disabled;
+    if ($("dockGalLbl")) $("dockGalLbl").textContent = state.view === "gallery" ? "Partida" : "Galería";
 
     // Capturas y ventaja material
     const mat = state.chess.capturedMaterial();
@@ -3455,6 +3602,7 @@
     const fromPos = boardToWorld(moveObj.from);
     const toPos = boardToWorld(moveObj.to);
 
+    if (defender) { try { navigator.vibrate?.(35); } catch {} }
     if (defender && state.animEnabled) {
       await playDuel3D(attacker, defender, fromPos, toPos);
       scene.remove(defender.root);
@@ -3574,7 +3722,7 @@
           b.dataset.a = a; b.dataset.d = d;
           b.textContent = `${PIECE_SHORT[a]}×${PIECE_SHORT[d]}`;
           b.title = getBattle(a, d).title;
-          b.onclick = () => { state.galA = a; state.galD = d; runGalleryDuel(); };
+          b.onclick = () => { state.galA = a; state.galD = d; if (isMobileUI()) setSheetOpen(false); runGalleryDuel(); };
         }
         mx.append(b);
       });
@@ -3588,7 +3736,7 @@
     $("panelPlay").hidden = true;
     $("panelGallery").hidden = false;
     $("btnModePlay").classList.remove("active");
-    $("btnModeGallery").classList.add("active");
+    $("btnModeGallery").classList.add("active"); if ($("dockGalLbl")) $("dockGalLbl").textContent = "Partida";
     for (const c of state.pieceMap.values()) c.root.visible = false;
     updateBoardMarkers();
     runGalleryDuel();
@@ -3601,7 +3749,7 @@
     $("panelGallery").hidden = true;
     $("panelPlay").hidden = false;
     $("btnModeGallery").classList.remove("active");
-    $("btnModePlay").classList.add("active");
+    $("btnModePlay").classList.add("active"); if ($("dockGalLbl")) $("dockGalLbl").textContent = "Galería";
     for (const c of state.pieceMap.values()) c.root.visible = true;
     updateBoardMarkers();
     updateUI();
@@ -3684,26 +3832,55 @@
   }
 
   const dom = renderer.domElement;
+  const activePointers = new Map();
+  let lastPinchDist = null;
+  const getPinchDist = () => {
+    const pts = [...activePointers.values()];
+    if (pts.length < 2) return null;
+    const dx = pts[0].x - pts[1].x, dy = pts[0].y - pts[1].y;
+    return Math.hypot(dx, dy);
+  };
   dom.addEventListener("pointerdown", (e) => {
-    camCtrl.dragging = true; camCtrl.moved = false;
-    camCtrl.lastX = e.clientX; camCtrl.lastY = e.clientY;
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (activePointers.size === 1) {
+      camCtrl.dragging = true; camCtrl.moved = false;
+      camCtrl.lastX = e.clientX; camCtrl.lastY = e.clientY;
+    } else if (activePointers.size === 2) {
+      camCtrl.moved = true;
+      lastPinchDist = getPinchDist();
+    }
   });
   window.addEventListener("pointermove", (e) => {
-    if (!camCtrl.dragging) return;
+    if (!activePointers.has(e.pointerId)) return;
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (activePointers.size === 2 && !activeAnim) {
+      const pd = getPinchDist();
+      if (lastPinchDist && pd) {
+        const delta = lastPinchDist - pd;
+        camCtrl.dist = clamp(camCtrl.dist + delta * 0.045, 5.4, camCtrl.maxDist || 32);
+      }
+      lastPinchDist = pd;
+      return;
+    }
+    if (!camCtrl.dragging || activePointers.size !== 1) return;
     const dx = e.clientX - camCtrl.lastX, dy = e.clientY - camCtrl.lastY;
-    if (Math.abs(dx) + Math.abs(dy) > 4) camCtrl.moved = true;
+    if (Math.abs(dx) + Math.abs(dy) > 5) camCtrl.moved = true;
     camCtrl.lastX = e.clientX; camCtrl.lastY = e.clientY;
     if (!activeAnim) {
       camCtrl.yaw -= dx * 0.0075;
       camCtrl.pitch = clamp(camCtrl.pitch + dy * 0.006, 0.22, 1.48);
     }
   });
-  window.addEventListener("pointerup", (e) => {
-    if (camCtrl.dragging && !camCtrl.moved && e.target === dom) {
+  const onPtrEnd = (e) => {
+    if (activePointers.size === 1 && camCtrl.dragging && !camCtrl.moved && e.target === dom) {
       handleSquareClick(pickSquare(e.clientX, e.clientY));
     }
-    camCtrl.dragging = false;
-  });
+    activePointers.delete(e.pointerId);
+    if (activePointers.size < 2) lastPinchDist = null;
+    if (activePointers.size === 0) camCtrl.dragging = false;
+  };
+  window.addEventListener("pointerup", onPtrEnd);
+  window.addEventListener("pointercancel", onPtrEnd);
   dom.addEventListener("wheel", (e) => {
     if (activeAnim) return;
     e.preventDefault();
@@ -3724,12 +3901,12 @@
     const isPortrait = aspect < 1;
     const targetX = isNarrow || isPortrait ? 0 : 1.55;
     const targetZ = isPortrait ? 0.15 : -0.35;
-    // Si es vertical (aspect < 1), aleja la cámara en función de (1 / aspect) para mostrar A–H completo con margen
+    // En vertical (aspect < 1), calcula la distancia exacta para que A–H ocupe ~92% del ancho con margen superior/inferior
     const dist = isPortrait
-      ? Math.min(34, Math.max(14.0, 12.8 / aspect))
+      ? Math.min(36, Math.max(13.6, 13.5 / aspect))
       : (state.camPreset === "top" ? 13.0 : 13.8);
     const pitch = isPortrait
-      ? Math.min(0.98, 0.80 + (1 - aspect) * 0.28)
+      ? Math.min(1.02, 0.82 + (1 - aspect) * 0.26)
       : (state.camPreset === "top" ? 1.38 : 0.74);
     return { targetX, targetZ, dist, pitch, isNarrow, isPortrait };
   }
@@ -3757,7 +3934,7 @@
     }
   }
 
-  window.addEventListener("resize", () => applyResponsiveViewport(false));
+  window.addEventListener("resize", () => { if (!isMobileUI()) $("sheetBackdrop").hidden = true; applyResponsiveViewport(false); });
   window.addEventListener("orientationchange", () => setTimeout(() => applyResponsiveViewport(true), 120));
 
   // =========================================================================
@@ -3799,7 +3976,22 @@
     applyPaletteAll(next);
     toast("Ejércitos: " + PALETTES[next].name);
   };
-  $("btnTogglePanel").onclick = () => { $("sidePanel").hidden = !$("sidePanel").hidden; };
+  const isMobileUI = () => window.innerWidth <= 900 || window.innerHeight > window.innerWidth;
+  const setSheetOpen = (open) => {
+    $("sidePanel").hidden = !open;
+    $("sheetBackdrop").hidden = !(open && isMobileUI());
+  };
+  $("btnTogglePanel").onclick = () => setSheetOpen($("sidePanel").hidden);
+  $("sheetBackdrop").onclick = () => setSheetOpen(false);
+  $("sheetHandle").onclick = () => setSheetOpen(false);
+  $("btnMobileTheme").onclick = () => { setSheetOpen(false); $("themePopover").hidden = false; };
+  $("dockUndo").onclick = () => $("btnUndo").click();
+  $("dockFlip").onclick = () => $("btnFlipCam").click();
+  $("dockGallery").onclick = () => {
+    if (state.view === "gallery") { exitGallery(); setSheetOpen(false); }
+    else { enterGallery(); setSheetOpen(true); }
+  };
+  $("dockNew").onclick = () => { $("btnNew").click(); setSheetOpen(false); };
 
   $("selGameMode").onchange = () => { state.mode = $("selGameMode").value; updateUI(); maybeTriggerAi(); };
   $("selAiLevel").onchange = () => { state.aiLevel = Number($("selAiLevel").value); updateUI(); };
@@ -3876,12 +4068,17 @@
 
   buildGalleryMatrix();
   applyScenario("castle");
-  if (window.innerWidth < 900) $("sidePanel").hidden = true;
+  if (isMobileUI()) setSheetOpen(false);
   applyResponsiveViewport(true);
   rebuildBoardPieces();
   updateUI();
   requestAnimationFrame(animate);
 })();
+</script>
+<script>
+  if ("serviceWorker" in navigator && location.protocol !== "file:") {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
 </script>
 </body>
 </html>
