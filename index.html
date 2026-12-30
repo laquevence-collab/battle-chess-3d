@@ -181,13 +181,13 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 68px 326px 20px 18px;
+    padding: 68px 326px 68px 18px;
     background: radial-gradient(circle at center, #261f19 0%, #120f0c 100%);
     color-scheme: only light;
     forced-color-adjust: none;
     touch-action: manipulation;
   }
-  body.panel-closed #board2dWrap { padding-right: 18px; }
+  body.panel-closed #board2dWrap { padding-right: 18px; padding-bottom: 68px; }
   #board2dStage {
     display: flex;
     align-items: stretch;
@@ -264,28 +264,30 @@
     user-select: none;
     -webkit-tap-highlight-color: transparent;
   }
-  .sq2d:hover::after {
+  .sq2d.movable:hover::after {
     content: "";
     position: absolute;
-    inset: 0;
-    background: rgba(255, 255, 255, 0.08);
+    inset: 4%;
+    border-radius: 8px;
+    box-shadow: inset 0 0 0 2px rgba(245, 200, 91, 0.68);
     pointer-events: none;
-    z-index: 1;
+    z-index: 2;
   }
   .sq2d.last-from::before, .sq2d.last-to::before {
     content: "";
     position: absolute;
     inset: 0;
-    background: rgba(245, 202, 58, 0.44);
+    background: rgba(235, 192, 68, 0.28);
     pointer-events: none;
     z-index: 1;
   }
   .sq2d.sel::before {
     content: "";
     position: absolute;
-    inset: 0;
-    background: rgba(250, 210, 48, 0.60);
-    box-shadow: inset 0 0 0 3.5px #ffe066;
+    inset: 2px;
+    border-radius: 6px;
+    background: radial-gradient(circle at center, rgba(248, 206, 86, 0.24) 0%, rgba(245, 196, 68, 0.08) 72%, rgba(245, 196, 68, 0.22) 100%);
+    box-shadow: inset 0 0 0 2.5px rgba(250, 206, 92, 0.92), 0 0 10px rgba(245, 196, 68, 0.35);
     pointer-events: none;
     z-index: 1;
   }
@@ -293,43 +295,72 @@
     content: "";
     position: absolute;
     inset: 0;
-    background: radial-gradient(circle, rgba(232, 48, 42, 0.92) 0%, rgba(196, 26, 22, 0.46) 66%, transparent 100%);
+    background: radial-gradient(circle, rgba(226, 56, 46, 0.88) 0%, rgba(196, 26, 22, 0.38) 64%, transparent 100%);
     pointer-events: none;
     z-index: 1;
   }
   .piece2d {
     position: relative;
-    z-index: 2;
+    z-index: 3;
     width: 88%;
     height: 88%;
     pointer-events: none;
-    transition: transform .13s ease-out;
+    transition: transform .18s cubic-bezier(.22, .85, .32, 1), filter .18s ease;
   }
   .piece2d.pw {
-    filter: drop-shadow(0 2px 2.5px rgba(24, 18, 12, 0.48));
+    filter: drop-shadow(0 2px 2.5px rgba(24, 18, 12, 0.44));
   }
   .piece2d.pb {
-    filter: drop-shadow(0 0 2px rgba(255, 250, 240, 0.72)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6));
+    filter: drop-shadow(0 0 1.8px rgba(255, 250, 240, 0.7)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.56));
   }
-  .sq2d.sel .piece2d { transform: scale(1.07) translateY(-2px); }
+  .sq2d.sel .piece2d.pw {
+    transform: scale(1.1) translateY(-3px);
+    filter: drop-shadow(0 10px 10px rgba(24, 16, 8, 0.44));
+  }
+  .sq2d.sel .piece2d.pb {
+    transform: scale(1.1) translateY(-3px);
+    filter: drop-shadow(0 0 2.5px rgba(255, 248, 232, 0.82)) drop-shadow(0 10px 11px rgba(10, 8, 12, 0.58));
+  }
+  .sq2d.movable:not(.sel):hover .piece2d { transform: translateY(-2px) scale(1.04); }
   .dot2d {
     position: absolute;
     z-index: 4;
-    width: 28%;
-    height: 28%;
+    width: 26%;
+    height: 26%;
     border-radius: 50%;
-    background: rgba(255, 214, 64, 0.86);
-    border: 2px solid #2b2016;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+    background: rgba(255, 248, 224, 0.66);
+    border: 1.5px solid rgba(36, 26, 16, 0.32);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
     pointer-events: none;
+    transition: transform .14s ease, background .14s ease, border-color .14s ease;
+  }
+  .sq2d.target-empty:hover .dot2d {
+    transform: scale(1.32);
+    background: rgba(255, 232, 138, 0.90);
+    border-color: rgba(42, 28, 14, 0.55);
   }
   .ring2d {
     position: absolute;
     z-index: 4;
-    inset: 6%;
+    inset: 4%;
     border-radius: 50%;
-    border: 4.5px solid rgba(218, 52, 46, 0.92);
-    box-shadow: 0 0 0 1.5px rgba(255, 248, 242, 0.72), inset 0 0 0 1px rgba(40, 12, 10, 0.35);
+    border: 3.5px solid rgba(224, 72, 52, 0.88);
+    box-shadow: 0 0 0 1px rgba(255, 246, 238, 0.5), inset 0 0 6px rgba(224, 72, 52, 0.2);
+    pointer-events: none;
+    transition: transform .14s ease, border-width .14s ease, border-color .14s ease;
+  }
+  .sq2d.target-cap:hover .ring2d {
+    transform: scale(1.04);
+    border-width: 4.5px;
+    border-color: rgba(242, 86, 56, 0.98);
+  }
+  .dust2d {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: rgba(246, 236, 214, 0.72);
+    transform: translate(-50%, -50%) scale(0.5);
     pointer-events: none;
   }
   #hintSvg2d {
@@ -468,7 +499,7 @@
   #coachCard {
     position: fixed;
     left: 50%;
-    bottom: 48px;
+    bottom: 72px;
     transform: translateX(-50%);
     z-index: 34;
     width: min(92vw, 450px);
@@ -629,11 +660,72 @@
     overflow-x: hidden;
     box-shadow: 0 14px 36px rgba(0,0,0,.5);
   }
-  /* Elementos exclusivos de móvil (ocultos en escritorio) */
-  #mobileDock { display: none; }
+  /* Logo clicable en barra superior (regreso a portada) */
+  .brand-btn {
+    background: transparent;
+    border: 0;
+    padding: 2px 6px 2px 2px;
+    border-radius: 9px;
+    gap: 8px;
+    font-weight: 900;
+    font-size: 14.5px;
+    letter-spacing: -.01em;
+    color: var(--ink);
+  }
+  .brand-btn:hover:not(:disabled) {
+    background: rgba(239, 196, 126, 0.12);
+    border: 0;
+    color: var(--accent);
+  }
+  .brand-btn svg { width: 24px; height: 24px; flex-shrink: 0; }
+
+  /* Cápsula flotante inferior discreta (3 acciones rápidas en escritorio y móvil) */
+  #mobileDock {
+    position: fixed;
+    left: 50%;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    z-index: 32;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 6px;
+    background: rgba(20, 16, 13, 0.78);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(239, 196, 126, 0.28);
+    border-radius: 999px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.52);
+  }
+  #mobileDock button {
+    min-height: 36px;
+    padding: 0 13px;
+    font-size: 12.5px;
+    font-weight: 700;
+    border-radius: 999px;
+    background: transparent;
+    border: 1px solid transparent;
+    color: #efe4ce;
+    gap: 6px;
+  }
+  #mobileDock button:hover:not(:disabled) {
+    background: rgba(239, 196, 126, 0.16);
+    border-color: rgba(239, 196, 126, 0.35);
+    color: var(--accent);
+  }
+  #mobileDock button .ico { font-size: 14px; line-height: 1; }
   #sheetBackdrop { display: none; }
   #sheetHandle { display: none; }
-  #mobileThemeBtnWrap { display: none; }
+  #mobileThemeBtnWrap { display: block; }
+  /* Animación suave de apertura para el panel lateral */
+  #sidePanel {
+    transition: opacity .22s ease, transform .24s cubic-bezier(.22,.8,.26,1);
+    animation: panelSlideIn .22s cubic-bezier(.22,.8,.26,1);
+  }
+  @keyframes panelSlideIn {
+    from { opacity: 0; transform: translateX(20px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
 
   @media (max-width: 900px), (orientation: portrait) {
     /* Barra superior ultra compacta de UNA sola fila */
@@ -646,31 +738,26 @@
       flex-wrap: nowrap;
       border-radius: 12px;
     }
-    #topbar .brand,
-    #btnModePlay,
-    #btnModeGallery,
-    #btnAnimToggle,
-    #btnThemeMenu,
-    #btnHint,
-    #btnTopSkip { display: none !important; }
+    #topbar .brand-text { display: none !important; }
     #topbar .top-group {
       flex-wrap: nowrap;
       gap: 5px;
       min-width: 0;
     }
-    #topbar .top-group:first-of-type { flex: 1; }
+    #topbar .top-group:first-of-type { flex: 1; gap: 6px; }
+    .brand-btn { padding: 2px; flex-shrink: 0; }
     #turnBadge {
-      padding: 6px 9px;
+      padding: 5px 9px;
       font-size: 11.5px;
       max-width: 100%;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-    #topbar button {
+    #topbar button:not(.brand-btn) {
       min-height: 36px;
-      padding: 0 8px;
-      font-size: 11.5px;
+      padding: 0 10px;
+      font-size: 12px;
     }
     .lbl-desk { display: none !important; }
     .lbl-mob { display: inline !important; }
@@ -760,35 +847,19 @@
       padding: 8px 10px;
     }
 
-    /* Bottom Dock flotante al alcance del pulgar (>= 44px de alto) */
+    /* Cápsula flotante compacta con 3 acciones rápidas al alcance del pulgar */
     #mobileDock {
-      position: fixed;
-      left: 10px;
-      right: 10px;
-      bottom: max(10px, env(safe-area-inset-bottom));
-      z-index: 32;
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 5px;
-      padding: 7px;
-      background: rgba(20, 16, 13, 0.90);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.58);
+      bottom: max(12px, env(safe-area-inset-bottom));
+      padding: 5px 7px;
+      gap: 4px;
     }
     #mobileDock button {
-      min-height: 46px;
-      padding: 4px 2px;
-      font-size: 10.5px;
+      min-height: 44px;
+      padding: 0 14px;
+      font-size: 12px;
       font-weight: 800;
-      border-radius: 11px;
-      flex-direction: column;
-      gap: 2px;
-      line-height: 1.05;
     }
-    #mobileDock button .ico { font-size: 15px; line-height: 1; }
+    #mobileDock button .ico { font-size: 15px; }
 
     /* Backdrop y Bottom Sheet animado para el panel de configuración */
     #sheetBackdrop {
@@ -965,7 +1036,7 @@
   #duelBanner {
     position: fixed;
     left: 50%;
-    bottom: 20px;
+    bottom: 74px;
     transform: translateX(-50%);
     z-index: 35;
     width: min(92vw, 560px);
@@ -1017,7 +1088,10 @@
     padding: 5px 9px;
     border-radius: 8px;
     pointer-events: none;
+    opacity: 1;
+    transition: opacity 0.6s ease;
   }
+  #hintPill.faded { opacity: 0; }
   @media (max-width: 900px) { #hintPill { display: none; } }
 
   /* Modales (Promoción, Victoria, Error sin conexión) */
@@ -1051,7 +1125,7 @@
     top: 66px;
     left: 50%;
     transform: translateX(-50%);
-    z-index: 70;
+    z-index: 100;
     background: rgba(24,19,14,.94);
     border: 1px solid var(--accent);
     color: var(--ink);
@@ -1071,9 +1145,281 @@
   @media (max-width: 900px), (orientation: portrait) {
     #toast { top: calc(102px + env(safe-area-inset-top)); font-size: 11.5px; }
   }
+
+  /* =====================================================================
+     PORTADA MINIMALISTA (hero.jpg + botonera limpia debajo)
+     ===================================================================== */
+  body.on-landing #topbar,
+  body.on-landing #evalBar,
+  body.on-landing #openingBadge,
+  body.on-landing #board2dWrap,
+  body.on-landing #coachCard,
+  body.on-landing #mobileDock,
+  body.on-landing #hintPill,
+  body.on-landing #sidePanel,
+  body.on-landing #sheetBackdrop,
+  body.on-landing #themePopover {
+    opacity: 0 !important;
+    pointer-events: none !important;
+    visibility: hidden !important;
+  }
+  #landingOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    padding: max(20px, env(safe-area-inset-top)) clamp(18px, 4vw, 40px) max(42px, calc(env(safe-area-inset-bottom) + 28px));
+    background: #0e0c0a;
+    color: #f8f2e6;
+    overflow: hidden;
+    opacity: 1;
+    transform: scale(1);
+    transition: opacity 0.4s cubic-bezier(.22, .61, .36, 1), transform 0.4s cubic-bezier(.22, .61, .36, 1);
+  }
+  #landingOverlay.leaving {
+    opacity: 0;
+    transform: scale(1.018);
+    pointer-events: none;
+  }
+  .land-corner-tools {
+    position: fixed;
+    top: max(20px, calc(env(safe-area-inset-top) + 12px));
+    right: max(20px, calc(env(safe-area-inset-right) + 12px));
+    z-index: 85;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .land-icon-btn {
+    height: 40px;
+    min-width: 40px;
+    padding: 0 13px;
+    border-radius: 12px;
+    background: rgba(20, 18, 16, 0.62);
+    border: 1px solid rgba(229, 184, 91, 0.30);
+    color: #f6efe2;
+    font-size: 12.5px;
+    font-weight: 800;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.14s ease;
+  }
+  .land-icon-btn:hover:not(:disabled) {
+    border-color: rgba(229, 184, 91, 0.72);
+    color: #f2cf82;
+    background: rgba(30, 26, 22, 0.78);
+    transform: translateY(-1px);
+  }
+  /* Fondo hero.jpg a pantalla completa sin marco ni aspecto de pegatina */
+  .land-hero-frame {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    overflow: hidden;
+    background: #0e0c0a;
+    pointer-events: none;
+  }
+  .land-hero-img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 42%;
+  }
+  .land-hero-fade {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(to top, rgba(14, 12, 10, 0.95) 0%, rgba(14, 12, 10, 0.6) 35%, transparent 70%),
+      radial-gradient(ellipse at 50% 38%, transparent 42%, rgba(12, 10, 8, 0.52) 100%);
+  }
+  .land-cta-bar {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    width: 100%;
+    max-width: 560px;
+    flex-shrink: 0;
+  }
+  .land-btn-primary {
+    background: linear-gradient(135deg, #e5b85b, #c9922f);
+    color: #1a140c;
+    border: 1px solid rgba(255, 228, 160, 0.48);
+    border-radius: 12px;
+    padding: 14px 32px;
+    font-size: 15.5px;
+    font-weight: 800;
+    letter-spacing: 0.015em;
+    min-height: 52px;
+    box-shadow: 0 12px 32px rgba(201, 146, 47, 0.38), 0 4px 14px rgba(0, 0, 0, 0.48);
+    transition: transform 0.16s ease, filter 0.16s ease, box-shadow 0.18s ease;
+  }
+  .land-btn-primary:hover:not(:disabled) {
+    background: linear-gradient(135deg, #f0c66b, #d89f38);
+    color: #1a140c;
+    border-color: rgba(255, 236, 180, 0.72);
+    filter: brightness(1.04);
+    transform: translateY(-2px);
+    box-shadow: 0 16px 38px rgba(201, 146, 47, 0.48), 0 6px 16px rgba(0, 0, 0, 0.52);
+  }
+  .land-btn-primary:active:not(:disabled) {
+    transform: translateY(0) scale(0.98);
+  }
+  .land-btn-sec {
+    background: rgba(20, 18, 16, 0.72);
+    color: #f6efe2;
+    border: 1px solid rgba(229, 184, 91, 0.45);
+    border-radius: 12px;
+    padding: 14px 32px;
+    font-size: 15px;
+    font-weight: 700;
+    min-height: 52px;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42);
+    transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+  }
+  .land-btn-sec:hover:not(:disabled) {
+    background: rgba(34, 29, 23, 0.84);
+    border-color: rgba(229, 184, 91, 0.82);
+    color: #fff6e6;
+    transform: translateY(-2px);
+  }
+  .land-btn-sec:active:not(:disabled) {
+    transform: translateY(0) scale(0.98);
+  }
+
+  /* Modal Invitar a un amigo (PeerJS online 1v1) */
+  .invite-card {
+    width: min(92vw, 420px);
+    text-align: center;
+  }
+  .invite-code-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(239, 196, 126, 0.14);
+    border: 1px solid var(--border-strong);
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    margin-bottom: 10px;
+  }
+  .invite-status {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--dim);
+    margin: 0 0 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .invite-status .dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #efc47e;
+    animation: pulse 1.1s infinite ease-in-out;
+  }
+  .invite-status.ok { color: #7ae0a7; }
+  .invite-status.ok .dot { background: #6fd39e; animation: none; }
+  .invite-status.err { color: #ff8e7e; }
+  .invite-status.err .dot { background: #df544d; animation: none; }
+  .invite-url-input {
+    width: 100%;
+    height: 40px;
+    padding: 0 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: #120f0c;
+    color: #f7f3ea;
+    font: 600 12.5px ui-monospace, SFMono-Regular, Menlo, monospace;
+    text-align: center;
+    margin-bottom: 12px;
+  }
+  .invite-btn-wa {
+    background: #25d366;
+    color: #0b2314;
+    border-color: #25d366;
+    font-weight: 800;
+  }
+  .invite-btn-wa:hover:not(:disabled) {
+    background: #2ee272;
+    color: #0b2314;
+    border-color: #2ee272;
+  }
+  .invite-note {
+    font-size: 11px;
+    color: var(--dim);
+    margin: 10px 0 0;
+    line-height: 1.4;
+  }
+
+  @media (max-width: 900px), (orientation: portrait) {
+    #btnHome { display: none !important; }
+    #landingOverlay {
+      padding: max(20px, env(safe-area-inset-top)) 18px max(34px, calc(env(safe-area-inset-bottom) + 22px));
+    }
+    .land-hero-frame {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      border-radius: 0;
+    }
+    .land-hero-img {
+      object-position: 47% 36%;
+    }
+    .land-cta-bar {
+      flex-direction: column;
+      gap: 11px;
+      max-width: 350px;
+    }
+    .land-cta-bar button {
+      width: 100%;
+      padding: 14px 28px;
+    }
+  }
 </style>
 </head>
-<body>
+<body class="on-landing">
+
+<!-- Portada minimalista (hero.jpg + botonera limpia debajo) -->
+<section id="landingOverlay" aria-label="Portada BattleChess 3D">
+  <div class="land-corner-tools">
+    <button class="land-icon-btn" id="landQuick2D" title="Alternar vista 2D / 3D">3D</button>
+    <button class="land-icon-btn" id="landQuickSettings" title="Ajustes" aria-label="Ajustes">⚙</button>
+  </div>
+
+  <div class="land-hero-frame">
+    <img id="landHeroImg" src="./hero.jpg" alt="Battle Chess 3D — Duelo medieval cómico" class="land-hero-img" decoding="async" onerror="const f=this.dataset.fb|0;if(f===0){this.dataset.fb=1;this.src='./hero.jpeg';}else if(f===1){this.dataset.fb=2;this.src='./Hero.jpg';}else if(f===2){this.dataset.fb=3;this.src='./Hero.jpeg';}" />
+    <div class="land-hero-fade" aria-hidden="true"></div>
+  </div>
+
+  <div class="land-cta-bar">
+    <button class="land-btn-primary" id="landPlayNow">Jugar →</button>
+    <button class="land-btn-sec" id="landInviteFriend">Invitar a un amigo</button>
+  </div>
+</section>
 
 <div id="canvasWrap" aria-label="Tablero medieval 3D Battle Chess"></div>
 
@@ -1117,32 +1463,23 @@
   </div>
 </div>
 
-<!-- Barra superior -->
+<!-- Barra superior minimalista -->
 <header id="topbar">
-  <div class="brand">
-    <svg viewBox="0 0 64 64" aria-hidden="true">
-      <path fill="#efc47e" d="M10 55h45l2 6H7zm5-5c0-10 15-15 17-28-4 9-11 9-16 15l-7-2-3-7L20 9l-1-8 12 6C51 6 62 25 53 50H37c1-8 10-17 5-28 1 11-11 18-11 28z"/>
-      <path fill="#15110d" d="M18 19l8-5-3 6z"/>
-    </svg>
-    <span>Battle Chess 3D</span>
-    <span class="badge-tag">1991</span>
+  <div class="top-group">
+    <button id="brandHome" class="brand-btn" title="Volver a la portada">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <path fill="#efc47e" d="M10 55h45l2 6H7zm5-5c0-10 15-15 17-28-4 9-11 9-16 15l-7-2-3-7L20 9l-1-8 12 6C51 6 62 25 53 50H37c1-8 10-17 5-28 1 11-11 18-11 28z"/>
+        <path fill="#15110d" d="M18 19l8-5-3 6z"/>
+      </svg>
+      <span class="brand-text">Battle Chess 3D</span>
+    </button>
+    <span id="turnBadge"><span id="turnDot"></span><span id="turnText">Juegan Marfil</span></span>
   </div>
 
   <div class="top-group">
-    <button id="btnModePlay" class="active">Partida</button>
-    <button id="btnModeGallery">Galería (35)</button>
-    <span id="turnBadge"><span id="turnDot"></span><span id="turnText">Juegan blancas</span></span>
-  </div>
-
-  <div class="top-group">
-    <button id="btnTopSkip" hidden>Saltar ⏭</button>
-    <button id="btnHint" class="btn-hint-glow" title="Calcular mejor jugada y mostrar pista táctica">💡 Pista</button>
-    <button id="btnAnimToggle" title="Activar o desactivar animaciones de captura">Anim: ON</button>
-    <button id="btnToggle2D" class="btn-toggle-2d" title="Alternar entre Vista 3D y Vista 2D Cenital"><span class="lbl-desk">Vista: 3D</span><span class="lbl-mob">3D</span></button>
-    <button id="btnSoundToggle" title="Activar o desactivar efectos de sonido"><span class="lbl-desk">SFX: ON</span><span class="lbl-mob">SFX</span></button>
-    <button id="btnVoiceToggle" title="Activar o desactivar voces en español"><span class="lbl-desk">Voz: ON</span><span class="lbl-mob">Voz</span></button>
-    <button id="btnThemeMenu" title="Cambiar colores de ejércitos y escenario">🎨 Tema</button>
-    <button id="btnTogglePanel" title="Mostrar u ocultar panel">Panel</button>
+    <button id="btnToggle2D" class="btn-toggle-2d" title="Alternar entre Vista 3D y Vista 2D Cenital">3D / 2D</button>
+    <button id="btnHint" class="btn-hint-glow" title="Calcular mejor jugada y mostrar pista táctica"><span class="lbl-desk">💡 Pista</span><span class="lbl-mob">💡</span></button>
+    <button id="btnTogglePanel" title="Abrir ajustes y opciones"><span class="lbl-desk">⚙ Ajustes</span><span class="lbl-mob">⚙</span></button>
   </div>
 </header>
 
@@ -1174,13 +1511,13 @@
 
 <!-- Panel lateral flotante -->
 <div id="sheetBackdrop" hidden></div>
-<aside id="sidePanel">
+<aside id="sidePanel" hidden>
   <div id="sheetHandle" aria-hidden="true"></div>
   <!-- Vista PARTIDA -->
   <div id="panelPlay" style="display:flex;flex-direction:column;gap:9px;flex:1;">
     <div class="sec-title">
-      <span>Control de Partida</span>
-      <span id="moveCounter" style="color:var(--dim);font-size:11px;">Jugada 1</span>
+      <span>Ajustes y Partida</span>
+      <span style="display:inline-flex;align-items:center;gap:6px;"><span id="moveCounter" style="color:var(--dim);font-size:11px;">Jugada 1</span><button id="btnClosePanel" style="padding:2px 7px;font-size:11px;" title="Cerrar panel">✕</button></span>
     </div>
 
     <div class="grid-2">
@@ -1188,7 +1525,7 @@
         <label for="selGameMode">Modo</label>
         <select id="selGameMode">
           <option value="ai">Contra IA</option>
-          <option value="local">2 jugadores</option>
+          <option value="online">Invitar a un amigo (1v1)</option>
           <option value="demo">Demo IA vs IA</option>
         </select>
       </div>
@@ -1221,24 +1558,24 @@
       </div>
     </div>
 
-    <button id="btnDemo" class="primary">▶ Demo IA vs IA</button>
-    <div id="mobileThemeBtnWrap">
-      <button id="btnMobileTheme" style="width:100%;">🎨 Escenarios y colores en vivo</button>
-    </div>
-
-    <div class="grid-2">
-      <button id="btnUndo">↶ Deshacer</button>
-      <button id="btnNew">＋ Nueva partida</button>
-    </div>
+    <button id="btnMobileTheme" style="width:100%;">🎨 Tema y escenario en vivo</button>
 
     <div class="grid-2">
       <button id="btnCamPreset">Vista: Salón</button>
-      <button id="btnFlipCam">↻ Girar cámara</button>
+      <button id="btnModeGallery">🎬 Galería (35)</button>
     </div>
+
     <div class="grid-2">
-      <button id="btnDuel3dIn2d" style="font-size:11px;padding:6px 5px;" title="Saltar brevemente a 3D solo durante las capturas estando en modo 2D">⚔ Duelos 3D: OFF</button>
-      <button id="btnCoachToggle" style="font-size:11px;padding:6px 5px;" title="Mostrar avisos de error grave (blunder) tras tus jugadas">🎓 Coach: ON</button>
+      <button id="btnSoundToggle" title="Activar o desactivar efectos de sonido">SFX: ON</button>
+      <button id="btnVoiceToggle" title="Activar o desactivar voces en español">Voz: ON</button>
     </div>
+
+    <div class="grid-2">
+      <button id="btnAnimToggle" style="font-size:11.5px;padding:6px 5px;" title="Activar o desactivar animaciones y duelos 3D al capturar">🎬 Duelos 3D: ON</button>
+      <button id="btnCoachToggle" style="font-size:11.5px;padding:6px 5px;" title="Mostrar avisos de error grave (blunder) tras tus jugadas">🎓 Coach: ON</button>
+    </div>
+
+    <button id="btnDemo" class="primary">▶ Demo IA vs IA</button>
 
     <div class="cap-box">
       <div class="cap-row">
@@ -1302,13 +1639,11 @@
   <div class="duel-prog"><div id="duelProgFill"></div></div>
 </div>
 
-<!-- Barra inferior flotante tipo dock para móvil -->
-<nav id="mobileDock" aria-label="Controles rápidos móviles">
-  <button id="dockHint"><span class="ico">💡</span><span>Pista</span></button>
-  <button id="dockUndo"><span class="ico">↶</span><span>Deshacer</span></button>
-  <button id="dockFlip"><span class="ico">↻</span><span>Girar</span></button>
-  <button id="dockGallery"><span class="ico">🎬</span><span id="dockGalLbl">Galería</span></button>
-  <button id="dockNew"><span class="ico">＋</span><span>Nueva</span></button>
+<!-- Cápsula flotante de acciones rápidas -->
+<nav id="mobileDock" aria-label="Acciones rápidas">
+  <button id="dockUndo" title="Deshacer última jugada"><span class="ico">↶</span><span>Deshacer</span></button>
+  <button id="dockFlip" title="Girar tablero"><span class="ico">↻</span><span>Girar</span></button>
+  <button id="dockNew" title="Nueva partida"><span class="ico">＋</span><span>Nueva</span></button>
 </nav>
 
 <div id="hintPill">Arrastra: rotar · Rueda: zoom · Espacio: saltar</div>
@@ -1339,6 +1674,25 @@
   </div>
 </div>
 
+<!-- Modal Invitar a un amigo (Online 1v1 con PeerJS) -->
+<div id="inviteModal" class="modal-back" style="z-index:95;" hidden>
+  <div class="modal-card invite-card">
+    <h2>Invitar a un amigo</h2>
+    <div class="invite-code-pill">SALA <span id="inviteRoomCode">----</span></div>
+    <div><span class="invite-status" id="inviteStatus"><span class="dot"></span><span id="inviteStatusText">Creando sala online…</span></span></div>
+    <input type="text" id="inviteUrlInput" class="invite-url-input" readonly aria-label="Enlace de invitación" />
+    <div class="grid-2">
+      <button id="btnCopyInvite" class="primary">Copiar enlace</button>
+      <button id="btnShareWhatsApp" class="invite-btn-wa">WhatsApp</button>
+    </div>
+    <div class="grid-2" style="margin-top:8px;">
+      <button id="btnNativeShare" hidden>Compartir…</button>
+      <button id="btnCloseInvite" style="grid-column:1 / -1;">Cerrar</button>
+    </div>
+    <p class="invite-note" id="inviteNote">Tú juegas con Marfil (Blancas) y tu amigo con Negras en tiempo real, en vista 3D o 2D cenital.</p>
+  </div>
+</div>
+
 <!-- Modal Fallback si no carga Three.js -->
 <div id="offlineModal" class="modal-back" hidden>
   <div class="modal-card">
@@ -1350,8 +1704,9 @@
 
 <div id="toast" hidden></div>
 
-<!-- Three.js r128 UMD global (compatible con file:// en Windows 11) -->
+<!-- Three.js r128 UMD global + PeerJS (compatible con file:// y GitHub Pages) -->
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 (() => {
   "use strict";
@@ -2840,16 +3195,27 @@
   const overlayGroup = new THREE.Group();
   scene.add(overlayGroup);
 
-  const selMarker = new THREE.Mesh(
-    new THREE.RingGeometry(0.36, 0.49, 28),
-    new THREE.MeshBasicMaterial({ color: 0xf4c469, side: THREE.DoubleSide, transparent: true, opacity: 0.92 })
-  );
-  selMarker.rotation.x = -Math.PI / 2; selMarker.position.y = 0.016; selMarker.visible = false;
+  const selMarker = new THREE.Group();
+  const selRingMat = new THREE.MeshBasicMaterial({ color: 0xf8cf6e, side: THREE.DoubleSide, transparent: true, opacity: 0.92, depthWrite: false });
+  const selRing = new THREE.Mesh(new THREE.RingGeometry(0.415, 0.48, 40), selRingMat);
+  selRing.rotation.x = -Math.PI / 2; selRing.position.y = 0.022;
+  const selHaloMat = new THREE.MeshBasicMaterial({ color: 0xffdf88, side: THREE.DoubleSide, transparent: true, opacity: 0.22, depthWrite: false });
+  const selHalo = new THREE.Mesh(new THREE.RingGeometry(0.31, 0.51, 40), selHaloMat);
+  selHalo.rotation.x = -Math.PI / 2; selHalo.position.y = 0.018;
+  selMarker.add(selRing, selHalo);
+  selMarker.visible = false;
   scene.add(selMarker);
 
+  const hoverMarker = new THREE.Mesh(
+    new THREE.RingGeometry(0.39, 0.45, 36),
+    new THREE.MeshBasicMaterial({ color: 0xf6ecd3, side: THREE.DoubleSide, transparent: true, opacity: 0.52, depthWrite: false })
+  );
+  hoverMarker.rotation.x = -Math.PI / 2; hoverMarker.position.y = 0.019; hoverMarker.visible = false;
+  scene.add(hoverMarker);
+
   const lastFromMarker = new THREE.Mesh(
-    new THREE.PlaneGeometry(SQ_SIZE * 0.96, SQ_SIZE * 0.96),
-    new THREE.MeshBasicMaterial({ color: 0xe6b65a, transparent: true, opacity: 0.26 })
+    new THREE.PlaneGeometry(SQ_SIZE * 0.98, SQ_SIZE * 0.98),
+    new THREE.MeshBasicMaterial({ color: 0xe6b85c, transparent: true, opacity: 0.19, depthWrite: false })
   );
   lastFromMarker.rotation.x = -Math.PI / 2; lastFromMarker.position.y = 0.008; lastFromMarker.visible = false;
   scene.add(lastFromMarker);
@@ -3090,9 +3456,10 @@
 
     // Sombra de contacto radial suave bajo la peana (ancla la pieza con peso real)
     const bR = type === "r" ? 0.45 : type === "k" || type === "q" ? 0.39 : 0.35;
+    const contactShadowMat = CONTACT_SHADOW_MAT.clone();
     const contactShadow = new THREE.Mesh(
       new THREE.PlaneGeometry(bR * 2.95, bR * 2.95),
-      CONTACT_SHADOW_MAT
+      contactShadowMat
     );
     contactShadow.rotation.x = -Math.PI / 2;
     contactShadow.position.y = 0.011;
@@ -3118,7 +3485,7 @@
     root.add(baseRing);
 
     const refs = {
-      type, color, base, mats,
+      type, color, base, mats, contactShadow, contactShadowMat,
       body: new THREE.Group(),
       head: new THREE.Group(),
       armL: new THREE.Group(),
@@ -3737,6 +4104,7 @@
     const resetPose = () => {
       root.scale.set(1, 1, 1);
       root.visible = true;
+      if (refs.contactShadow) { refs.contactShadow.position.y = 0.011; refs.contactShadow.scale.setScalar(1); refs.contactShadowMat.opacity = 0.92; }
       refs.body.position.set(0, 0.14, 0);
       refs.body.scale.set(1, 1, 1);
       refs.head.position.set(0, type === "p" ? 0.92 : type === "r" ? 1.18 : type === "q" || type === "k" ? 1.19 : 1.11, type === "n" ? 0.01 : 0);
@@ -3986,31 +4354,95 @@
 
   let activeAnim = null;
 
+  // 3 partículas ligeras de polvo/chispas al asentarse una pieza
+  function spawnLandingDust(pos) {
+    const dustCols = [0xf0e5cf, 0xd9cab0, 0xfff5de];
+    for (let i = 0; i < 3; i++) {
+      const m = new THREE.Mesh(
+        pGeoBall,
+        new THREE.MeshBasicMaterial({ color: dustCols[i], transparent: true, opacity: 0.72, depthWrite: false })
+      );
+      const a = (i / 3) * Math.PI * 2 + Math.random() * 0.9;
+      m.position.set(pos.x + Math.cos(a) * 0.18, 0.07, pos.z + Math.sin(a) * 0.18);
+      m.scale.setScalar(0.65 + Math.random() * 0.35);
+      scene.add(m);
+      particles.push({
+        mesh: m,
+        vx: Math.cos(a) * (0.95 + Math.random() * 0.5),
+        vy: 0.55 + Math.random() * 0.35,
+        vz: Math.sin(a) * (0.95 + Math.random() * 0.5),
+        gravity: 2.8,
+        life: 0.34,
+        maxLife: 0.34,
+        spin: 2,
+      });
+    }
+  }
+
   function playMoveAnimation(charObj, fromPos, toPos, isCastle = false) {
     return new Promise((resolve) => {
-      const dur = isCastle ? 0.62 : 0.44;
+      const moveDur = isCastle ? 0.56 : 0.38;
+      const settleDur = 0.14;
+      const totalDur = moveDur + settleDur;
       const start = performance.now();
       const dx = toPos.x - fromPos.x, dz = toPos.z - fromPos.z;
       const moveYaw = Math.atan2(dx, dz);
       const baseYaw = charObj.refs.color === "w" ? Math.PI : 0;
+      const arcH = charObj.refs.type === "n" ? 0.62 : charObj.refs.type === "p" ? 0.28 : 0.36;
+      const startY = charObj.root.position.y || 0;
+      let dustDone = false;
       charObj.root.rotation.y = moveYaw;
 
       const tick = () => {
-        const p = clamp((performance.now() - start) / (dur * 1000));
-        const e = easeIO(p);
-        charObj.root.position.lerpVectors(fromPos, toPos, e);
-        const walkWave = Math.sin(p * Math.PI * (charObj.refs.type === "r" ? 4 : 6));
-        charObj.refs.legL.rotation.x = walkWave * 0.5;
-        charObj.refs.legR.rotation.x = -walkWave * 0.5;
-        charObj.refs.armL.rotation.x = -walkWave * 0.35;
-        charObj.refs.armR.rotation.x = walkWave * 0.35;
-        charObj.refs.body.position.y = 0.14 + Math.abs(walkWave) * (charObj.refs.type === "n" ? 0.12 : 0.05);
-
-        if (p < 1) requestAnimationFrame(tick);
-        else {
+        const elapsed = (performance.now() - start) / 1000;
+        if (elapsed < moveDur) {
+          const p = clamp(elapsed / moveDur);
+          const e = easeIO(p);
+          const arcY = startY * (1 - p) + Math.sin(p * Math.PI) * arcH;
+          charObj.root.position.set(
+            lerp(fromPos.x, toPos.x, e),
+            arcY,
+            lerp(fromPos.z, toPos.z, e)
+          );
+          // Sombra de contacto pegada al suelo, más ancha y tenue durante el salto
+          if (charObj.refs.contactShadow) {
+            charObj.refs.contactShadow.position.y = 0.011 - arcY;
+            charObj.refs.contactShadow.scale.setScalar(1 + arcY * 0.62);
+            charObj.refs.contactShadowMat.opacity = clamp(0.92 - arcY * 0.72, 0.30, 0.92);
+          }
+          // Inclinación sutil hacia delante en el arco
+          charObj.refs.body.rotation.x = Math.sin(p * Math.PI) * 0.14;
+          const walkWave = Math.sin(p * Math.PI * (charObj.refs.type === "n" ? 2 : 3));
+          charObj.refs.legL.rotation.x = walkWave * 0.32;
+          charObj.refs.legR.rotation.x = -walkWave * 0.32;
+          requestAnimationFrame(tick);
+        } else if (elapsed < totalDur) {
+          if (!dustDone) {
+            dustDone = true;
+            charObj.root.position.set(toPos.x, 0, toPos.z);
+            if (charObj.refs.contactShadow) {
+              charObj.refs.contactShadow.position.y = 0.011;
+              charObj.refs.contactShadow.scale.setScalar(1);
+              charObj.refs.contactShadowMat.opacity = 0.92;
+            }
+            spawnLandingDust(toPos);
+          }
+          // Micro-asentamiento con peso al aterrizar
+          const sp = clamp((elapsed - moveDur) / settleDur);
+          const dip = Math.sin(sp * Math.PI) * 0.075;
+          charObj.root.scale.set(1 + dip * 0.85, 1 - dip, 1 + dip * 0.85);
+          charObj.refs.body.rotation.x = (1 - sp) * 0.05;
+          charObj.root.rotation.y = lerp(moveYaw, baseYaw, easeOut(sp));
+          requestAnimationFrame(tick);
+        } else {
           charObj.resetPose();
           charObj.root.position.copy(toPos);
           charObj.root.rotation.y = baseYaw;
+          if (charObj.refs.contactShadow) {
+            charObj.refs.contactShadow.position.y = 0.011;
+            charObj.refs.contactShadow.scale.setScalar(1);
+            charObj.refs.contactShadowMat.opacity = 0.92;
+          }
           resolve();
         }
       };
@@ -4056,7 +4488,6 @@
       $("duelProgFill").style.width = "0%";
       $("duelBanner").hidden = false;
       if ($("coachCard")) $("coachCard").hidden = true;
-      $("btnTopSkip").hidden = false;
       $("hintPill").hidden = true;
       $("lastDuelTitle").textContent = "Último duelo · " + info.title;
       $("lastDuelDesc").textContent = `${PIECE_NAMES[attackerChar.refs.type]} venció a ${PIECE_NAMES[defenderChar.refs.type]} — ${info.ref}.`;
@@ -4124,7 +4555,6 @@
         impactFlash.intensity = 0;
         battleSpot.intensity = 0;
         $("duelBanner").hidden = true;
-        $("btnTopSkip").hidden = true;
         $("hintPill").hidden = state.is2D;
         attackerChar.resetPose();
         defenderChar.resetPose();
@@ -4459,8 +4889,10 @@
     evalWhiteCp: 0,
     evalMateIn: 0,
     hintBusy: false,
+    onLanding: true,
     view: "play",        // play | gallery
     selected: -1,
+    hoverSq: -1,
     legalTargets: [],
     busy: false,
     demoTimer: null,
@@ -4954,9 +5386,14 @@
           pWrap.innerHTML = getStauntonSvg(p.type, p.color, state.palKey);
           sq.appendChild(pWrap);
         }
+        if (p && p.color === state.chess.turnColor && state.view === "play" && !state.busy && state.mode !== "demo" && !((state.mode === "ai" || state.mode === "online") && state.chess.turnColor !== state.playerColor)) {
+          sq.classList.add("movable");
+        }
         if (legalMap.has(idx)) {
+          const isCap = legalMap.get(idx);
+          sq.classList.add(isCap ? "target-cap" : "target-empty");
           const mark = document.createElement("div");
-          mark.className = legalMap.get(idx) ? "ring2d" : "dot2d";
+          mark.className = isCap ? "ring2d" : "dot2d";
           sq.appendChild(mark);
         }
         sq.onclick = () => handleSquareClick(idx);
@@ -4966,6 +5403,64 @@
     boardEl.innerHTML = "";
     boardEl.appendChild(frag);
     renderHintArrow2D();
+  }
+
+  function playMove2DVfx(moveObj) {
+    return new Promise((resolve) => {
+      const vfx = $("vfx2d");
+      if (!vfx) { resolve(); return; }
+      const attType = moveObj.piece || (state.chess.b[moveObj.from] && state.chess.b[moveObj.from].type) || "p";
+      const aG = idxToGrid2D(moveObj.from);
+      const dG = idxToGrid2D(moveObj.to);
+      // Ocultar temporalmente la pieza de origen para que solo vuele el fantasma
+      const origSq = $("board2d").querySelector(`[data-sq="${moveObj.from}"] .piece2d`);
+      if (origSq) origSq.style.visibility = "hidden";
+
+      const ghost = document.createElement("div");
+      ghost.className = "ghost2d";
+      ghost.innerHTML = getStauntonSvg(attType, moveObj.color, state.palKey);
+      ghost.style.left = "0"; ghost.style.top = "0";
+      vfx.appendChild(ghost);
+
+      const x0 = aG.gc * 100, y0 = aG.gr * 100;
+      const x1 = dG.gc * 100, y1 = dG.gr * 100;
+      const arcLift = attType === "n" ? 42 : 24;
+      const dur = 210;
+      const t0 = performance.now();
+
+      const step = () => {
+        const p = clamp((performance.now() - t0) / dur);
+        const e = easeIO(p);
+        const lift = Math.sin(p * Math.PI) * arcLift;
+        const sc = 1 + Math.sin(p * Math.PI) * 0.14;
+        ghost.style.transform = `translate(${lerp(x0, x1, e)}%, ${lerp(y0, y1, e) - lift}%) scale(${sc})`;
+        if (p < 1) requestAnimationFrame(step);
+        else {
+          // 3 ligeras motas de polvo en la base al posar la pieza
+          const cx = (dG.gc + 0.5) * 12.5;
+          const cy = (dG.gr + 0.78) * 12.5;
+          for (let i = 0; i < 3; i++) {
+            const d = document.createElement("div");
+            d.className = "dust2d";
+            d.style.left = cx + "%"; d.style.top = cy + "%";
+            d.style.transition = "all 0.28s ease-out";
+            vfx.appendChild(d);
+            const ang = (i - 1) * 1.15 - Math.PI * 0.5;
+            requestAnimationFrame(() => {
+              d.style.left = (cx + Math.cos(ang) * 4.2) + "%";
+              d.style.top = (cy + Math.sin(ang) * 2.2) + "%";
+              d.style.opacity = "0";
+              d.style.transform = "translate(-50%, -50%) scale(1.25)";
+            });
+          }
+          setTimeout(() => {
+            vfx.innerHTML = "";
+            resolve();
+          }, 120);
+        }
+      };
+      requestAnimationFrame(step);
+    });
   }
 
   function playCapture2DVfx(moveObj, defenderType) {
@@ -5112,7 +5607,7 @@
   function updateBoardMarkers() {
     while (overlayGroup.children.length) overlayGroup.remove(overlayGroup.children[0]);
     if (state.view !== "play") {
-      selMarker.visible = false; lastFromMarker.visible = false; lastToMarker.visible = false; checkMarker.visible = false;
+      selMarker.visible = false; hoverMarker.visible = false; lastFromMarker.visible = false; lastToMarker.visible = false; checkMarker.visible = false;
       return;
     }
     if (state.selected >= 0) {
@@ -5132,21 +5627,44 @@
       checkMarker.position.set(kp.x, 0.018, kp.z); checkMarker.visible = true;
     } else checkMarker.visible = false;
 
-    const dotMat = new THREE.MeshBasicMaterial({ color: 0xf4c469, transparent: true, opacity: 0.72, side: THREE.DoubleSide });
-    const ringMat = new THREE.MeshBasicMaterial({ color: 0xe64d47, transparent: true, opacity: 0.9, side: THREE.DoubleSide });
     const seen = new Set();
     for (const m of state.legalTargets) {
       if (seen.has(m.to)) continue;
       seen.add(m.to);
       const tp = boardToWorld(m.to);
       const isCap = !!m.captured;
-      const mesh = new THREE.Mesh(
-        isCap ? new THREE.RingGeometry(0.32, 0.46, 22) : new THREE.CircleGeometry(0.16, 18),
-        isCap ? ringMat : dotMat
-      );
-      mesh.rotation.x = -Math.PI / 2;
-      mesh.position.set(tp.x, 0.02, tp.z);
-      overlayGroup.add(mesh);
+      const g = new THREE.Group();
+      g.position.set(tp.x, 0.022, tp.z);
+      g.userData = { sqIdx: m.to, isCap };
+      if (isCap) {
+        const rm = new THREE.MeshBasicMaterial({ color: 0xe8533f, transparent: true, opacity: 0.90, side: THREE.DoubleSide, depthWrite: false });
+        const ring = new THREE.Mesh(new THREE.RingGeometry(0.39, 0.465, 36), rm);
+        ring.rotation.x = -Math.PI / 2;
+        g.add(ring);
+        // 3 arcos tácticos sutiles girando alrededor de la base
+        for (let k = 0; k < 3; k++) {
+          const arc = new THREE.Mesh(
+            new THREE.RingGeometry(0.475, 0.51, 14, 1, k * (Math.PI * 2 / 3), 0.72),
+            new THREE.MeshBasicMaterial({ color: 0xff8a5b, transparent: true, opacity: 0.72, side: THREE.DoubleSide, depthWrite: false })
+          );
+          arc.rotation.x = -Math.PI / 2;
+          g.add(arc);
+        }
+      } else {
+        const rim = new THREE.Mesh(
+          new THREE.RingGeometry(0.125, 0.155, 28),
+          new THREE.MeshBasicMaterial({ color: 0x241a10, transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false })
+        );
+        rim.rotation.x = -Math.PI / 2;
+        const dot = new THREE.Mesh(
+          new THREE.CircleGeometry(0.132, 28),
+          new THREE.MeshBasicMaterial({ color: 0xf7efd8, transparent: true, opacity: 0.64, side: THREE.DoubleSide, depthWrite: false })
+        );
+        dot.rotation.x = -Math.PI / 2;
+        dot.position.y = 0.002;
+        g.add(rim, dot);
+      }
+      overlayGroup.add(g);
     }
     if (state.is2D && state.view === "play") renderBoard2D();
   }
@@ -5157,19 +5675,22 @@
     $("btnGalPalette").textContent = pal.short;
     document.querySelectorAll("#armyChips .theme-chip").forEach((b) => b.classList.toggle("active", b.dataset.pal === state.palKey));
 
-    $("btnAnimToggle").textContent = "Anim: " + (state.animEnabled ? "ON" : "OFF");
-    $("btnAnimToggle").classList.toggle("off", !state.animEnabled);
-    $("btnSoundToggle").classList.toggle("off", !AudioFX.enabled);
-    $("btnSoundToggle").innerHTML = `<span class="lbl-desk">SFX: ${AudioFX.enabled ? "ON" : "OFF"}</span><span class="lbl-mob">${AudioFX.enabled ? "SFX" : "SFX✕"}</span>`;
-    $("btnVoiceToggle").innerHTML = `<span class="lbl-desk">Voz: ${VoiceFX.enabled ? "ON" : "OFF"}</span><span class="lbl-mob">${VoiceFX.enabled ? "Voz" : "Voz✕"}</span>`;
-    $("btnVoiceToggle").classList.toggle("off", !VoiceFX.enabled);
-    if ($("btnToggle2D")) {
-      $("btnToggle2D").innerHTML = `<span class="lbl-desk">Vista: ${state.is2D ? "2D" : "3D"}</span><span class="lbl-mob">${state.is2D ? "2D" : "3D"}</span>`;
-      $("btnToggle2D").classList.toggle("is-2d", state.is2D);
+    if ($("btnAnimToggle")) {
+      $("btnAnimToggle").textContent = `🎬 Duelos 3D: ${state.animEnabled ? "ON" : "OFF"}`;
+      $("btnAnimToggle").classList.toggle("active", state.animEnabled);
+      $("btnAnimToggle").classList.toggle("off", !state.animEnabled);
     }
-    if ($("btnDuel3dIn2d")) {
-      $("btnDuel3dIn2d").textContent = `⚔ Duelos 3D: ${state.duel3dIn2d ? "ON" : "OFF"}`;
-      $("btnDuel3dIn2d").classList.toggle("active", state.duel3dIn2d);
+    if ($("btnSoundToggle")) {
+      $("btnSoundToggle").textContent = `SFX: ${AudioFX.enabled ? "ON" : "OFF"}`;
+      $("btnSoundToggle").classList.toggle("off", !AudioFX.enabled);
+    }
+    if ($("btnVoiceToggle")) {
+      $("btnVoiceToggle").textContent = `Voz: ${VoiceFX.enabled ? "ON" : "OFF"}`;
+      $("btnVoiceToggle").classList.toggle("off", !VoiceFX.enabled);
+    }
+    if ($("btnToggle2D")) {
+      $("btnToggle2D").textContent = state.is2D ? "2D" : "3D";
+      $("btnToggle2D").classList.toggle("is-2d", state.is2D);
     }
     if ($("btnCoachToggle")) {
       $("btnCoachToggle").textContent = `🎓 Coach: ${state.coachEnabled ? "ON" : "OFF"}`;
@@ -5190,10 +5711,8 @@
     $("turnText").textContent = res || (state.chess.inCheck() ? "¡Jaque! · " : "") + (turn === "w" ? `Juegan ${pal.w.name}` : `Juegan ${pal.b.name}`);
     $("turnBadge").classList.toggle("thinking", isAiTurn && !state.busy);
     $("moveCounter").textContent = "Jugada " + state.chess.full;
-    $("statusMini").textContent = res ? "Finalizada" : (state.mode === "local" ? "2 jugadores" : (state.mode === "demo" ? "Demo IA" : `IA · ${LEVEL_NAMES[state.aiLevel]}`));
-    $("btnUndo").disabled = state.busy || state.chess.history.length === 0;
-    if ($("dockUndo")) $("dockUndo").disabled = $("btnUndo").disabled;
-    if ($("dockGalLbl")) $("dockGalLbl").textContent = state.view === "gallery" ? "Partida" : "Galería";
+    $("statusMini").textContent = res ? "Finalizada" : (state.mode === "online" ? (OnlineGame.connected ? `Online · ${OnlineGame.roomCode}` : `Esperando · ${OnlineGame.roomCode || "..."}`) : (state.mode === "demo" ? "Demo IA" : `IA · ${LEVEL_NAMES[state.aiLevel]}`));
+    if ($("dockUndo")) $("dockUndo").disabled = state.busy || state.mode === "online" || state.chess.history.length === 0;
 
     // Capturas y ventaja material
     const mat = state.chess.capturedMaterial();
@@ -5229,10 +5748,10 @@
   }
 
   // Ejecución de jugada + animación normal o duelo 3D
-  async function executeMove(moveObj) {
+  async function executeMove(moveObj, fromRemote = false) {
     if (state.busy || state.view !== "play") return;
     state.busy = true;
-    const isHumanMove = state.mode === "local" || (state.mode === "ai" && moveObj.color === state.playerColor);
+    const isHumanMove = (state.mode === "online" || state.mode === "ai") && moveObj.color === state.playerColor;
     const shouldCheckBlunder = state.coachEnabled && isHumanMove;
     let preEvalWhiteCp = null;
     if (shouldCheckBlunder) {
@@ -5269,12 +5788,18 @@
       state.pieceMap.delete(epIdx);
     } else {
       if (moveObj.castle) AudioFX.castle(); else AudioFX.move();
-      if (state.animEnabled && !state.is2D) await playMoveAnimation(attacker, fromPos, toPos, !!moveObj.castle);
+      if (state.animEnabled) {
+        if (state.is2D) await playMove2DVfx(moveObj);
+        else await playMoveAnimation(attacker, fromPos, toPos, !!moveObj.castle);
+      }
     }
 
     // Actualizar en el motor
     const rec = state.chess.makeMove(moveObj);
     if (!rec) { state.busy = false; return; }
+    if (state.mode === "online" && !fromRemote) {
+      OnlineGame.send({ type: "move", from: rec.from, to: rec.to, promotion: rec.promotion || null });
+    }
 
     // Sincronizar mallas tras movimiento/enroque/promoción
     if (rec.promotion) {
@@ -5376,7 +5901,7 @@
 
   function maybeTriggerAi() {
     stopDemo();
-    if (state.view !== "play" || state.chess.result()) return;
+    if (state.onLanding || state.view !== "play" || state.chess.result()) return;
     const isAi = state.mode === "demo" || (state.mode === "ai" && state.chess.turnColor !== state.playerColor);
     if (!isAi) return;
     updateUI();
@@ -5387,7 +5912,7 @@
     }, state.mode === "demo" ? 650 : 280);
   }
 
-  function newGame() {
+  function newGame(fromRemote = false) {
     stopDemo();
     if (activeAnim) activeAnim.cancel();
     $("endModal").hidden = true;
@@ -5397,6 +5922,9 @@
     updateEvalBar(0, 0);
     rebuildBoardPieces();
     updateUI();
+    if (state.mode === "online" && !fromRemote && OnlineGame.connected) {
+      OnlineGame.send({ type: "new" });
+    }
     maybeTriggerAi();
   }
 
@@ -5433,8 +5961,7 @@
     if ($("openingBadge")) $("openingBadge").hidden = true;
     $("panelPlay").hidden = true;
     $("panelGallery").hidden = false;
-    $("btnModePlay").classList.remove("active");
-    $("btnModeGallery").classList.add("active"); if ($("dockGalLbl")) $("dockGalLbl").textContent = "Partida";
+    if ($("btnModeGallery")) $("btnModeGallery").classList.add("active");
     for (const c of state.pieceMap.values()) c.root.visible = false;
     updateBoardMarkers();
     runGalleryDuel();
@@ -5448,8 +5975,7 @@
     $("board2dWrap").hidden = !state.is2D;
     $("panelGallery").hidden = true;
     $("panelPlay").hidden = false;
-    $("btnModeGallery").classList.remove("active");
-    $("btnModePlay").classList.add("active"); if ($("dockGalLbl")) $("dockGalLbl").textContent = "Galería";
+    if ($("btnModeGallery")) $("btnModeGallery").classList.remove("active");
     for (const c of state.pieceMap.values()) c.root.visible = true;
     updateBoardMarkers();
     updateUI();
@@ -5502,7 +6028,8 @@
   function handleSquareClick(idx) {
     if (idx < 0 || state.view !== "play" || state.busy || state.chess.result()) return;
     if (state.mode === "demo") return;
-    if (state.mode === "ai" && state.chess.turnColor !== state.playerColor) return;
+    if ((state.mode === "ai" || state.mode === "online") && state.chess.turnColor !== state.playerColor) return;
+    if (state.mode === "online" && !OnlineGame.connected) { toast("Esperando a que tu amigo se conecte…"); return; }
 
     if (state.selected >= 0) {
       const matches = state.legalTargets.filter((m) => m.to === idx);
@@ -5551,7 +6078,28 @@
     }
   });
   window.addEventListener("pointermove", (e) => {
-    if (!activePointers.has(e.pointerId)) return;
+    if (!activePointers.has(e.pointerId)) {
+      // Hover suave en PC (piezas movibles + destinos válidos)
+      if (e.pointerType === "mouse" && !camCtrl.dragging && !activeAnim && !state.onLanding && !state.is2D && state.view === "play" && e.target === dom) {
+        const sq = pickSquare(e.clientX, e.clientY);
+        state.hoverSq = sq;
+        const isLegal = sq >= 0 && state.legalTargets.some((m) => m.to === sq);
+        const pc = sq >= 0 ? state.chess.b[sq] : null;
+        const isMovable = pc && pc.color === state.chess.turnColor && !state.busy && state.mode !== "demo" && !((state.mode === "ai" || state.mode === "online") && state.chess.turnColor !== state.playerColor);
+        dom.style.cursor = (isLegal || isMovable) ? "pointer" : "grab";
+        if (isMovable && sq !== state.selected) {
+          const hp = boardToWorld(sq);
+          hoverMarker.position.set(hp.x, 0.019, hp.z);
+          hoverMarker.visible = true;
+        } else {
+          hoverMarker.visible = false;
+        }
+      } else if (hoverMarker.visible) {
+        hoverMarker.visible = false;
+        state.hoverSq = -1;
+      }
+      return;
+    }
     activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (activePointers.size === 2 && !activeAnim) {
       const pd = getPinchDist();
@@ -5599,7 +6147,7 @@
     const aspect = w / h;
     const isNarrow = w < 900;
     const isPortrait = aspect < 1;
-    const targetX = isNarrow || isPortrait ? 0 : 1.55;
+    const targetX = 0;
     const targetZ = isPortrait ? 0.0 : -0.35;
     // En vertical: ángulo más picado (~59–62°) para que los peones no tapen la fila trasera
     // y margen simétrico alrededor de A1–H1 y las 8 columnas
@@ -5647,13 +6195,19 @@
   // =========================================================================
   // 13. ENLACES DE BOTONES DEL HUD
   // =========================================================================
-  $("btnModePlay").onclick = () => { if (state.view !== "play") exitGallery(); };
+  $("brandHome").onclick = showLanding;
   $("btnModeGallery").onclick = () => { if (state.view !== "gallery") enterGallery(); };
   $("btnBackToPlay").onclick = exitGallery;
-  $("btnTopSkip").onclick = () => { if (activeAnim) activeAnim.cancel(); };
   $("btnDuelSkip").onclick = () => { if (activeAnim) activeAnim.cancel(); };
 
-  $("btnAnimToggle").onclick = () => { state.animEnabled = !state.animEnabled; updateUI(); toast(state.animEnabled ? "Animaciones activadas" : "Animaciones desactivadas"); };
+  // Interruptor unificado: activa/desactiva animaciones y duelos 3D (tanto en vista 3D como en 2D)
+  $("btnAnimToggle").onclick = () => {
+    state.animEnabled = !state.animEnabled;
+    state.duel3dIn2d = state.animEnabled;
+    savePref("battleChess3d_duel3dIn2d", state.duel3dIn2d);
+    updateUI();
+    toast(state.animEnabled ? "Duelos 3D activados" : "Duelos 3D desactivados (modo rápido)");
+  };
   $("btnSoundToggle").onclick = () => { AudioFX.enabled = !AudioFX.enabled; updateUI(); toast(AudioFX.enabled ? "Efectos de sonido activados" : "Efectos silenciados"); };
   $("btnVoiceToggle").onclick = () => {
     VoiceFX.enabled = !VoiceFX.enabled;
@@ -5662,14 +6216,10 @@
     toast(VoiceFX.enabled ? "Voces en español activadas" : "Voces desactivadas");
   };
   const palCycle = ["hall", "classic", "fireice", "forest"];
-  $("btnThemeMenu").onclick = (e) => {
-    e.stopPropagation();
-    $("themePopover").hidden = !$("themePopover").hidden;
-  };
   $("btnCloseTheme").onclick = () => { $("themePopover").hidden = true; };
   document.addEventListener("click", (e) => {
     const pop = $("themePopover");
-    if (!pop.hidden && !pop.contains(e.target) && e.target !== $("btnThemeMenu")) pop.hidden = true;
+    if (!pop.hidden && !pop.contains(e.target) && e.target !== $("btnMobileTheme")) pop.hidden = true;
   });
   document.querySelectorAll("#armyChips .theme-chip").forEach((b) => {
     b.onclick = () => { applyPaletteAll(b.dataset.pal); toast("Ejércitos: " + PALETTES[b.dataset.pal].name); };
@@ -5689,19 +6239,37 @@
     document.body.classList.toggle("panel-closed", !open);
     $("sheetBackdrop").hidden = !(open && isMobileUI());
   };
+  const doUndo = () => {
+    if (state.busy || state.mode === "online" || !state.chess.history.length) return;
+    stopDemo(); $("endModal").hidden = true;
+    state.chess.undo();
+    if (state.mode === "ai" && state.chess.turnColor !== state.playerColor && state.chess.history.length) state.chess.undo();
+    state.selected = -1; state.legalTargets = [];
+    clearHint(true);
+    rebuildBoardPieces(); updateUI();
+    updateEvalBar(state.chess.evaluate(), 0);
+  };
+  const doFlip = () => {
+    camCtrl.yaw += Math.PI;
+    state.flip2d = !state.flip2d;
+    if (state.is2D) renderBoard2D();
+  };
   $("btnTogglePanel").onclick = () => setSheetOpen($("sidePanel").hidden);
+  $("btnClosePanel").onclick = () => setSheetOpen(false);
   $("sheetBackdrop").onclick = () => setSheetOpen(false);
   $("sheetHandle").onclick = () => setSheetOpen(false);
-  $("btnMobileTheme").onclick = () => { setSheetOpen(false); $("themePopover").hidden = false; };
-  $("dockUndo").onclick = () => $("btnUndo").click();
-  $("dockFlip").onclick = () => $("btnFlipCam").click();
-  $("dockGallery").onclick = () => {
-    if (state.view === "gallery") { exitGallery(); setSheetOpen(false); }
-    else { enterGallery(); setSheetOpen(true); }
-  };
-  $("dockNew").onclick = () => { $("btnNew").click(); setSheetOpen(false); };
+  $("btnMobileTheme").onclick = (e) => { e.stopPropagation(); setSheetOpen(false); $("themePopover").hidden = false; };
+  $("dockUndo").onclick = doUndo;
+  $("dockFlip").onclick = doFlip;
+  $("dockNew").onclick = () => { newGame(false); setSheetOpen(false); };
 
-  $("selGameMode").onchange = () => { state.mode = $("selGameMode").value; updateUI(); maybeTriggerAi(); };
+  $("selGameMode").onchange = () => {
+    const nextMode = $("selGameMode").value;
+    if (nextMode === "online") { OnlineGame.openInvite(); return; }
+    OnlineGame.disconnect(false);
+    state.mode = nextMode;
+    updateUI(); maybeTriggerAi();
+  };
   $("selAiLevel").onchange = () => { state.aiLevel = Number($("selAiLevel").value); updateUI(); };
   $("selSide").onchange = () => {
     state.playerColor = $("selSide").value;
@@ -5715,28 +6283,15 @@
     else { state.mode = "demo"; if (state.chess.result()) newGame(); else maybeTriggerAi(); toast("Demo IA vs IA en marcha"); }
     updateUI();
   };
-  $("btnUndo").onclick = () => {
-    if (state.busy || !state.chess.history.length) return;
-    stopDemo(); $("endModal").hidden = true;
-    state.chess.undo();
-    if (state.mode === "ai" && state.chess.turnColor !== state.playerColor && state.chess.history.length) state.chess.undo();
-    state.selected = -1; state.legalTargets = [];
-    clearHint(true);
-    rebuildBoardPieces(); updateUI();
-    updateEvalBar(state.chess.evaluate(), 0);
-  };
-  $("btnNew").onclick = newGame;
-  $("btnEndNew").onclick = newGame;
+  $("btnEndNew").onclick = () => newGame(false);
   $("btnEndClose").onclick = () => { $("endModal").hidden = true; };
   $("btnCamPreset").onclick = () => {
     state.camPreset = state.camPreset === "hall" ? "top" : "hall";
     $("btnCamPreset").textContent = state.camPreset === "top" ? "Vista: Cenital" : "Vista: Salón";
     applyResponsiveViewport(false);
   };
-  $("btnFlipCam").onclick = () => { camCtrl.yaw += Math.PI; state.flip2d = !state.flip2d; if (state.is2D) renderBoard2D(); };
   $("btnToggle2D").onclick = () => set2DMode(!state.is2D, true);
   $("btnHint").onclick = requestHint;
-  $("dockHint").onclick = requestHint;
   $("btnCoachToggle").onclick = () => {
     state.coachEnabled = !state.coachEnabled;
     savePref("battleChess3d_coach", state.coachEnabled);
@@ -5744,9 +6299,8 @@
     updateUI();
     toast(state.coachEnabled ? "Entrenador táctico activado" : "Entrenador desactivado");
   };
-  $("btnCoachUndo").onclick = () => { $("btnUndo").click(); };
+  $("btnCoachUndo").onclick = doUndo;
   $("btnCoachClose").onclick = () => { hideCoachCard(); };
-  $("btnDuel3dIn2d").onclick = () => { state.duel3dIn2d = !state.duel3dIn2d; savePref("battleChess3d_duel3dIn2d", state.duel3dIn2d); updateUI(); toast(state.duel3dIn2d ? "En modo 2D las capturas saltarán a 3D" : "En modo 2D las capturas serán rápidas en 2D"); };
 
   $("btnGalReplay").onclick = runGalleryDuel;
   $("btnGalSwap").onclick = () => { state.galSwap = !state.galSwap; runGalleryDuel(); };
@@ -5755,6 +6309,319 @@
     const [a, d] = keys[Math.floor(Math.random() * keys.length)].split("_");
     state.galA = a; state.galD = d; runGalleryDuel();
   };
+
+  // =========================================================================
+  // 13B. MULTIJUGADOR ONLINE 1v1 (PeerJS CDN, sin servidor propio)
+  // =========================================================================
+  const PEER_PREFIX = "battlechess3d-sala-";
+  const genRoomCode = () => {
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    let out = "";
+    for (let i = 0; i < 4; i++) out += chars[Math.floor(Math.random() * chars.length)];
+    return out;
+  };
+  const buildInviteUrl = (code) => {
+    const base = location.protocol === "file:"
+      ? location.href.split("?")[0].split("#")[0]
+      : `${location.origin}${location.pathname}`;
+    return `${base}?sala=${code}`;
+  };
+
+  const OnlineGame = {
+    peer: null,
+    conn: null,
+    roomCode: "",
+    role: null, // "host" (w) | "guest" (b)
+    connected: false,
+    _retries: 0,
+
+    setStatus(text, kind = "") {
+      const el = $("inviteStatus");
+      const tx = $("inviteStatusText");
+      if (tx) tx.textContent = text;
+      if (el) {
+        el.classList.remove("ok", "err");
+        if (kind) el.classList.add(kind);
+      }
+    },
+
+    disconnect(silent = true) {
+      if (this.conn) { try { this.conn.close(); } catch {} this.conn = null; }
+      if (this.peer) { try { this.peer.destroy(); } catch {} this.peer = null; }
+      this.connected = false;
+      this.role = null;
+      this.roomCode = "";
+      if (!silent) toast("Partida online cerrada");
+    },
+
+    send(payload) {
+      if (this.conn && this.conn.open) {
+        try { this.conn.send(payload); } catch {}
+      }
+    },
+
+    attachConn(conn) {
+      this.conn = conn;
+      conn.on("open", () => {
+        this.connected = true;
+        this.setStatus("¡Amigo conectado! Empieza la partida", "ok");
+        if (this.role === "host") {
+          this.send({ type: "sync", fen: state.chess.fen() });
+          toast("¡Tu amigo se unió! Juegas Marfil (Blancas)");
+          setTimeout(() => {
+            $("inviteModal").hidden = true;
+            if (state.onLanding) closeLanding({ mode: "online" });
+          }, 650);
+        } else {
+          toast("¡Conectado! Juegas Negras");
+        }
+        updateUI();
+      });
+
+      conn.on("data", (msg) => {
+        if (!msg || typeof msg !== "object") return;
+        if (msg.type === "sync" && msg.fen && this.role === "guest") {
+          if (activeAnim) activeAnim.cancel();
+          state.chess = new ChessEngine(msg.fen);
+          state.selected = -1; state.legalTargets = []; state.busy = false;
+          clearHint(true);
+          rebuildBoardPieces();
+          updateEvalBar(state.chess.evaluate(), 0);
+          updateUI();
+        } else if (msg.type === "move") {
+          const legal = state.chess.legalMoves();
+          const match = legal.find((m) => m.from === msg.from && m.to === msg.to && (m.promotion || null) === (msg.promotion || null));
+          if (match) executeMove(match, true);
+        } else if (msg.type === "new") {
+          newGame(true);
+          toast("Tu amigo reinició la partida");
+        }
+      });
+
+      conn.on("close", () => {
+        this.connected = false;
+        this.setStatus("Tu amigo se desconectó", "err");
+        toast("Rival desconectado");
+        updateUI();
+      });
+      conn.on("error", () => {
+        toast("Error de conexión con tu amigo");
+      });
+    },
+
+    openInvite() {
+      $("inviteModal").hidden = false;
+      const isFile = location.protocol === "file:";
+      $("inviteNote").textContent = isFile
+        ? "Aviso: estás en file:// local. Para jugar online desde otro dispositivo, sube el juego a GitHub Pages (https://)."
+        : "Tú juegas con Marfil (Blancas) y tu amigo con Negras en tiempo real, en vista 3D o 2D cenital.";
+
+      if (!window.Peer) {
+        this.setStatus("No se pudo cargar PeerJS (sin internet)", "err");
+        $("inviteRoomCode").textContent = "OFFLINE";
+        $("inviteUrlInput").value = "";
+        return;
+      }
+      if ($("btnNativeShare")) {
+        $("btnNativeShare").hidden = !navigator.share;
+        if (navigator.share) $("btnCloseInvite").style.gridColumn = "auto";
+        else $("btnCloseInvite").style.gridColumn = "1 / -1";
+      }
+      if (this.role === "host" && this.roomCode && this.peer && !this.peer.destroyed) {
+        const url = buildInviteUrl(this.roomCode);
+        $("inviteRoomCode").textContent = this.roomCode;
+        $("inviteUrlInput").value = url;
+        return;
+      }
+      this._retries = 0;
+      this.hostRoom();
+    },
+
+    hostRoom() {
+      this.disconnect(true);
+      const code = genRoomCode();
+      this.roomCode = code;
+      this.role = "host";
+      const url = buildInviteUrl(code);
+      $("inviteRoomCode").textContent = code;
+      $("inviteUrlInput").value = url;
+      this.setStatus("Creando sala online…");
+
+      stopDemo();
+      state.mode = "online";
+      state.playerColor = "w";
+      state.flip2d = false;
+      camCtrl.yaw = 0;
+      if (state.chess.history.length > 0 && !state.chess.result()) {
+        // Mantiene la partida actual si el usuario quiere continuarla o empezar fresca
+      }
+      updateUI();
+
+      try {
+        const peer = new window.Peer(PEER_PREFIX + code);
+        this.peer = peer;
+        peer.on("open", () => {
+          this.setStatus("Esperando a tu amigo…");
+        });
+        peer.on("connection", (conn) => {
+          if (this.connected) { try { conn.close(); } catch {} return; }
+          this.attachConn(conn);
+        });
+        peer.on("error", (err) => {
+          if (err && err.type === "unavailable-id" && this._retries < 4) {
+            this._retries++;
+            this.hostRoom();
+            return;
+          }
+          this.setStatus("Error al conectar con PeerJS", "err");
+        });
+      } catch {
+        this.setStatus("No se pudo iniciar la sala", "err");
+      }
+    },
+
+    joinRoom(code) {
+      const clean = String(code || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+      if (!clean) return;
+      if (!window.Peer) {
+        toast("Necesitas internet para unirte a una sala online");
+        return;
+      }
+      this.disconnect(true);
+      this.roomCode = clean;
+      this.role = "guest";
+      stopDemo();
+      state.mode = "online";
+      state.playerColor = "b";
+      state.flip2d = true;
+      camCtrl.yaw = Math.PI;
+      camCtrl.curYaw = Math.PI;
+      if (state.is2D) renderBoard2D();
+      closeLanding({ mode: "online" });
+      toast(`Conectando con la sala ${clean}…`);
+
+      try {
+        const peer = new window.Peer();
+        this.peer = peer;
+        peer.on("open", () => {
+          const conn = peer.connect(PEER_PREFIX + clean, { reliable: true });
+          this.attachConn(conn);
+        });
+        peer.on("error", (err) => {
+          toast(err && err.type === "peer-unavailable"
+            ? `No se encontró la sala ${clean}`
+            : "Error de conexión online");
+        });
+      } catch {
+        toast("No se pudo conectar a la sala");
+      }
+      updateUI();
+    },
+  };
+
+  $("btnCopyInvite").onclick = async () => {
+    const url = $("inviteUrlInput").value;
+    if (!url) return;
+    try {
+      await navigator.clipboard.writeText(url);
+      toast("Enlace copiado");
+    } catch {
+      const inp = $("inviteUrlInput");
+      inp.select();
+      try { document.execCommand("copy"); toast("Enlace copiado"); } catch { toast("Copia el enlace manualmente"); }
+    }
+  };
+  $("btnShareWhatsApp").onclick = () => {
+    const url = $("inviteUrlInput").value;
+    if (!url) return;
+    const text = `¡Te reto a una partida de Battle Chess 3D! Entra aquí: ${url}`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
+  };
+  $("btnNativeShare").onclick = () => {
+    const url = $("inviteUrlInput").value;
+    if (navigator.share && url) {
+      navigator.share({ title: "Battle Chess 3D", text: "¡Te reto a una partida!", url }).catch(() => {});
+    }
+  };
+  $("btnCloseInvite").onclick = () => { $("inviteModal").hidden = true; };
+
+  // =========================================================================
+  // 13C. PORTADA MINIMALISTA (Fade-out suave + cámara ambiente 3D)
+  // =========================================================================
+  let landingTimer = null;
+  function syncLandQuick2D() {
+    if ($("landQuick2D")) $("landQuick2D").textContent = state.is2D ? "2D" : "3D";
+  }
+
+  function showLanding() {
+    clearTimeout(landingTimer);
+    if (activeAnim) activeAnim.cancel();
+    stopDemo();
+    clearHint(true);
+    $("themePopover").hidden = true;
+    $("sheetBackdrop").hidden = true;
+    if (state.view === "gallery") exitGallery();
+    state.onLanding = true;
+    document.body.classList.add("on-landing");
+    const ov = $("landingOverlay");
+    ov.hidden = false;
+    ov.classList.remove("leaving");
+    syncLandQuick2D();
+    const isPort = window.innerHeight > window.innerWidth;
+    camCtrl.target.set(0, 0.45, 0);
+    camCtrl.pitch = isPort ? 0.68 : 0.56;
+    camCtrl.dist = isPort ? Math.min(34, Math.max(15.2, 14.5 / Math.max(0.4, window.innerWidth / window.innerHeight))) : 12.6;
+  }
+
+  function closeLanding({ mode = null, force2D = null, openGallery = false, openSettings = false } = {}) {
+    syncLandQuick2D();
+    if (!state.onLanding) return;
+    clearTimeout(landingTimer);
+    state.onLanding = false;
+    document.body.classList.remove("on-landing");
+    const ov = $("landingOverlay");
+    ov.classList.add("leaving");
+    landingTimer = setTimeout(() => {
+      ov.hidden = true;
+      ov.classList.remove("leaving");
+    }, 400);
+
+    if (mode) state.mode = mode;
+    if (openGallery) {
+      if (state.view !== "gallery") enterGallery();
+      if (isMobileUI()) setSheetOpen(true);
+      updateUI();
+      return;
+    }
+    if (state.view !== "play") exitGallery();
+    if (force2D !== null) {
+      set2DMode(force2D, false);
+    } else if (state.is2D) {
+      $("board2dWrap").hidden = false;
+      renderBoard2D();
+    }
+    if (openSettings) setSheetOpen(true);
+    else setSheetOpen(false);
+    // Ocultar texto de ayuda de la esquina a los 3 segundos de entrar al tablero
+    clearTimeout(closeLanding.ht);
+    const hp = $("hintPill");
+    if (hp) {
+      hp.classList.remove("faded");
+      closeLanding.ht = setTimeout(() => { hp.classList.add("faded"); }, 3000);
+    }
+    const frontYaw = state.playerColor === "b" ? Math.PI : 0;
+    camCtrl.yaw = frontYaw;
+    applyResponsiveViewport(false);
+    updateUI();
+    updateEvalBar(state.evalWhiteCp, state.evalMateIn);
+    if (!openGallery) maybeTriggerAi();
+  }
+
+  $("landPlayNow").onclick = () => closeLanding({ mode: state.mode === "online" && OnlineGame.connected ? "online" : "ai" });
+  $("landInviteFriend").onclick = () => { OnlineGame.openInvite(); };
+  $("landQuick2D").onclick = () => { set2DMode(!state.is2D, false); syncLandQuick2D(); };
+  $("landQuickSettings").onclick = () => closeLanding({ openSettings: true });
+
 
   // =========================================================================
   // 14. BUCLE PRINCIPAL DE RENDERIZADO (60 fps)
@@ -5775,14 +6642,46 @@
       torchLights[i].intensity = baseInt * (0.86 + flick * 0.24);
     }
 
-    // Respiración sutil en las piezas en reposo
-    if (!activeAnim && state.view === "play") {
+    // Respiración sutil + elevación fluida de pieza seleccionada y sombra expandida
+    if (!activeAnim && state.view === "play" && !state.busy) {
+      const liftK = 1 - Math.exp(-dt * 14);
       for (const [idx, ch] of state.pieceMap.entries()) {
         const w = Math.sin(t * 2.4 + idx * 0.7) * 0.018;
         ch.refs.body.scale.y = 1 + w;
         if (ch.refs.cape) ch.refs.cape.rotation.x = (ch.refs.idle ? ch.refs.idle.capeX : 0.07) + Math.sin(t * 2.5 + idx) * 0.045;
         if (ch.refs.props.halo) ch.refs.props.halo.rotation.z = t * 1.4 + idx;
         if (ch.refs.props.core) ch.refs.props.core.rotation.y = t * 1.6 + idx;
+
+        const isSel = idx === state.selected;
+        const targetY = isSel ? (0.24 + Math.sin(t * 3.8) * 0.03) : 0;
+        const ny = lerp(ch.root.position.y, targetY, liftK);
+        if (Math.abs(ny - ch.root.position.y) > 0.0005 || isSel) {
+          ch.root.position.y = ny;
+          if (ch.refs.contactShadow) {
+            ch.refs.contactShadow.position.y = 0.011 - ny;
+            ch.refs.contactShadow.scale.setScalar(1 + ny * 0.85);
+            ch.refs.contactShadowMat.opacity = clamp(0.92 - ny * 1.65, 0.36, 0.92);
+          }
+        }
+      }
+    }
+    // Halo dorado respirando en selección + rotación suave de anillos de captura + hover en destinos
+    if (selMarker.visible) {
+      const bp = 0.5 + 0.5 * Math.sin(t * 4.2);
+      selRingMat.opacity = 0.72 + bp * 0.26;
+      selHaloMat.opacity = 0.14 + bp * 0.16;
+      selHalo.scale.setScalar(0.96 + bp * 0.08);
+    }
+    for (let i = 0; i < overlayGroup.children.length; i++) {
+      const og = overlayGroup.children[i];
+      const hovered = og.userData && og.userData.sqIdx === state.hoverSq;
+      if (og.userData && og.userData.isCap) {
+        og.rotation.y = t * 0.9;
+        const sc = hovered ? 1.08 : (0.98 + Math.sin(t * 4.0 + i) * 0.035);
+        og.scale.setScalar(sc);
+      } else {
+        const sc = hovered ? 1.32 : 1.0;
+        og.scale.lerp(new THREE.Vector3(sc, sc, sc), 0.22);
       }
     }
 
@@ -5790,19 +6689,28 @@
       const hp = 0.72 + Math.sin(t * 4.5) * 0.24;
       hintGroup3d.children.forEach((c) => { if (c.material && c.material.transparent) c.material.opacity = hp; });
     }
+    if (state.onLanding && !activeAnim) {
+      camCtrl.yaw += dt * 0.13;
+    }
     stepEffects(dt);
     camCtrl.update(dt);
-    if (!state.is2D || state.view === "gallery" || activeAnim) renderer.render(scene, camera);
+    if (!state.onLanding && (!state.is2D || state.view === "gallery" || activeAnim)) renderer.render(scene, camera);
   }
 
   buildGalleryMatrix();
   applyScenario("castle");
-  if (isMobileUI()) setSheetOpen(false);
+  setSheetOpen(false);
   applyResponsiveViewport(true);
   rebuildBoardPieces();
   updateEvalBar(state.chess.evaluate(), 0);
   if (state.is2D) set2DMode(true, false);
   else updateUI();
+  const salaParam = new URLSearchParams(location.search).get("sala");
+  if (salaParam) {
+    OnlineGame.joinRoom(salaParam);
+  } else {
+    showLanding();
+  }
   requestAnimationFrame(animate);
 })();
 </script>
