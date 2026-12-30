@@ -674,11 +674,65 @@
     }
     .lbl-desk { display: none !important; }
     .lbl-mob { display: inline !important; }
-    #board2dWrap {
-      padding: calc(82px + env(safe-area-inset-top)) 8px calc(84px + env(safe-area-inset-bottom)) 24px;
+    /* Barra de evaluación horizontal fina bajo la barra superior (libera 100% del ancho al tablero) */
+    #evalBar {
+      left: 10px;
+      right: 10px;
+      top: calc(60px + env(safe-area-inset-top));
+      bottom: auto;
+      width: auto;
+      height: 10px;
+      border-radius: 999px;
+      border: 1px solid #4a3a2d;
+      flex-direction: row;
+      justify-content: flex-start;
+      align-items: stretch;
     }
-    #board2dFrame {
-      width: min(calc(100vw - 36px), calc(100dvh - 200px));
+    #evalFillW {
+      height: 100% !important;
+      width: 50%;
+      background: linear-gradient(90deg, #fffdf6 0%, #eadbc2 100%);
+      transition: width 0.38s cubic-bezier(.22, .8, .26, 1);
+    }
+    #evalBar::after {
+      left: 50%;
+      right: auto;
+      top: 0;
+      bottom: 0;
+      width: 1.5px;
+      height: auto;
+      transform: translateX(-50%);
+    }
+    #evalScoreTop, #evalScoreBot {
+      position: absolute;
+      top: 50%;
+      bottom: auto;
+      transform: translateY(-50%);
+      font-size: 8px;
+      line-height: 1;
+      padding: 0 6px;
+      width: auto;
+      writing-mode: horizontal-tb;
+      letter-spacing: 0.01em;
+    }
+    #evalScoreBot { left: 2px; right: auto; text-align: left; color: #1e1b18; }
+    #evalScoreTop { right: 2px; left: auto; text-align: right; color: #f2e7d5; }
+
+    /* Modo 2D cenital a pantalla completa centrado */
+    #board2dWrap,
+    body.panel-closed #board2dWrap {
+      padding: calc(76px + env(safe-area-inset-top)) 2vw calc(82px + env(safe-area-inset-bottom)) 2vw;
+    }
+    #board2dStage {
+      width: 100%;
+      justify-content: center;
+    }
+    #board2dFrame,
+    body.panel-closed #board2dFrame {
+      width: min(96vw, 70dvh);
+      max-width: 96vw;
+      max-height: 70dvh;
+      margin: 0 auto;
       padding: 15px;
       border-width: 2.5px;
       border-radius: 10px;
@@ -689,30 +743,22 @@
     .coord-left { left: 1px; top: 15px; bottom: 15px; width: 13px; }
     .coord-right { right: 1px; top: 15px; bottom: 15px; width: 13px; }
     #duel2dQuote { font-size: 11.5px; margin-top: 6px; padding: 5px 11px; }
-    #evalBar {
-      left: 5px;
-      top: calc(64px + env(safe-area-inset-top));
-      bottom: calc(84px + env(safe-area-inset-bottom));
-      width: 14px;
-      border-radius: 6px;
-    }
-    #evalScoreTop, #evalScoreBot { font-size: 7px; writing-mode: vertical-rl; text-orientation: mixed; padding: 3px 0; display: flex; align-items: center; }
     #openingBadge {
-      top: calc(59px + env(safe-area-inset-top));
-      left: 26px;
-      max-width: calc(100vw - 38px);
+      top: calc(75px + env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: calc(100vw - 24px);
       font-size: 10.5px;
-      padding: 3px 9px;
+      padding: 3px 10px;
     }
     #coachCard {
-      left: 26px;
+      left: 10px;
       right: 10px;
       transform: none;
       width: auto;
       bottom: calc(82px + env(safe-area-inset-bottom));
       padding: 8px 10px;
     }
-    #toast { top: calc(88px + env(safe-area-inset-top)); font-size: 11.5px; }
 
     /* Bottom Dock flotante al alcance del pulgar (>= 44px de alto) */
     #mobileDock {
@@ -1015,6 +1061,15 @@
     font-weight: 700;
     box-shadow: 0 10px 28px rgba(0,0,0,.5);
     pointer-events: none;
+    opacity: 1;
+    transition: opacity 0.32s ease, transform 0.32s ease;
+  }
+  #toast.fading {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-4px);
+  }
+  @media (max-width: 900px), (orientation: portrait) {
+    #toast { top: calc(102px + env(safe-area-inset-top)); font-size: 11.5px; }
   }
 </style>
 </head>
@@ -4509,7 +4564,14 @@
       pct = 50 + 46 * Math.tanh(pawns / 3.8);
       label = (Math.abs(pawns) < 0.05 ? "0.0" : (pawns > 0 ? "+" : "") + pawns.toFixed(1));
     }
-    fill.style.height = pct.toFixed(1) + "%";
+    const horiz = window.innerWidth <= 900 || window.innerHeight > window.innerWidth;
+    if (horiz) {
+      fill.style.width = pct.toFixed(1) + "%";
+      fill.style.height = "100%";
+    } else {
+      fill.style.height = pct.toFixed(1) + "%";
+      fill.style.width = "100%";
+    }
     if (pct >= 50) {
       sBot.textContent = label;
       sTop.textContent = "";
@@ -5016,8 +5078,14 @@
   scene.add(state.galGroup);
 
   function toast(msg) {
-    const el = $("toast"); el.textContent = msg; el.hidden = false;
-    clearTimeout(toast.t); toast.t = setTimeout(() => { el.hidden = true; }, 2200);
+    const el = $("toast");
+    clearTimeout(toast.t);
+    clearTimeout(toast.ft);
+    el.classList.remove("fading");
+    el.textContent = msg;
+    el.hidden = false;
+    toast.ft = setTimeout(() => { el.classList.add("fading"); }, 1180);
+    toast.t = setTimeout(() => { el.hidden = true; el.classList.remove("fading"); }, 1500);
   }
 
   function clearBoardPieces() {
@@ -5532,13 +5600,14 @@
     const isNarrow = w < 900;
     const isPortrait = aspect < 1;
     const targetX = isNarrow || isPortrait ? 0 : 1.55;
-    const targetZ = isPortrait ? 0.15 : -0.35;
-    // En vertical (aspect < 1), calcula la distancia exacta para que A–H ocupe ~92% del ancho con margen superior/inferior
+    const targetZ = isPortrait ? 0.0 : -0.35;
+    // En vertical: ángulo más picado (~59–62°) para que los peones no tapen la fila trasera
+    // y margen simétrico alrededor de A1–H1 y las 8 columnas
     const dist = isPortrait
-      ? Math.min(36, Math.max(13.6, 13.5 / aspect))
+      ? Math.min(40, Math.max(15.2, 15.2 / aspect))
       : (state.camPreset === "top" ? 13.0 : 13.8);
     const pitch = isPortrait
-      ? Math.min(1.02, 0.82 + (1 - aspect) * 0.26)
+      ? Math.min(1.10, 0.96 + (1 - aspect) * 0.16)
       : (state.camPreset === "top" ? 1.38 : 0.74);
     return { targetX, targetZ, dist, pitch, isNarrow, isPortrait };
   }
@@ -5549,21 +5618,27 @@
     camera.updateProjectionMatrix();
     renderer.setSize(w, h);
     const rc = computeResponsiveCam();
-    camCtrl.maxDist = Math.max(22, rc.dist + 8);
+    const frontYaw = state.playerColor === "b" ? Math.PI : 0;
+    camCtrl.maxDist = Math.max(24, rc.dist + 10);
     if (!activeAnim) {
-      camCtrl.target.set(rc.targetX, 0.35, rc.targetZ);
+      camCtrl.target.set(rc.targetX, 0.32, rc.targetZ);
       camCtrl.dist = rc.dist;
       camCtrl.pitch = rc.pitch;
+      if (rc.isPortrait && snap) {
+        camCtrl.yaw = frontYaw;
+        camCtrl.curYaw = frontYaw;
+      }
       if (snap) {
         camCtrl.curTarget.copy(camCtrl.target);
         camCtrl.curDist = rc.dist;
         camCtrl.curPitch = rc.pitch;
       }
     } else if (camCtrl.saved) {
-      camCtrl.saved.target.set(rc.targetX, 0.35, rc.targetZ);
+      camCtrl.saved.target.set(rc.targetX, 0.32, rc.targetZ);
       camCtrl.saved.dist = rc.dist;
       camCtrl.saved.pitch = rc.pitch;
     }
+    if (typeof updateEvalBar === "function") updateEvalBar(state.evalWhiteCp, state.evalMateIn);
   }
 
   window.addEventListener("resize", () => { if (!isMobileUI()) $("sheetBackdrop").hidden = true; applyResponsiveViewport(false); if (state.is2D && state.view === "play") renderBoard2D(); });
