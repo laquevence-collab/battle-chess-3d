@@ -1243,7 +1243,7 @@
   @media (max-width: 768px) {
     .land-hero-img,
     .land-hero-video {
-      object-position: 50% 42%;
+      object-position: 62% 40%;
     }
   }
   .land-hero-fade {
@@ -1405,6 +1405,519 @@
       width: 100%;
       padding: 14px 28px;
     }
+  }
+
+  /* =====================================================================
+     TALLER DE PIEZAS 3D (Editor libre con visor giratorio)
+     ===================================================================== */
+  body.in-workshop #topbar,
+  body.in-workshop #evalBar,
+  body.in-workshop #openingBadge,
+  body.in-workshop #board2dWrap,
+  body.in-workshop #coachCard,
+  body.in-workshop #mobileDock,
+  body.in-workshop #hintPill,
+  body.in-workshop #sidePanel,
+  body.in-workshop #sheetBackdrop,
+  body.in-workshop #themePopover {
+    opacity: 0 !important;
+    pointer-events: none !important;
+    visibility: hidden !important;
+  }
+  #workshopOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 86;
+    display: grid;
+    grid-template-columns: 1fr 390px;
+    grid-template-rows: auto 1fr;
+    pointer-events: none;
+    color: #f7f1e3;
+  }
+  .ws-topbar {
+    grid-column: 1 / -1;
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: max(10px, env(safe-area-inset-top)) 16px 10px;
+    background: rgba(16, 13, 10, 0.90);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(239, 196, 126, 0.28);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+    z-index: 2;
+  }
+  .ws-topbar-brand {
+    font-size: 13px;
+    font-weight: 800;
+    color: #e9d7b6;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+  .ws-tabs {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px;
+    border-radius: 12px;
+    background: rgba(34, 27, 21, 0.9);
+    border: 1px solid rgba(239, 196, 126, 0.22);
+  }
+  .ws-tab {
+    min-height: 36px;
+    padding: 6px 14px;
+    border-radius: 9px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: #d8c8ad;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+  }
+  .ws-tab.active {
+    background: linear-gradient(135deg, #e5b85b, #c9922f);
+    color: #1a140c;
+    border-color: rgba(255, 228, 160, 0.5);
+    box-shadow: 0 3px 12px rgba(201, 146, 47, 0.35);
+  }
+  .ws-tab-count {
+    font-size: 10.5px;
+    font-weight: 900;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.22);
+    color: inherit;
+  }
+  .ws-close-btn {
+    min-height: 36px;
+    padding: 6px 12px;
+    border-radius: 10px;
+    background: rgba(38, 30, 24, 0.88);
+    border: 1px solid rgba(239, 196, 126, 0.30);
+    color: #f6efe2;
+    font-size: 12.5px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .ws-close-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .ws-stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 16px 20px max(20px, env(safe-area-inset-bottom));
+    pointer-events: auto;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    min-width: 0;
+    min-height: 0;
+  }
+  .ws-stage:active { cursor: grabbing; }
+  .ws-stage-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    pointer-events: none;
+  }
+  .ws-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: rgba(20, 16, 13, 0.78);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(239, 196, 126, 0.34);
+    font-size: 13px;
+    font-weight: 800;
+    color: #f6e7c8;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.38);
+  }
+  .ws-stage-hint {
+    align-self: center;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(18, 14, 11, 0.65);
+    border: 1px solid rgba(239, 196, 126, 0.22);
+    font-size: 11px;
+    font-weight: 700;
+    color: rgba(242, 232, 214, 0.78);
+    pointer-events: none;
+  }
+  /* Escenario de Pergaminos (tablero interactivo 2D aislado) */
+  #wsScrollsStage {
+    position: relative;
+    pointer-events: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 16px 20px max(18px, env(safe-area-inset-bottom));
+    background:
+      radial-gradient(ellipse at 50% 35%, rgba(68, 50, 32, 0.55) 0%, rgba(16, 13, 10, 0.96) 72%),
+      #120e0b;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .sc-comment-bar {
+    max-width: min(92%, 520px);
+    padding: 8px 14px;
+    border-radius: 12px;
+    background: rgba(24, 19, 15, 0.88);
+    border: 1px solid rgba(239, 196, 126, 0.34);
+    color: #f6e7c8;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.35;
+    text-align: center;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.36);
+  }
+  .sc-comment-bar.is-ok {
+    border-color: rgba(114, 212, 139, 0.72);
+    background: rgba(22, 42, 28, 0.92);
+    color: #c8f5d3;
+  }
+  .sc-comment-bar.is-warn {
+    border-color: rgba(235, 148, 86, 0.75);
+    background: rgba(48, 28, 16, 0.92);
+    color: #ffd8b5;
+  }
+  .sc-board-wrap {
+    display: grid;
+    grid-template-columns: 18px auto;
+    grid-template-rows: auto 18px;
+    align-items: center;
+    gap: 4px;
+    color-scheme: only light;
+    forced-color-adjust: none;
+  }
+  .sc-coords-y {
+    display: grid;
+    grid-template-rows: repeat(8, 1fr);
+    height: 100%;
+    align-items: center;
+    justify-items: center;
+    font-size: 11px;
+    font-weight: 800;
+    color: #e9d7b6;
+  }
+  .sc-coords-x {
+    grid-column: 2;
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    justify-items: center;
+    font-size: 11px;
+    font-weight: 800;
+    color: #e9d7b6;
+  }
+  .sc-board-frame {
+    --sc-size: min(440px, 56vh, calc(100vw - 455px));
+    width: var(--sc-size);
+    height: var(--sc-size);
+    border: 3px solid #3d2f24;
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.62);
+    background: #3d2f24;
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    grid-template-rows: repeat(8, 1fr);
+    color-scheme: only light;
+    forced-color-adjust: none;
+  }
+  .sc-sq {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: #f0d9b5;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: box-shadow 0.14s ease;
+  }
+  .sc-sq.dark { background: #8c6444; }
+  .sc-sq.last-move::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(242, 198, 72, 0.34);
+    pointer-events: none;
+  }
+  .sc-sq.selected::after {
+    content: "";
+    position: absolute;
+    inset: 2px;
+    border-radius: 4px;
+    border: 2.5px solid #ffd56b;
+    background: rgba(255, 213, 107, 0.24);
+    pointer-events: none;
+  }
+  .sc-sq.hint-from::before {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    border-radius: 6px;
+    border: 3px solid #48e5d8;
+    box-shadow: 0 0 14px rgba(72, 229, 216, 0.72), inset 0 0 10px rgba(72, 229, 216, 0.25);
+    pointer-events: none;
+    animation: scPulse 1.1s ease-in-out infinite;
+    z-index: 2;
+  }
+  .sc-sq.hint-to::before {
+    content: "";
+    position: absolute;
+    inset: 14%;
+    border-radius: 50%;
+    border: 3.5px solid #48e5d8;
+    background: rgba(72, 229, 216, 0.22);
+    box-shadow: 0 0 16px rgba(72, 229, 216, 0.75);
+    pointer-events: none;
+    animation: scPulse 1.1s ease-in-out infinite 0.15s;
+    z-index: 2;
+  }
+  @keyframes scPulse {
+    0%, 100% { transform: scale(1); opacity: 0.92; }
+    50% { transform: scale(1.06); opacity: 0.55; }
+  }
+  .sc-dot {
+    position: absolute;
+    width: 30%;
+    height: 30%;
+    border-radius: 50%;
+    background: rgba(255, 248, 224, 0.62);
+    border: 1.5px solid rgba(34, 24, 16, 0.4);
+    pointer-events: none;
+    z-index: 2;
+  }
+  .sc-cap-ring {
+    position: absolute;
+    inset: 6%;
+    border-radius: 50%;
+    border: 3px solid rgba(217, 68, 54, 0.85);
+    pointer-events: none;
+    z-index: 2;
+  }
+  .sc-piece {
+    position: relative;
+    z-index: 1;
+    width: 86%;
+    height: 86%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    transition: transform 0.14s ease;
+  }
+  .sc-piece svg { width: 100%; height: 100%; display: block; }
+  .sc-sq.selected .sc-piece {
+    transform: scale(1.1);
+    filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.45));
+  }
+  .ws-panel {
+    pointer-events: auto;
+    background: rgba(20, 16, 13, 0.94);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-left: 1px solid rgba(239, 196, 126, 0.26);
+    padding: 16px 16px max(18px, env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow-y: auto;
+    min-height: 0;
+    box-shadow: -16px 0 42px rgba(0, 0, 0, 0.5);
+  }
+  .ws-pane-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  .ws-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .ws-panel-head h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 900;
+    color: var(--accent);
+  }
+  .ws-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .ws-lbl {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--dim);
+  }
+  .ws-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .ws-chips.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); }
+  .ws-chips.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); }
+  .ws-chip {
+    min-height: 34px;
+    padding: 5px 9px;
+    border-radius: 9px;
+    font-size: 11.5px;
+    font-weight: 700;
+    background: rgba(42, 34, 27, 0.85);
+    border: 1px solid rgba(239, 196, 126, 0.20);
+    color: #efe4ce;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .ws-chip.active {
+    background: rgba(239, 196, 126, 0.22);
+    border-color: var(--accent);
+    color: var(--accent);
+    box-shadow: inset 0 0 0 1px rgba(239, 196, 126, 0.35);
+  }
+  .ws-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 1px solid rgba(0,0,0,0.45);
+    display: inline-block;
+    flex-shrink: 0;
+  }
+  /* Tarjetas de Pergaminos */
+  .sc-card-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .sc-card {
+    width: 100%;
+    text-align: left;
+    white-space: normal;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 13px;
+    border-radius: 12px;
+    background: rgba(36, 29, 23, 0.88);
+    border: 1px solid rgba(239, 196, 126, 0.22);
+    color: #f4ead7;
+    cursor: pointer;
+    transition: border-color 0.16s ease, background 0.16s ease, transform 0.12s ease;
+  }
+  .sc-card:hover { border-color: rgba(239, 196, 126, 0.52); }
+  .sc-card.active {
+    background: rgba(239, 196, 126, 0.16);
+    border-color: var(--accent);
+    box-shadow: inset 0 0 0 1px rgba(239, 196, 126, 0.32);
+  }
+  .sc-card-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1 1 auto; }
+  .sc-card-title { font-size: 13.5px; font-weight: 800; color: #f8ecd2; white-space: normal; }
+  .sc-card-sub { font-size: 11.5px; font-weight: 600; color: rgba(232, 218, 194, 0.78); line-height: 1.3; white-space: normal; overflow-wrap: break-word; }
+  .sc-card-meta { font-size: 10.5px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.05em; }
+  .sc-card-check {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 900;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(239, 196, 126, 0.25);
+    color: transparent;
+  }
+  .sc-card.done .sc-card-check {
+    background: #2f9e57;
+    border-color: #7ee3a2;
+    color: #fff;
+    box-shadow: 0 0 10px rgba(72, 214, 123, 0.45);
+  }
+  .ws-actions {
+    margin-top: auto;
+    padding-top: 8px;
+    border-top: 1px solid rgba(239, 196, 126, 0.16);
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .ws-actions button { min-height: 38px; font-size: 12.5px; }
+  .ws-save-btn {
+    min-height: 44px !important;
+    font-size: 14px !important;
+    background: linear-gradient(135deg, #e5b85b, #c9922f) !important;
+    color: #1a140c !important;
+    border-color: rgba(255, 228, 160, 0.52) !important;
+    font-weight: 800 !important;
+  }
+  @media (max-width: 900px), (orientation: portrait) {
+    #workshopOverlay {
+      display: flex;
+      flex-direction: column;
+    }
+    .ws-topbar {
+      padding: max(8px, env(safe-area-inset-top)) 10px 8px;
+      gap: 6px;
+    }
+    .ws-topbar-brand { display: none; }
+    .ws-tab { min-height: 34px; padding: 5px 10px; font-size: 12px; }
+    .ws-close-btn { min-height: 34px; padding: 5px 9px; font-size: 12px; }
+    .ws-stage {
+      flex: 0 0 42dvh;
+      min-height: 225px;
+      padding: 10px 12px 8px;
+    }
+    #wsScrollsStage {
+      flex: 0 0 auto;
+      padding: 8px 10px 10px;
+      gap: 7px;
+    }
+    .sc-board-frame {
+      --sc-size: min(320px, 44dvh, calc(100vw - 44px));
+    }
+    .sc-comment-bar { font-size: 11.5px; padding: 6px 10px; max-width: 96%; }
+    .ws-stage-hint { font-size: 10.5px; padding: 4px 10px; }
+    .ws-panel {
+      flex: 1 1 auto;
+      border-left: 0;
+      border-top: 1px solid rgba(239, 196, 126, 0.30);
+      border-radius: 20px 20px 0 0;
+      padding: 12px 14px max(16px, env(safe-area-inset-bottom));
+      gap: 9px;
+      box-shadow: 0 -14px 36px rgba(0, 0, 0, 0.55);
+    }
+    .ws-chip { min-height: 34px; font-size: 11px; padding: 4px 7px; }
+    .sc-card { padding: 9px 11px; }
+    .sc-card-title { font-size: 12.5px; }
+    .sc-card-sub { font-size: 11px; }
+    .ws-actions { padding-top: 6px; gap: 6px; }
+    .ws-actions button { min-height: 38px; }
   }
 </style>
 </head>
@@ -1568,7 +2081,10 @@
       </div>
     </div>
 
-    <button id="btnMobileTheme" style="width:100%;">🎨 Tema y escenario en vivo</button>
+    <div class="grid-2">
+      <button id="btnMobileTheme">🎨 Tema</button>
+      <button id="btnOpenWorkshop">🛠️ Taller</button>
+    </div>
 
     <div class="grid-2">
       <button id="btnCamPreset">Vista: Salón</button>
@@ -1702,6 +2218,135 @@
     <p class="invite-note" id="inviteNote">Tú juegas con Marfil (Blancas) y tu amigo con Negras en tiempo real, en vista 3D o 2D cenital.</p>
   </div>
 </div>
+
+<!-- Modal unificado a pantalla completa: Taller y Pergaminos -->
+<section id="workshopOverlay" hidden aria-label="Taller y Pergaminos">
+  <header class="ws-topbar">
+    <div class="ws-topbar-brand">Battle Chess 3D</div>
+    <nav class="ws-tabs" role="tablist" aria-label="Secciones">
+      <button id="wsTabTaller" class="ws-tab active" role="tab" aria-selected="true">🛠️ Taller</button>
+      <button id="wsTabScrolls" class="ws-tab" role="tab" aria-selected="false">📜 Pergaminos <span class="ws-tab-count" id="scTabCount">0/4</span></button>
+    </nav>
+    <button id="wsBtnClose" class="ws-close-btn" title="Cerrar y volver al juego">✕ Cerrar</button>
+  </header>
+
+  <!-- Escenario izquierdo: Taller 3D -->
+  <div class="ws-stage" id="wsViewport">
+    <div class="ws-stage-head">
+      <div class="ws-badge">🛠️ Taller · <span id="wsCurLabel">Marfil · Peón</span></div>
+    </div>
+    <div class="ws-stage-hint">Arrastra para rotar · Rueda / pellizco para zoom</div>
+  </div>
+
+  <!-- Escenario izquierdo: Pergaminos (tablero interactivo 2D) -->
+  <div id="wsScrollsStage" hidden aria-label="Tablero del Pergamino">
+    <div class="ws-badge" id="scStageTitle">📜 Defensa Siciliana</div>
+    <div class="sc-board-wrap">
+      <div class="sc-coords-y" id="scCoordsY"></div>
+      <div class="sc-board-frame" id="scBoard" role="grid" aria-label="Tablero de reto"></div>
+      <div class="sc-coords-x" id="scCoordsX"></div>
+    </div>
+    <div class="sc-comment-bar" id="scCommentBar">Elige un pergamino para empezar.</div>
+  </div>
+
+  <!-- Panel lateral / inferior scrollable -->
+  <aside class="ws-panel" aria-label="Controles">
+    <!-- Panel Taller -->
+    <div id="wsTallerPanel" class="ws-pane-body">
+      <div class="ws-panel-head">
+        <h3>Personalizar Pieza</h3>
+      </div>
+
+      <div class="ws-group">
+        <span class="ws-lbl">Pieza</span>
+        <div class="ws-chips grid-3" id="wsPieceChips">
+          <button class="ws-chip active" data-type="p">Peón</button>
+          <button class="ws-chip" data-type="r">Torre</button>
+          <button class="ws-chip" data-type="n">Caballo</button>
+          <button class="ws-chip" data-type="b">Alfil</button>
+          <button class="ws-chip" data-type="q">Reina</button>
+          <button class="ws-chip" data-type="k">Rey</button>
+        </div>
+      </div>
+
+      <div class="ws-group">
+        <span class="ws-lbl">Bando</span>
+        <div class="ws-chips grid-2" id="wsSideChips">
+          <button class="ws-chip active" data-side="w"><span class="ws-dot" style="background:#dcd0b6"></span>Marfil</button>
+          <button class="ws-chip" data-side="b"><span class="ws-dot" style="background:#4b3d4a"></span>Nogal</button>
+        </div>
+      </div>
+
+      <div class="ws-group">
+        <span class="ws-lbl">Sombrero / Casco</span>
+        <div class="ws-chips" id="wsHatChips">
+          <button class="ws-chip active" data-hat="none">Ninguno</button>
+          <button class="ws-chip" data-hat="helm">Yelmo</button>
+          <button class="ws-chip" data-hat="pot">Cacerola</button>
+          <button class="ws-chip" data-hat="crown">Corona</button>
+          <button class="ws-chip" data-hat="bucket">Cubo de madera</button>
+        </div>
+      </div>
+
+      <div class="ws-group">
+        <span class="ws-lbl">Arma / Objeto</span>
+        <div class="ws-chips" id="wsWeaponChips">
+          <button class="ws-chip active" data-weapon="original">Original</button>
+          <button class="ws-chip" data-weapon="sword">Espada</button>
+          <button class="ws-chip" data-weapon="spoon">Cuchara de palo</button>
+          <button class="ws-chip" data-weapon="pan">Sartén</button>
+          <button class="ws-chip" data-weapon="mace">Maza</button>
+        </div>
+      </div>
+
+      <div class="ws-group">
+        <span class="ws-lbl">Material / Acabado</span>
+        <div class="ws-chips" id="wsMatChips">
+          <button class="ws-chip active" data-mat="original">Original</button>
+          <button class="ws-chip" data-mat="gold"><span class="ws-dot" style="background:#d9a83c"></span>Oro</button>
+          <button class="ws-chip" data-mat="silver"><span class="ws-dot" style="background:#cfd6df"></span>Plata</button>
+          <button class="ws-chip" data-mat="obsidian"><span class="ws-dot" style="background:#262133"></span>Obsidiana</button>
+          <button class="ws-chip" data-mat="bronze"><span class="ws-dot" style="background:#a66b38"></span>Bronce</button>
+          <button class="ws-chip" data-mat="red"><span class="ws-dot" style="background:#a12626"></span>Rojo medieval</button>
+          <button class="ws-chip" data-mat="blue"><span class="ws-dot" style="background:#244c8f"></span>Azul real</button>
+        </div>
+      </div>
+
+      <div class="ws-group">
+        <span class="ws-lbl">Expresión / Ojos</span>
+        <div class="ws-chips grid-3" id="wsExprChips">
+          <button class="ws-chip active" data-expr="normal">Normal</button>
+          <button class="ws-chip" data-expr="angry">Enfadada</button>
+          <button class="ws-chip" data-expr="scared">Asustada</button>
+        </div>
+      </div>
+
+      <div class="ws-actions">
+        <div class="grid-2">
+          <button id="wsBtnRandom">🎲 Aleatorio</button>
+          <button id="wsBtnRandomArmy">🎲 Todo el ejército</button>
+        </div>
+        <button id="wsBtnReset">↺ Restablecer</button>
+        <button id="wsBtnSave" class="ws-save-btn">✓ Guardar y volver</button>
+      </div>
+    </div>
+
+    <!-- Panel Pergaminos -->
+    <div id="wsScrollsPanel" class="ws-pane-body" hidden>
+      <div class="ws-panel-head">
+        <h3>Pergaminos Tácticos</h3>
+        <span class="ws-lbl" id="scProgressLbl">0 / 4</span>
+      </div>
+      <div class="sc-card-list" id="scCardList"></div>
+      <div class="ws-actions">
+        <div class="grid-2">
+          <button id="scBtnHint">💡 Pista</button>
+          <button id="scBtnRetry">↺ Reiniciar</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+</section>
 
 <!-- Modal Fallback si no carga Three.js -->
 <div id="offlineModal" class="modal-back" hidden>
@@ -2648,11 +3293,36 @@
   // GENERADOR DE CARAS ANIME / CEL-SHADING (CanvasTexture con caché por paleta)
   // =========================================================================
   const hexCss = (n) => "#" + n.toString(16).padStart(6, "0");
+  const CUSTOM_KEY = "bc3d_custom_pieces";
+  const CUSTOM_DEFAULT = { hat: "none", weapon: "original", mat: "original", expr: "normal" };
+  const CUSTOM_MAT_PRESETS = {
+    gold:     { main: 0xd9a83c, light: 0xf2cf72, dark: 0x8f661a, trim: 0xffe08a, metal: 0xe6be5c, stone: 0xc99c38, stoneDark: 0x7d5a16, cloth: 0xb08024, metalness: 0.84, roughness: 0.24 },
+    silver:   { main: 0xc8cdd4, light: 0xe8edf2, dark: 0x6f7782, trim: 0xdde3eb, metal: 0xdbe2eb, stone: 0xb8c0c9, stoneDark: 0x67707a, cloth: 0x9aa3ad, metalness: 0.82, roughness: 0.26 },
+    obsidian: { main: 0x221f2b, light: 0x3b354a, dark: 0x100d17, trim: 0x8867bd, metal: 0x363145, stone: 0x282333, stoneDark: 0x13101c, cloth: 0x2d243b, metalness: 0.45, roughness: 0.26 },
+    bronze:   { main: 0xa66b38, light: 0xc98f59, dark: 0x633b1a, trim: 0xd9a468, metal: 0xb57740, stone: 0x9c6434, stoneDark: 0x593518, cloth: 0x825128, metalness: 0.78, roughness: 0.34 },
+    red:      { main: 0xa12626, light: 0xc74c48, dark: 0x591212, trim: 0xd4a44a, metal: 0xb8403c, stone: 0x993432, stoneDark: 0x541817, cloth: 0x7c1b1b, metalness: 0.36, roughness: 0.46 },
+    blue:     { main: 0x244c8f, light: 0x4b74bd, dark: 0x122952, trim: 0xcfd6de, metal: 0x456cb0, stone: 0x335899, stoneDark: 0x182c52, cloth: 0x1d3b70, metalness: 0.36, roughness: 0.46 },
+  };
+  let customPiecesMap = (() => {
+    try {
+      const raw = JSON.parse(localStorage.getItem(CUSTOM_KEY) || "{}");
+      return (raw && typeof raw === "object") ? raw : {};
+    } catch { return {}; }
+  })();
+  const getCustomCfg = (color, type) => {
+    const saved = customPiecesMap[`${color}_${type}`];
+    return { ...CUSTOM_DEFAULT, ...(saved || {}) };
+  };
+  const saveCustomMap = () => {
+    try { localStorage.setItem(CUSTOM_KEY, JSON.stringify(customPiecesMap)); } catch {}
+  };
+
   const faceTexCache = new Map();
 
-  function makeFaceTexture(type, palKey, color, variant = 0) {
+  function makeFaceTexture(type, palKey, color, variant = 0, expr = "normal") {
     const v = type === "p" ? (variant & 3) : 0;
-    const key = `${type}_${palKey}_${color}_${v}`;
+    const ex = expr === "angry" || expr === "scared" ? expr : "normal";
+    const key = `${type}_${palKey}_${color}_${v}_${ex}`;
     if (faceTexCache.has(key)) return faceTexCache.get(key);
 
     const P = PALETTES[palKey][color];
@@ -2926,6 +3596,75 @@
       // Boca algo sorprendida/grandilocuente bajo el bigote
       ctx.fillStyle = "#6e1c24";
       ctx.beginPath(); ctx.ellipse(128, 192, 16, 12, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+
+    if (ex === "angry" || ex === "scared") {
+      // Expresión personalizada del Taller de Piezas (sobreescribe cara base manteniendo tono de piedra en Torre)
+      ctx.clearRect(0, 0, 256, 256);
+      if (type === "r") { ctx.fillStyle = stone; ctx.fillRect(0, 0, 256, 256); }
+      if (ex === "angry") {
+        // Cejas muy enfadadas en V + ojos entrecerrados ardientes + dientes apretados + vena anime
+        for (const [exX, dir] of [[80, 1], [176, -1]]) {
+          ctx.fillStyle = "#fff8e8";
+          ctx.strokeStyle = ink; ctx.lineWidth = 8;
+          ctx.beginPath();
+          ctx.moveTo(exX - 32, 102 - dir * 10);
+          ctx.lineTo(exX + 32, 102 + dir * 10);
+          ctx.lineTo(exX + 26, 134);
+          ctx.lineTo(exX - 26, 134);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#d92b2b";
+          ctx.beginPath(); ctx.arc(exX + dir * 4, 118, 12, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = ink;
+          ctx.beginPath(); ctx.arc(exX + dir * 5, 118, 6.5, 0, Math.PI * 2); ctx.fill();
+          drawSparkle(exX - 6, 110, 4.5);
+        }
+        ctx.strokeStyle = ink; ctx.lineWidth = 16;
+        ctx.beginPath(); ctx.moveTo(32, 62); ctx.lineTo(116, 102); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(224, 62); ctx.lineTo(140, 102); ctx.stroke();
+        // Vena de furia cómica
+        ctx.strokeStyle = "#e03131"; ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.moveTo(198, 28); ctx.quadraticCurveTo(212, 46, 228, 36);
+        ctx.moveTo(210, 20); ctx.quadraticCurveTo(206, 40, 222, 54);
+        ctx.stroke();
+        // Boca gruñendo con dientes
+        ctx.fillStyle = "#5c1118"; ctx.strokeStyle = ink; ctx.lineWidth = 8;
+        ctx.beginPath(); ctx.roundRect ? ctx.roundRect(72, 162, 112, 40, 8) : ctx.rect(72, 162, 112, 40); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#fffdf5";
+        ctx.fillRect(80, 166, 96, 14);
+        ctx.fillRect(80, 184, 96, 14);
+        ctx.lineWidth = 4;
+        for (let gx = 104; gx <= 152; gx += 24) {
+          ctx.beginPath(); ctx.moveTo(gx, 164); ctx.lineTo(gx, 200); ctx.stroke();
+        }
+      } else {
+        // ASUSTADA: ojos enormes saltones + pupilas diminutas + cejas altas + grito "O" + gotas de sudor
+        for (const exX of [78, 178]) {
+          ctx.fillStyle = "#ffffff";
+          ctx.strokeStyle = ink; ctx.lineWidth = 9;
+          ctx.beginPath(); ctx.ellipse(exX, 114, 38, 46, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#48596e";
+          ctx.beginPath(); ctx.arc(exX, 116, 11, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = ink;
+          ctx.beginPath(); ctx.arc(exX, 116, 6, 0, Math.PI * 2); ctx.fill();
+          drawSparkle(exX - 10, 96, 8);
+          drawSparkle(exX + 12, 134, 4);
+        }
+        ctx.strokeStyle = ink; ctx.lineWidth = 9;
+        ctx.beginPath(); ctx.moveTo(38, 56); ctx.quadraticCurveTo(72, 26, 108, 52); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(218, 56); ctx.quadraticCurveTo(184, 26, 148, 52); ctx.stroke();
+        // Dos gotas de pánico
+        ctx.fillStyle = "#7dd3fc"; ctx.strokeStyle = ink; ctx.lineWidth = 5;
+        for (const [dx, dy] of [[24, 68], [230, 56]]) {
+          ctx.beginPath(); ctx.moveTo(dx, dy); ctx.quadraticCurveTo(dx + 14, dy + 22, dx, dy + 30); ctx.quadraticCurveTo(dx - 14, dy + 22, dx, dy); ctx.fill(); ctx.stroke();
+        }
+        // Boca abierta temblorosa en "O"
+        ctx.fillStyle = "#6e1722"; ctx.strokeStyle = ink; ctx.lineWidth = 8;
+        ctx.beginPath(); ctx.ellipse(128, 188, 28, 32, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#ff8fa3";
+        ctx.beginPath(); ctx.ellipse(128, 206, 16, 10, 0, 0, Math.PI * 2); ctx.fill();
+      }
     }
 
     const tex = new THREE.CanvasTexture(c);
@@ -3309,7 +4048,129 @@
   // =========================================================================
   // 7. FÁBRICA DE FIGURAS MEDIEVALES 3D ARTICULADAS
   // =========================================================================
-  function createCharacter(type, color, palKey = "hall", faceVariant = 0) {
+  // Constructores ligeros de accesorios 3D (primitivas puras de Three.js, 100% offline)
+  function buildCustomHat(hatKey, mats) {
+    if (!hatKey || hatKey === "none") return null;
+    const g = new THREE.Group();
+    const steelMat = new THREE.MeshStandardMaterial({ color: 0xbac2cc, metalness: 0.86, roughness: 0.28, map: PBR.armor.map, bumpMap: PBR.armor.bump, bumpScale: 0.01 });
+    const goldMat = new THREE.MeshStandardMaterial({ color: 0xd9a83c, metalness: 0.86, roughness: 0.24, map: PBR.armor.map });
+    const ironMat = new THREE.MeshStandardMaterial({ color: 0x323036, metalness: 0.72, roughness: 0.45 });
+    const woodMatH = new THREE.MeshStandardMaterial({ color: 0x7b4f2b, metalness: 0.05, roughness: 0.78, map: PBR.wood.map, bumpMap: PBR.wood.bump, bumpScale: 0.025 });
+
+    if (hatKey === "helm") {
+      // Yelmo medieval clásico con visera y penacho
+      const dome = new THREE.Mesh(new THREE.SphereGeometry(0.21, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.62), steelMat);
+      dome.position.y = -0.02; dome.castShadow = true; g.add(dome);
+      const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.29, 0.045, 18), steelMat);
+      brim.position.y = -0.01; brim.castShadow = true; g.add(brim);
+      const visor = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.075, 0.05), ironMat);
+      visor.position.set(0, -0.04, 0.19); g.add(visor);
+      const crest = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.16, 0.28), mats.cloth || goldMat);
+      crest.position.set(0, 0.20, -0.02); g.add(crest);
+    } else if (hatKey === "pot") {
+      // Cacerola invertida cómica con mango lateral (como en hero.jpg!)
+      const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.195, 0.215, 0.22, 20), steelMat);
+      pot.position.y = 0.08; pot.castShadow = true; g.add(pot);
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.022, 8, 22), steelMat);
+      rim.rotation.x = Math.PI / 2; rim.position.y = -0.02; g.add(rim);
+      const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.03, 0.34, 8), ironMat);
+      handle.rotation.z = Math.PI / 2 - 0.18;
+      handle.position.set(0.32, 0.12, 0.04); handle.castShadow = true; g.add(handle);
+      const rivet = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 8), goldMat);
+      rivet.position.set(0.20, 0.11, 0.03); g.add(rivet);
+      g.rotation.z = -0.10;
+    } else if (hatKey === "crown") {
+      // Corona real dorada con puntas y gemas
+      const band = new THREE.Mesh(new THREE.CylinderGeometry(0.195, 0.165, 0.16, 16, 1, true), goldMat);
+      band.material.side = THREE.DoubleSide;
+      band.position.y = 0.06; g.add(band);
+      const baseRim = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.022, 8, 18), goldMat);
+      baseRim.rotation.x = Math.PI / 2; baseRim.position.y = -0.01; g.add(baseRim);
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
+        const spire = new THREE.Mesh(new THREE.ConeGeometry(0.048, i === 0 ? 0.19 : 0.13, 6), goldMat);
+        spire.position.set(Math.cos(a) * 0.17, i === 0 ? 0.21 : 0.18, Math.sin(a) * 0.17);
+        g.add(spire);
+        const bead = new THREE.Mesh(new THREE.SphereGeometry(0.024, 8, 8), i % 2 ? mats.glow : new THREE.MeshBasicMaterial({ color: 0xe64848 }));
+        bead.position.set(Math.cos(a) * 0.17, i === 0 ? 0.31 : 0.25, Math.sin(a) * 0.17);
+        g.add(bead);
+      }
+    } else if (hatKey === "bucket") {
+      // Cubo de madera medieval invertido con aros de hierro y asa caída
+      const bkt = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.225, 0.29, 14), woodMatH);
+      bkt.position.y = 0.10; bkt.castShadow = true; g.add(bkt);
+      for (const [yy, rr] of [[0.03, 0.218], [0.17, 0.19]]) {
+        const hoop = new THREE.Mesh(new THREE.TorusGeometry(rr, 0.016, 6, 18), ironMat);
+        hoop.rotation.x = Math.PI / 2; hoop.position.y = yy; g.add(hoop);
+      }
+      const bail = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.012, 6, 18, Math.PI), ironMat);
+      bail.position.set(0, 0.03, 0); bail.rotation.x = 1.2; g.add(bail);
+      g.rotation.z = 0.12; g.rotation.x = -0.06;
+    }
+    return g;
+  }
+
+  function buildCustomWeapon(weaponKey, mats) {
+    if (!weaponKey || weaponKey === "original") return null;
+    const g = new THREE.Group();
+    const steelMat = new THREE.MeshStandardMaterial({ color: 0xc8d0da, metalness: 0.88, roughness: 0.22, map: PBR.armor.map });
+    const goldMat = new THREE.MeshStandardMaterial({ color: 0xd9a83c, metalness: 0.86, roughness: 0.26 });
+    const ironMat = new THREE.MeshStandardMaterial({ color: 0x26242b, metalness: 0.72, roughness: 0.42 });
+    const woodMatW = new THREE.MeshStandardMaterial({ color: 0x87562e, metalness: 0.04, roughness: 0.76, map: PBR.wood.map, bumpMap: PBR.wood.bump, bumpScale: 0.025 });
+
+    if (weaponKey === "sword") {
+      // Espada medieval clásica
+      const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.032, 0.28, 10), woodMatW);
+      grip.position.y = -0.04; g.add(grip);
+      const pommel = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8), goldMat);
+      pommel.position.y = -0.19; g.add(pommel);
+      const guard = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.055, 0.07), goldMat);
+      guard.position.y = 0.10; g.add(guard);
+      const blade = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.88, 0.028), steelMat);
+      blade.position.y = 0.56; blade.castShadow = true; g.add(blade);
+      const tip = new THREE.Mesh(new THREE.ConeGeometry(0.078, 0.24, 4), steelMat);
+      tip.scale.set(1.0, 1.0, 0.35); tip.rotation.y = Math.PI / 4; tip.position.y = 1.12; g.add(tip);
+    } else if (weaponKey === "spoon") {
+      // Cuchara de palo gigante cómica (como el peón de hero.jpg!)
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.034, 1.18, 10), woodMatW);
+      shaft.position.y = 0.34; shaft.castShadow = true; g.add(shaft);
+      const bowl = new THREE.Mesh(new THREE.SphereGeometry(0.19, 14, 12), woodMatW);
+      bowl.scale.set(0.88, 1.32, 0.38);
+      bowl.position.set(0, 1.04, 0.02); bowl.castShadow = true; g.add(bowl);
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.022, 8, 16), new THREE.MeshStandardMaterial({ color: 0x5c361a, roughness: 0.82 }));
+      rim.scale.set(0.88, 1.25, 0.6); rim.position.set(0, 1.04, 0.06); g.add(rim);
+    } else if (weaponKey === "pan") {
+      // Sartén de hierro fundido pesada
+      const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.036, 0.56, 8), ironMat);
+      handle.position.y = 0.14; handle.castShadow = true; g.add(handle);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.012, 6, 12), ironMat);
+      ring.position.y = -0.15; g.add(ring);
+      const panBody = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.23, 0.09, 20), ironMat);
+      panBody.rotation.x = Math.PI / 2; panBody.position.set(0, 0.62, 0); panBody.castShadow = true; g.add(panBody);
+      const panRim = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.024, 8, 22), ironMat);
+      panRim.position.set(0, 0.62, 0.045); g.add(panRim);
+    } else if (weaponKey === "mace") {
+      // Maza medieval con pinchos
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.036, 0.96, 10), woodMatW);
+      shaft.position.y = 0.28; shaft.castShadow = true; g.add(shaft);
+      const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.045, 0.10, 10), ironMat);
+      collar.position.y = 0.72; g.add(collar);
+      const head = new THREE.Mesh(new THREE.DodecahedronGeometry(0.18, 0), ironMat);
+      head.position.y = 0.88; head.castShadow = true; g.add(head);
+      const spikeGeo = new THREE.ConeGeometry(0.042, 0.15, 6);
+      const dirs = [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1],[0.7,0.7,0],[-0.7,0.7,0],[0,0.7,0.7],[0,0.7,-0.7]];
+      for (const [dx, dy, dz] of dirs) {
+        const sp = new THREE.Mesh(spikeGeo, steelMat);
+        const v = new THREE.Vector3(dx, dy, dz).normalize();
+        sp.position.set(v.x * 0.21, 0.88 + v.y * 0.21, v.z * 0.21);
+        sp.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v);
+        g.add(sp);
+      }
+    }
+    return g;
+  }
+
+  function createCharacter(type, color, palKey = "hall", faceVariant = 0, customOverride = null) {
     const P = PALETTES[palKey][color];
     const root = new THREE.Group();
 
@@ -4078,27 +4939,73 @@
       refs.idle = { armL: [-0.12, 0.14, 0.18], armR: [-0.28, -0.08, -0.1], weapon: [0.18, 0, -0.06], head: [0.02, -0.04, 0], bodyRotY: 0.06, capeX: 0.07 };
     }
 
-    const applyPalette = (newPalKey) => {
-      const N = PALETTES[newPalKey][color];
-      mats.main.color.setHex(N.main);
-      mats.dark.color.setHex(N.dark);
-      mats.light.color.setHex(N.light);
-      mats.trim.color.setHex(N.trim);
-      mats.cloth.color.setHex(N.cloth);
-      mats.metal.color.setHex(N.metal);
+    const customCfg = customOverride ? { ...CUSTOM_DEFAULT, ...customOverride } : getCustomCfg(color, type);
+    const applyCustomMaterial = (palBaseKey) => {
+      const N = PALETTES[palBaseKey][color];
+      const mp = customCfg.mat && customCfg.mat !== "original" ? CUSTOM_MAT_PRESETS[customCfg.mat] : null;
+      const srcC = mp || N;
+      mats.main.color.setHex(srcC.main);
+      mats.dark.color.setHex(srcC.dark);
+      mats.light.color.setHex(srcC.light);
+      mats.trim.color.setHex(srcC.trim);
+      mats.cloth.color.setHex(srcC.cloth);
+      mats.metal.color.setHex(srcC.metal);
+      mats.stone.color.setHex(srcC.stone);
+      mats.stoneDark.color.setHex(srcC.stoneDark);
       mats.skin.color.setHex(N.skin);
-      mats.stone.color.setHex(N.stone);
-      mats.stoneDark.color.setHex(N.stoneDark);
       mats.eye.color.setHex(N.eye);
       mats.glow.color.setHex(N.glow);
-      if (color === "w") mats.hair.color.setHex(N.trim);
-      const newFaceTex = makeFaceTexture(type, newPalKey, color, faceVariant);
+      if (color === "w") mats.hair.color.setHex(srcC.trim);
+      if (mp) {
+        for (const k of ["main", "light", "dark", "cloth", "stone", "stoneDark"]) {
+          mats[k].metalness = mp.metalness;
+          mats[k].roughness = mp.roughness;
+        }
+      }
+    };
+
+    const applyFaceExpr = (palBaseKey) => {
+      const newFaceTex = makeFaceTexture(type, palBaseKey, color, faceVariant, customCfg.expr);
       faceMat.map = newFaceTex;
       faceMat.needsUpdate = true;
       if (refs.props.faceMesh) {
         refs.props.faceMesh.material.map = newFaceTex;
         refs.props.faceMesh.material.needsUpdate = true;
       }
+    };
+
+    // Aplicar acabado personalizado, expresión, sombrero y arma del Taller
+    applyCustomMaterial(palKey);
+    if (customCfg.expr !== "normal") applyFaceExpr(palKey);
+
+    if (customCfg.hat && customCfg.hat !== "none") {
+      const hatMesh = buildCustomHat(customCfg.hat, mats);
+      if (hatMesh) {
+        const hatY = type === "r" ? 0.36 : type === "p" ? 0.22 : type === "n" ? 0.23 : type === "b" ? 0.26 : 0.21;
+        hatMesh.position.set(0, hatY, 0);
+        if (type === "r") hatMesh.scale.setScalar(1.24);
+        else if (type === "q" || type === "k") hatMesh.scale.setScalar(1.06);
+        refs.head.add(hatMesh);
+        refs.customHat = hatMesh;
+      }
+    }
+    if (customCfg.weapon && customCfg.weapon !== "original") {
+      const wMesh = buildCustomWeapon(customCfg.weapon, mats);
+      if (wMesh) {
+        // Ocultar arma original sin tocar props de duelo ocultos (scroll/dagger/pistol/bomb/flail)
+        refs.weapon.children.forEach((ch) => { ch.visible = false; });
+        if (type === "r") {
+          refs.weapon.position.set(0.05, -0.46, 0.14);
+          refs.armR.add(refs.weapon);
+        }
+        refs.weapon.add(wMesh);
+        refs.customWeapon = wMesh;
+      }
+    }
+
+    const applyPalette = (newPalKey) => {
+      applyCustomMaterial(newPalKey);
+      applyFaceExpr(newPalKey);
     };
 
     const applyIdlePose = () => {
@@ -4127,7 +5034,7 @@
       applyIdlePose();
       if (refs.belly) { refs.belly.visible = false; refs.belly.scale.set(0.1, 0.1, 0.1); }
       Object.entries(refs.props).forEach(([k, pr]) => {
-        if (pr && !["orb", "halo", "core"].includes(k)) pr.visible = false;
+        if (pr && !["orb", "halo", "core", "faceMesh"].includes(k)) pr.visible = false;
       });
     };
 
@@ -4900,6 +5807,7 @@
     evalMateIn: 0,
     hintBusy: false,
     onLanding: true,
+    inWorkshop: false,
     view: "play",        // play | gallery
     selected: -1,
     hoverSq: -1,
@@ -6634,6 +7542,607 @@
 
 
   // =========================================================================
+  // 13D. TALLER DE PIEZAS 3D (Escena turntable dedicada en el mismo renderer)
+  // =========================================================================
+  const wsScene = new THREE.Scene();
+  wsScene.background = new THREE.Color(0x1b1511);
+  wsScene.fog = new THREE.FogExp2(0x1b1511, 0.045);
+  wsScene.environment = scene.environment;
+
+  const wsCam = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 40);
+  wsScene.add(new THREE.HemisphereLight(0xf7e7ca, 0x2a1f18, 0.65));
+  const wsKey = new THREE.DirectionalLight(0xfff0d4, 1.15);
+  wsKey.position.set(3.6, 5.8, 4.8);
+  wsKey.castShadow = true;
+  wsKey.shadow.mapSize.set(1024, 1024);
+  wsScene.add(wsKey);
+  const wsRim = new THREE.DirectionalLight(0xa3c8f5, 0.72);
+  wsRim.position.set(-4.2, 3.6, -4.5);
+  wsScene.add(wsRim);
+  const wsSpot = new THREE.SpotLight(0xffe1a6, 0.9, 18, Math.PI / 4, 0.55, 1.2);
+  wsSpot.position.set(0, 6.2, 1.5);
+  wsScene.add(wsSpot);
+
+  // Pedestal iluminado giratorio
+  const wsTurn = new THREE.Group();
+  wsScene.add(wsTurn);
+  const wsPedMat = new THREE.MeshStandardMaterial({ color: 0x3b2c22, roughnessMap: PBR.wood.rough, bumpMap: PBR.wood.bump, bumpScale: 0.02, roughness: 0.52, metalness: 0.12 });
+  const wsTrimMat = new THREE.MeshStandardMaterial({ color: 0xc99c4a, roughness: 0.28, metalness: 0.85 });
+  const wsFloor = new THREE.Mesh(new THREE.CircleGeometry(8, 36), new THREE.MeshStandardMaterial({ color: 0x221a15, roughness: 0.86, metalness: 0.05 }));
+  wsFloor.rotation.x = -Math.PI / 2; wsFloor.position.y = -0.34; wsFloor.receiveShadow = true;
+  wsScene.add(wsFloor);
+  const wsBase1 = new THREE.Mesh(new THREE.CylinderGeometry(1.42, 1.62, 0.22, 32), wsPedMat);
+  wsBase1.position.y = -0.23; wsBase1.receiveShadow = true; wsBase1.castShadow = true; wsTurn.add(wsBase1);
+  const wsBase2 = new THREE.Mesh(new THREE.CylinderGeometry(1.18, 1.32, 0.14, 32), wsPedMat);
+  wsBase2.position.y = -0.07; wsBase2.receiveShadow = true; wsTurn.add(wsBase2);
+  const wsRing = new THREE.Mesh(new THREE.TorusGeometry(1.26, 0.032, 10, 40), wsTrimMat);
+  wsRing.rotation.x = Math.PI / 2; wsRing.position.y = -0.01; wsTurn.add(wsRing);
+  const wsPieceSlot = new THREE.Group();
+  wsTurn.add(wsPieceSlot);
+
+  const wsState = {
+    tab: "taller",
+    type: "p",
+    color: "w",
+    yaw: 0.35,
+    pitch: 0.22,
+    dist: 5.2,
+    dragging: false,
+    lastX: 0,
+    lastY: 0,
+    pop: 0,
+    draft: {},
+    pieceObj: null,
+  };
+
+  function getWsDraftCfg(color, type) {
+    return { ...CUSTOM_DEFAULT, ...(wsState.draft[`${color}_${type}`] || {}) };
+  }
+
+  function updateWsChips() {
+    const cfg = getWsDraftCfg(wsState.color, wsState.type);
+    document.querySelectorAll("#wsPieceChips .ws-chip").forEach((b) => b.classList.toggle("active", b.dataset.type === wsState.type));
+    document.querySelectorAll("#wsSideChips .ws-chip").forEach((b) => b.classList.toggle("active", b.dataset.side === wsState.color));
+    document.querySelectorAll("#wsHatChips .ws-chip").forEach((b) => b.classList.toggle("active", b.dataset.hat === cfg.hat));
+    document.querySelectorAll("#wsWeaponChips .ws-chip").forEach((b) => b.classList.toggle("active", b.dataset.weapon === cfg.weapon));
+    document.querySelectorAll("#wsMatChips .ws-chip").forEach((b) => b.classList.toggle("active", b.dataset.mat === cfg.mat));
+    document.querySelectorAll("#wsExprChips .ws-chip").forEach((b) => b.classList.toggle("active", b.dataset.expr === cfg.expr));
+    if ($("wsCurLabel")) $("wsCurLabel").textContent = `${wsState.color === "w" ? "Marfil" : "Nogal"} · ${PIECE_NAMES[wsState.type]}`;
+  }
+
+  function rebuildWsPiece(bounce = true) {
+    while (wsPieceSlot.children.length) wsPieceSlot.remove(wsPieceSlot.children[0]);
+    const cfg = getWsDraftCfg(wsState.color, wsState.type);
+    const ch = createCharacter(wsState.type, wsState.color, state.palKey, 0, cfg);
+    ch.root.scale.setScalar(1.65);
+    wsPieceSlot.add(ch.root);
+    wsState.pieceObj = ch;
+    if (bounce) wsState.pop = 1.0;
+    updateWsChips();
+  }
+
+  function setWsField(field, val) {
+    const key = `${wsState.color}_${wsState.type}`;
+    wsState.draft[key] = { ...getWsDraftCfg(wsState.color, wsState.type), [field]: val };
+    rebuildWsPiece(true);
+  }
+
+  // =========================================================================
+  // 13b. PERGAMINOS (4 retos interactivos cortos con humor y persistencia)
+  // =========================================================================
+  const SCROLLS_KEY = "bc3d_scrolls_unlocked";
+  const SCROLLS_DATA = [
+    {
+      id: "sicilian",
+      title: "Defensa Siciliana",
+      side: "b",
+      sideLabel: "Negras",
+      meta: "1 jugada · Apertura",
+      desc: "Responde a 1. e4 disputando el centro con 1... c5.",
+      fen: "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1",
+      flip: true,
+      intro: "El peón blanco presume de mandar en el centro. ¡Sácale la lengua con c5!",
+      doneMsg: "¡Pergamino dominado! La Siciliana está lista para dar guerra.",
+      steps: [
+        {
+          accept: ["c7c5"],
+          hint: ["c7", "c5"],
+          ok: "¡Eso es! ...c5 disputa el centro con rebeldía y estilo.",
+          fail: "El peón de c7 bosteza: «¡Si me mueves a c5, se acaba la paz de los blancos!»",
+        },
+      ],
+    },
+    {
+      id: "italian",
+      title: "Apertura Italiana",
+      side: "w",
+      sideLabel: "Blancas",
+      meta: "3 jugadas · Apertura",
+      desc: "Ejecuta 1. e4 e5 2. Cf3 Cc6 3. Ac4 apuntando a f7.",
+      fen: START_FEN,
+      flip: false,
+      intro: "Despliega tu ejército a lo caballero: centro, caballo y alfil mirando a f7.",
+      doneMsg: "¡Bellissimo! Ya dominas la Apertura Italiana.",
+      steps: [
+        {
+          accept: ["e2e4"],
+          hint: ["e2", "e4"],
+          reply: "e7e5",
+          ok: "Buen inicio. Las negras copian el gesto y salen a saludar.",
+          fail: "Tu peón de e2 pide paso: «¡Déjame abrir la avenida del centro!»",
+        },
+        {
+          accept: ["g1f3"],
+          hint: ["g1", "f3"],
+          reply: "b8c6",
+          ok: "Tu caballo salta elegante. Las negras defienden e5.",
+          fail: "El caballo de g1 relincha: «¡Me toca saltar a f3 a incordiar!»",
+        },
+        {
+          accept: ["f1c4"],
+          hint: ["f1", "c4"],
+          ok: "¡Clásica Italiana! El alfil ya le guiña un ojo peligroso a f7.",
+          fail: "El alfil de f1 afila el báculo: «¡Llévame a c4, que f7 me mira mal!»",
+        },
+      ],
+    },
+    {
+      id: "scholar",
+      title: "Sobrevive al Mate del Pastor",
+      side: "b",
+      sideLabel: "Negras",
+      meta: "1 jugada · Defensa",
+      desc: "La dama amenaza mate en f7. Encuentra la defensa correcta.",
+      fen: "r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3",
+      flip: true,
+      intro: "La dama blanca viene con ganas de boda exprés en f7. ¡Cierra la puerta!",
+      doneMsg: "¡Sobreviviste! El pastor tendrá que volver con sus ovejas.",
+      steps: [
+        {
+          accept: ["g7g6", "d8e7", "g8h6", "d8f6"],
+          hint: ["g7", "g6"],
+          ok: "¡Uf! El Mate del Pastor se fue a llorar al rincón.",
+          fail: "¡Peligro en f7! Tu rey suda frío: prueba a frenar la dama con g6 o cubrir con De7.",
+        },
+      ],
+    },
+    {
+      id: "fork",
+      title: "La Horquilla del Caballo",
+      side: "w",
+      sideLabel: "Blancas",
+      meta: "1 jugada · Táctica",
+      desc: "Salta con el Caballo para dar jaque al Rey y atacar a la Reina.",
+      fen: "r3k3/pp3ppp/4q3/3N4/8/8/PPP2PPP/R5K1 w - - 0 1",
+      flip: false,
+      intro: "Un buen caballero nunca desperdicia un dos por uno... ¡o tres por uno!",
+      doneMsg: "¡Maestro de la horquilla! El rey y la reina se quedaron sin palabras.",
+      steps: [
+        {
+          accept: ["d5c7"],
+          hint: ["d5", "c7"],
+          ok: "¡TENEDOR REAL! Jaque al Rey, ataque a la Reina y propina en la Torre.",
+          fail: "Tu caballo mira de reojo la casilla c7: «¡Un saltito y los pillo a todos merendando!»",
+        },
+      ],
+    },
+  ];
+
+  function loadScrollsUnlocked() {
+    try {
+      const raw = localStorage.getItem(SCROLLS_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? new Set(parsed) : new Set();
+    } catch {
+      return new Set();
+    }
+  }
+  const scUnlocked = loadScrollsUnlocked();
+  function saveScrollsUnlocked() {
+    try { localStorage.setItem(SCROLLS_KEY, JSON.stringify([...scUnlocked])); } catch {}
+  }
+
+  const scState = {
+    engine: new ChessEngine(START_FEN),
+    idx: 0,
+    step: 0,
+    sel: -1,
+    legal: [],
+    lastMove: null,
+    hint: null,
+    done: false,
+    busy: false,
+    comment: "",
+    commentKind: "",
+  };
+
+  function updateScrollsBadges() {
+    const n = SCROLLS_DATA.filter((s) => scUnlocked.has(s.id)).length;
+    if ($("scTabCount")) $("scTabCount").textContent = `${n}/${SCROLLS_DATA.length}`;
+    if ($("scProgressLbl")) $("scProgressLbl").textContent = `${n} / ${SCROLLS_DATA.length}`;
+  }
+
+  function renderScrollCards() {
+    const list = $("scCardList");
+    if (!list) return;
+    list.innerHTML = "";
+    SCROLLS_DATA.forEach((sc, i) => {
+      const isDone = scUnlocked.has(sc.id);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "sc-card" + (i === scState.idx ? " active" : "") + (isDone ? " done" : "");
+      btn.innerHTML = `
+        <div class="sc-card-info">
+          <div class="sc-card-meta">${sc.meta} · ${sc.sideLabel}</div>
+          <div class="sc-card-title">${sc.title}</div>
+          <div class="sc-card-sub">${sc.desc}</div>
+        </div>
+        <span class="sc-card-check" aria-label="${isDone ? "Completado" : "Pendiente"}">✓</span>
+      `;
+      btn.onclick = () => loadScroll(i);
+      list.appendChild(btn);
+    });
+    updateScrollsBadges();
+  }
+
+  function setScrollComment(text, kind = "") {
+    scState.comment = text;
+    scState.commentKind = kind;
+    const bar = $("scCommentBar");
+    if (!bar) return;
+    bar.textContent = text;
+    bar.classList.remove("is-ok", "is-warn");
+    if (kind === "ok") bar.classList.add("is-ok");
+    if (kind === "warn") bar.classList.add("is-warn");
+  }
+
+  function loadScroll(index) {
+    scState.idx = clamp(index, 0, SCROLLS_DATA.length - 1);
+    const sc = SCROLLS_DATA[scState.idx];
+    scState.engine.load(sc.fen);
+    scState.step = 0;
+    scState.sel = -1;
+    scState.legal = [];
+    scState.lastMove = null;
+    scState.hint = null;
+    scState.done = false;
+    scState.busy = false;
+    if ($("scStageTitle")) $("scStageTitle").textContent = `📜 ${sc.title}`;
+    setScrollComment(sc.intro, "");
+    renderScrollCards();
+    renderScrollBoard();
+  }
+
+  function renderScrollBoard() {
+    const boardEl = $("scBoard");
+    const cyEl = $("scCoordsY");
+    const cxEl = $("scCoordsX");
+    if (!boardEl) return;
+    const sc = SCROLLS_DATA[scState.idx];
+    const flip = !!sc.flip;
+    if (cyEl) {
+      cyEl.innerHTML = "";
+      for (const ch of (flip ? "12345678" : "87654321")) {
+        const s = document.createElement("span");
+        s.textContent = ch;
+        cyEl.appendChild(s);
+      }
+    }
+    if (cxEl) {
+      cxEl.innerHTML = "";
+      for (const ch of (flip ? "HGFEDCBA" : "ABCDEFGH")) {
+        const s = document.createElement("span");
+        s.textContent = ch;
+        cxEl.appendChild(s);
+      }
+    }
+    const legalMap = new Map();
+    for (const m of scState.legal) {
+      if (!legalMap.has(m.to)) legalMap.set(m.to, !!m.captured);
+    }
+    boardEl.innerHTML = "";
+    for (let gr = 0; gr < 8; gr++) {
+      for (let gc = 0; gc < 8; gc++) {
+        const r = flip ? 7 - gr : gr;
+        const c = flip ? 7 - gc : gc;
+        const idx = r * 8 + c;
+        const sqName = idxToSq(idx);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "sc-sq" + ((r + c) % 2 === 1 ? " dark" : "");
+        btn.setAttribute("aria-label", sqName);
+        if (scState.lastMove && (scState.lastMove.from === idx || scState.lastMove.to === idx)) {
+          btn.classList.add("last-move");
+        }
+        if (scState.sel === idx) btn.classList.add("selected");
+        if (scState.hint) {
+          if (scState.hint.from === idx) btn.classList.add("hint-from");
+          if (scState.hint.to === idx) btn.classList.add("hint-to");
+        }
+        const p = scState.engine.b[idx];
+        if (p) {
+          const pw = document.createElement("div");
+          pw.className = "sc-piece";
+          pw.innerHTML = getStauntonSvg(p.type, p.color, state.palKey);
+          btn.appendChild(pw);
+        }
+        if (legalMap.has(idx)) {
+          const mk = document.createElement("span");
+          mk.className = legalMap.get(idx) ? "sc-cap-ring" : "sc-dot";
+          btn.appendChild(mk);
+        }
+        btn.onclick = () => handleScrollSquareClick(idx);
+        boardEl.appendChild(btn);
+      }
+    }
+  }
+
+  function showScrollHint() {
+    const sc = SCROLLS_DATA[scState.idx];
+    if (scState.done) {
+      setScrollComment(sc.doneMsg, "ok");
+      return;
+    }
+    const curStep = sc.steps[scState.step];
+    if (!curStep) return;
+    scState.hint = { from: sqToIdx(curStep.hint[0]), to: sqToIdx(curStep.hint[1]) };
+    setScrollComment(curStep.fail, "warn");
+    renderScrollBoard();
+  }
+
+  function handleScrollSquareClick(idx) {
+    const sc = SCROLLS_DATA[scState.idx];
+    if (scState.done || scState.busy) return;
+    const curStep = sc.steps[scState.step];
+    if (!curStep) return;
+    const eng = scState.engine;
+
+    if (scState.sel >= 0) {
+      const mv = scState.legal.find((m) => m.to === idx);
+      if (mv) {
+        const uci = idxToSq(mv.from) + idxToSq(mv.to);
+        if (!curStep.accept.includes(uci)) {
+          scState.sel = -1;
+          scState.legal = [];
+          scState.hint = { from: sqToIdx(curStep.hint[0]), to: sqToIdx(curStep.hint[1]) };
+          AudioFX.tone("triangle", 220, 165, 0.14, 0.09);
+          setScrollComment(curStep.fail, "warn");
+          renderScrollBoard();
+          return;
+        }
+        // Jugada correcta
+        eng.makeMove(mv);
+        scState.lastMove = { from: mv.from, to: mv.to };
+        scState.sel = -1;
+        scState.legal = [];
+        scState.hint = null;
+        AudioFX.move();
+        AudioFX.tone("triangle", 587, 880, 0.11, 0.08, 0.05);
+        setScrollComment(curStep.ok, "ok");
+        renderScrollBoard();
+
+        if (curStep.reply) {
+          scState.busy = true;
+          const rFrom = sqToIdx(curStep.reply.slice(0, 2));
+          const rTo = sqToIdx(curStep.reply.slice(2, 4));
+          setTimeout(() => {
+            const replyMv = eng.legalMoves().find((m) => m.from === rFrom && m.to === rTo);
+            if (replyMv) {
+              eng.makeMove(replyMv);
+              scState.lastMove = { from: replyMv.from, to: replyMv.to };
+            }
+            scState.step++;
+            scState.busy = false;
+            renderScrollBoard();
+          }, 480);
+        } else {
+          scState.step++;
+          if (scState.step >= sc.steps.length) {
+            scState.done = true;
+            scUnlocked.add(sc.id);
+            saveScrollsUnlocked();
+            setScrollComment(sc.doneMsg, "ok");
+            renderScrollCards();
+            toast(`✓ Pergamino completado: ${sc.title}`);
+            AudioFX.victory();
+          }
+        }
+        return;
+      }
+    }
+
+    const p = eng.b[idx];
+    if (p && p.color === eng.turnColor && p.color === sc.side) {
+      scState.sel = idx;
+      scState.legal = eng.legalMoves().filter((m) => m.from === idx);
+    } else {
+      scState.sel = -1;
+      scState.legal = [];
+    }
+    renderScrollBoard();
+  }
+
+  function switchWsTab(tab) {
+    wsState.tab = tab === "pergaminos" ? "pergaminos" : "taller";
+    const isTaller = wsState.tab === "taller";
+    if ($("wsTabTaller")) {
+      $("wsTabTaller").classList.toggle("active", isTaller);
+      $("wsTabTaller").setAttribute("aria-selected", String(isTaller));
+    }
+    if ($("wsTabScrolls")) {
+      $("wsTabScrolls").classList.toggle("active", !isTaller);
+      $("wsTabScrolls").setAttribute("aria-selected", String(!isTaller));
+    }
+    if ($("wsViewport")) $("wsViewport").hidden = !isTaller;
+    if ($("wsTallerPanel")) $("wsTallerPanel").hidden = !isTaller;
+    if ($("wsScrollsStage")) $("wsScrollsStage").hidden = isTaller;
+    if ($("wsScrollsPanel")) $("wsScrollsPanel").hidden = isTaller;
+    if (!isTaller) {
+      loadScroll(scState.idx);
+    } else {
+      wsState.dist = window.innerWidth <= 900 ? 7.0 : 6.4;
+    }
+  }
+
+  function openWorkshop(initialTab = "taller") {
+    setSheetOpen(false);
+    $("themePopover").hidden = true;
+    clearHint(true);
+    stopDemo();
+    if (activeAnim) activeAnim.cancel();
+    wsState.draft = JSON.parse(JSON.stringify(customPiecesMap));
+    wsState.yaw = 0.25;
+    wsState.pitch = 0.20;
+    wsState.dist = window.innerWidth <= 900 ? 7.0 : 6.4;
+    state.inWorkshop = true;
+    document.body.classList.add("in-workshop");
+    $("workshopOverlay").hidden = false;
+    rebuildWsPiece(true);
+    updateScrollsBadges();
+    switchWsTab(typeof initialTab === "string" ? initialTab : "taller");
+  }
+
+  function closeWorkshop(save = false) {
+    if (save) {
+      customPiecesMap = JSON.parse(JSON.stringify(wsState.draft));
+      saveCustomMap();
+      rebuildBoardPieces();
+      toast("Personalizaciones guardadas");
+    }
+    state.inWorkshop = false;
+    document.body.classList.remove("in-workshop");
+    $("workshopOverlay").hidden = true;
+    updateUI();
+  }
+
+  function randomizePieceCfg() {
+    const hats = ["none", "helm", "pot", "crown", "bucket"];
+    const weapons = ["original", "sword", "spoon", "pan", "mace"];
+    const mats = ["original", "gold", "silver", "obsidian", "bronze", "red", "blue"];
+    const exprs = ["normal", "angry", "scared"];
+    return {
+      hat: hats[Math.floor(Math.random() * hats.length)],
+      weapon: weapons[Math.floor(Math.random() * weapons.length)],
+      mat: mats[Math.floor(Math.random() * mats.length)],
+      expr: exprs[Math.floor(Math.random() * exprs.length)],
+    };
+  }
+
+  function renderWorkshopFrame(dt, t) {
+    if (wsState.tab !== "taller") return;
+    if (!wsState.dragging) wsState.yaw += dt * 0.42;
+    wsTurn.rotation.y = wsState.yaw;
+    if (wsState.pop > 0) {
+      wsState.pop = Math.max(0, wsState.pop - dt * 4.2);
+      const b = 1 + Math.sin(wsState.pop * Math.PI) * 0.14;
+      wsPieceSlot.scale.set(1 / Math.sqrt(b), b, 1 / Math.sqrt(b));
+    } else {
+      wsPieceSlot.scale.set(1, 1, 1);
+    }
+    if (wsState.pieceObj) {
+      const ch = wsState.pieceObj;
+      ch.refs.body.scale.y = 1 + Math.sin(t * 2.4) * 0.018;
+      if (ch.refs.cape) ch.refs.cape.rotation.x = (ch.refs.idle ? ch.refs.idle.capeX : 0.07) + Math.sin(t * 2.6) * 0.05;
+      if (ch.refs.props.halo) ch.refs.props.halo.rotation.z = t * 1.4;
+      if (ch.refs.props.core) ch.refs.props.core.rotation.y = t * 1.6;
+    }
+    // Ajustar relación de aspecto exacta al área visible del visor (lateral en PC, superior en móvil)
+    const vp = $("wsViewport");
+    const w = vp ? vp.clientWidth : window.innerWidth;
+    const h = vp ? vp.clientHeight : window.innerHeight;
+    wsCam.aspect = Math.max(0.3, w / Math.max(1, h));
+    wsCam.updateProjectionMatrix();
+    const targetY = 1.42;
+    wsCam.position.set(
+      0,
+      targetY + Math.sin(wsState.pitch) * wsState.dist,
+      Math.cos(wsState.pitch) * wsState.dist
+    );
+    wsCam.lookAt(0, targetY, 0);
+    // Desplaza el render al visor de la izquierda en PC o superior en móvil usando viewport/scissor
+    const fullW = window.innerWidth, fullH = window.innerHeight;
+    if (vp) {
+      const rect = vp.getBoundingClientRect();
+      renderer.setScissorTest(true);
+      renderer.setViewport(rect.left, fullH - rect.bottom, rect.width, rect.height);
+      renderer.setScissor(rect.left, fullH - rect.bottom, rect.width, rect.height);
+      renderer.render(wsScene, wsCam);
+      renderer.setScissorTest(false);
+      renderer.setViewport(0, 0, fullW, fullH);
+    } else {
+      renderer.render(wsScene, wsCam);
+    }
+  }
+
+  // Enlaces de pestañas, chips y controles del Taller y Pergaminos
+  $("btnOpenWorkshop").onclick = () => openWorkshop("taller");
+  if ($("wsTabTaller")) $("wsTabTaller").onclick = () => switchWsTab("taller");
+  if ($("wsTabScrolls")) $("wsTabScrolls").onclick = () => switchWsTab("pergaminos");
+  if ($("scBtnHint")) $("scBtnHint").onclick = showScrollHint;
+  if ($("scBtnRetry")) $("scBtnRetry").onclick = () => loadScroll(scState.idx);
+  $("wsBtnClose").onclick = () => closeWorkshop(false);
+  $("wsBtnSave").onclick = () => closeWorkshop(true);
+  $("wsBtnReset").onclick = () => {
+    delete wsState.draft[`${wsState.color}_${wsState.type}`];
+    rebuildWsPiece(true);
+    toast("Pieza restablecida al diseño clásico");
+  };
+  $("wsBtnRandom").onclick = () => {
+    wsState.draft[`${wsState.color}_${wsState.type}`] = randomizePieceCfg();
+    rebuildWsPiece(true);
+  };
+  $("wsBtnRandomArmy").onclick = () => {
+    for (const tp of PIECE_ORDER) {
+      wsState.draft[`${wsState.color}_${tp}`] = randomizePieceCfg();
+    }
+    rebuildWsPiece(true);
+    toast(`Ejército ${wsState.color === "w" ? "Marfil" : "Nogal"} aleatorizado`);
+  };
+  document.querySelectorAll("#wsPieceChips .ws-chip").forEach((b) => {
+    b.onclick = () => { wsState.type = b.dataset.type; rebuildWsPiece(true); };
+  });
+  document.querySelectorAll("#wsSideChips .ws-chip").forEach((b) => {
+    b.onclick = () => { wsState.color = b.dataset.side; rebuildWsPiece(true); };
+  });
+  document.querySelectorAll("#wsHatChips .ws-chip").forEach((b) => {
+    b.onclick = () => setWsField("hat", b.dataset.hat);
+  });
+  document.querySelectorAll("#wsWeaponChips .ws-chip").forEach((b) => {
+    b.onclick = () => setWsField("weapon", b.dataset.weapon);
+  });
+  document.querySelectorAll("#wsMatChips .ws-chip").forEach((b) => {
+    b.onclick = () => setWsField("mat", b.dataset.mat);
+  });
+  document.querySelectorAll("#wsExprChips .ws-chip").forEach((b) => {
+    b.onclick = () => setWsField("expr", b.dataset.expr);
+  });
+
+  // Rotación táctil / ratón + zoom en el visor 3D del Taller
+  const wsVp = $("wsViewport");
+  wsVp.addEventListener("pointerdown", (e) => {
+    wsState.dragging = true;
+    wsState.lastX = e.clientX;
+    wsState.lastY = e.clientY;
+    try { wsVp.setPointerCapture(e.pointerId); } catch {}
+  });
+  wsVp.addEventListener("pointermove", (e) => {
+    if (!wsState.dragging) return;
+    const dx = e.clientX - wsState.lastX;
+    const dy = e.clientY - wsState.lastY;
+    wsState.lastX = e.clientX;
+    wsState.lastY = e.clientY;
+    wsState.yaw += dx * 0.011;
+    wsState.pitch = clamp(wsState.pitch + dy * 0.008, -0.15, 0.95);
+  });
+  const wsEndDrag = () => { wsState.dragging = false; };
+  wsVp.addEventListener("pointerup", wsEndDrag);
+  wsVp.addEventListener("pointercancel", wsEndDrag);
+  wsVp.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    wsState.dist = clamp(wsState.dist + e.deltaY * 0.006, 3.0, 9.0);
+  }, { passive: false });
+
+  // =========================================================================
   // 14. BUCLE PRINCIPAL DE RENDERIZADO (60 fps)
   // =========================================================================
   let prevTime = performance.now();
@@ -6704,6 +8213,7 @@
     }
     stepEffects(dt);
     camCtrl.update(dt);
+    if (state.inWorkshop) { renderWorkshopFrame(dt, t); return; }
     if (!state.onLanding && (!state.is2D || state.view === "gallery" || activeAnim)) renderer.render(scene, camera);
   }
 
