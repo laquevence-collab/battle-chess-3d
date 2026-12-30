@@ -1313,7 +1313,7 @@
     transform: translateY(0) scale(0.98);
   }
 
-  /* Modal Invitar a un amigo (PeerJS online 1v1) */
+  /* Modal Invitar a un amigo (Firebase Realtime Database online 1v1) */
   .invite-card {
     width: min(92vw, 420px);
     text-align: center;
@@ -2200,7 +2200,7 @@
   </div>
 </div>
 
-<!-- Modal Invitar a un amigo (Online 1v1 con PeerJS) -->
+<!-- Modal Invitar a un amigo (Online 1v1 con Firebase Realtime Database) -->
 <div id="inviteModal" class="modal-back" style="z-index:95;" hidden>
   <div class="modal-card invite-card">
     <h2>Invitar a un amigo</h2>
@@ -2359,9 +2359,10 @@
 
 <div id="toast" hidden></div>
 
-<!-- Three.js r128 UMD global + PeerJS (compatible con file:// y GitHub Pages) -->
+<!-- Three.js r128 UMD global + Firebase Realtime Database compat (compatible con file:// y GitHub Pages) -->
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <script>
 (() => {
   "use strict";
@@ -7229,9 +7230,32 @@
   };
 
   // =========================================================================
-  // 13B. MULTIJUGADOR ONLINE 1v1 (PeerJS CDN, sin servidor propio)
+  // 13B. MULTIJUGADOR ONLINE 1v1 (Firebase Realtime Database compat CDN)
   // =========================================================================
-  const PEER_PREFIX = "battlechess3d-sala-";
+  const firebaseConfig = {
+    apiKey: "AIzaSyAsJV2_PRBKqeiRyR6pLU3MwzDn0OoXhCo",
+    authDomain: "battle-chess-3d-5bede.firebaseapp.com",
+    databaseURL: "https://battle-chess-3d-5bede-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "battle-chess-3d-5bede",
+    storageBucket: "battle-chess-3d-5bede.firebasestorage.app",
+    messagingSenderId: "540840945363",
+    appId: "1:540840945363:web:167c221b6335c5519e5626"
+  };
+
+  let fbDb = null;
+  function ensureFirebaseDb() {
+    if (fbDb) return fbDb;
+    if (!window.firebase || !window.firebase.database) return null;
+    try {
+      if (!window.firebase.apps.length) window.firebase.initializeApp(firebaseConfig);
+      fbDb = window.firebase.database();
+      return fbDb;
+    } catch (e) {
+      console.error("Firebase init error:", e);
+      return null;
+    }
+  }
+
   const genRoomCode = () => {
     const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
     let out = "";
@@ -7246,11 +7270,15 @@
   };
 
   const OnlineGame = {
-    peer: null,
-    conn: null,
+    roomRef: null,
+    presenceRef: null,
     roomCode: "",
     role: null, // "host" (w) | "guest" (b)
     connected: false,
+    _listeners: [],
+    _seenMoves: new Set(),
+    _lastResetSeq: 0,
+    _hadOtherOnline: false,
     _retries: 0,
 
     setStatus(text, kind = "") {
@@ -7263,67 +7291,116 @@
       }
     },
 
+    _listen(ref, event, cb) {
+      ref.on(event, cb);
+      this._listeners.push({ ref, event, cb });
+    },
+
     disconnect(silent = true) {
-      if (this.conn) { try { this.conn.close(); } catch {} this.conn = null; }
-      if (this.peer) { try { this.peer.destroy(); } catch {} this.peer = null; }
+      for (const { ref, event, cb } of this._listeners) {
+        try { ref.off(event, cb); } catch {}
+      }
+      this._listeners = [];
+      if (this.presenceRef) {
+        try { this.presenceRef.onDisconnect().cancel(); } catch {}
+        try { this.presenceRef.set(false); } catch {}
+        this.presenceRef = null;
+      }
+      this.roomRef = null;
       this.connected = false;
       this.role = null;
       this.roomCode = "";
+      this._seenMoves = new Set();
+      this._lastResetSeq = 0;
+      this._hadOtherOnline = false;
       if (!silent) toast("Partida online cerrada");
     },
 
     send(payload) {
-      if (this.conn && this.conn.open) {
-        try { this.conn.send(payload); } catch {}
+      if (!this.roomRef || !payload || typeof payload !== "object") return;
+      try {
+        if (payload.type === "move") {
+          const mvRef = this.roomRef.child("moves").push();
+          if (mvRef.key) this._seenMoves.add(mvRef.key);
+          mvRef.set({
+            from: payload.from,
+            to: payload.to,
+            promotion: payload.promotion || null,
+            by: this.role,
+            ts: window.firebase.database.ServerValue.TIMESTAMP,
+          }).catch(() => {});
+          this.roomRef.update({ fen: state.chess.fen() }).catch(() => {});
+        } else if (payload.type === "new") {
+          const seq = Date.now();
+          this._lastResetSeq = seq;
+          this._seenMoves.clear();
+          this.roomRef.child("moves").remove().catch(() => {});
+          this.roomRef.update({
+            fen: START_FEN,
+            resetEvent: { seq, by: this.role },
+          }).catch(() => {});
+        }
+      } catch (e) {
+        console.error("Firebase send error:", e);
       }
     },
 
-    attachConn(conn) {
-      this.conn = conn;
-      conn.on("open", () => {
-        this.connected = true;
-        this.setStatus("¡Amigo conectado! Empieza la partida", "ok");
-        if (this.role === "host") {
-          this.send({ type: "sync", fen: state.chess.fen() });
-          toast("¡Tu amigo se unió! Juegas Marfil (Blancas)");
-          setTimeout(() => {
-            $("inviteModal").hidden = true;
-            if (state.onLanding) closeLanding({ mode: "online" });
-          }, 650);
-        } else {
-          toast("¡Conectado! Juegas Negras");
-        }
-        updateUI();
+    _attachGameplayListeners() {
+      const ref = this.roomRef;
+      if (!ref) return;
+
+      // Escucha jugadas nuevas en tiempo real
+      this._listen(ref.child("moves"), "child_added", (snap) => {
+        const key = snap.key;
+        if (!key || this._seenMoves.has(key)) return;
+        this._seenMoves.add(key);
+        const msg = snap.val();
+        if (!msg || typeof msg !== "object" || msg.by === this.role) return;
+        const legal = state.chess.legalMoves();
+        const match = legal.find((m) =>
+          m.from === msg.from &&
+          m.to === msg.to &&
+          (m.promotion || null) === (msg.promotion || null)
+        );
+        if (match) executeMove(match, true);
       });
 
-      conn.on("data", (msg) => {
-        if (!msg || typeof msg !== "object") return;
-        if (msg.type === "sync" && msg.fen && this.role === "guest") {
-          if (activeAnim) activeAnim.cancel();
-          state.chess = new ChessEngine(msg.fen);
-          state.selected = -1; state.legalTargets = []; state.busy = false;
-          clearHint(true);
-          rebuildBoardPieces();
-          updateEvalBar(state.chess.evaluate(), 0);
+      // Escucha reinicios de partida
+      this._listen(ref.child("resetEvent"), "value", (snap) => {
+        const ev = snap.val();
+        if (!ev || !ev.seq) return;
+        if (ev.seq === this._lastResetSeq) return;
+        this._lastResetSeq = ev.seq;
+        if (ev.by === this.role) return;
+        this._seenMoves.clear();
+        newGame(true);
+        toast("Tu amigo reinició la partida");
+      });
+
+      // Presencia del rival
+      const otherKey = this.role === "host" ? "guestOnline" : "hostOnline";
+      this._listen(ref.child(otherKey), "value", (snap) => {
+        const isOnline = snap.val() === true;
+        if (isOnline) {
+          this.connected = true;
+          this._hadOtherOnline = true;
+          if (this.role === "host") {
+            this.setStatus("¡Amigo conectado! Empieza la partida", "ok");
+            if (!$("inviteModal").hidden) {
+              toast("¡Tu amigo se unió! Juegas Marfil (Blancas)");
+              setTimeout(() => {
+                $("inviteModal").hidden = true;
+                if (state.onLanding) closeLanding({ mode: "online" });
+              }, 650);
+            }
+          }
           updateUI();
-        } else if (msg.type === "move") {
-          const legal = state.chess.legalMoves();
-          const match = legal.find((m) => m.from === msg.from && m.to === msg.to && (m.promotion || null) === (msg.promotion || null));
-          if (match) executeMove(match, true);
-        } else if (msg.type === "new") {
-          newGame(true);
-          toast("Tu amigo reinició la partida");
+        } else if (this._hadOtherOnline) {
+          this.connected = false;
+          this.setStatus("Tu amigo se desconectó", "err");
+          toast("Rival desconectado");
+          updateUI();
         }
-      });
-
-      conn.on("close", () => {
-        this.connected = false;
-        this.setStatus("Tu amigo se desconectó", "err");
-        toast("Rival desconectado");
-        updateUI();
-      });
-      conn.on("error", () => {
-        toast("Error de conexión con tu amigo");
       });
     },
 
@@ -7334,8 +7411,8 @@
         ? "Aviso: estás en file:// local. Para jugar online desde otro dispositivo, sube el juego a GitHub Pages (https://)."
         : "Tú juegas con Marfil (Blancas) y tu amigo con Negras en tiempo real, en vista 3D o 2D cenital.";
 
-      if (!window.Peer) {
-        this.setStatus("No se pudo cargar PeerJS (sin internet)", "err");
+      if (!ensureFirebaseDb()) {
+        this.setStatus("No se pudo cargar Firebase (sin internet)", "err");
         $("inviteRoomCode").textContent = "OFFLINE";
         $("inviteUrlInput").value = "";
         return;
@@ -7345,7 +7422,7 @@
         if (navigator.share) $("btnCloseInvite").style.gridColumn = "auto";
         else $("btnCloseInvite").style.gridColumn = "1 / -1";
       }
-      if (this.role === "host" && this.roomCode && this.peer && !this.peer.destroyed) {
+      if (this.role === "host" && this.roomCode && this.roomRef) {
         const url = buildInviteUrl(this.roomCode);
         $("inviteRoomCode").textContent = this.roomCode;
         $("inviteUrlInput").value = url;
@@ -7356,6 +7433,11 @@
     },
 
     hostRoom() {
+      const db = ensureFirebaseDb();
+      if (!db) {
+        this.setStatus("No se pudo cargar Firebase (sin internet)", "err");
+        return;
+      }
       this.disconnect(true);
       const code = genRoomCode();
       this.roomCode = code;
@@ -7370,38 +7452,40 @@
       state.playerColor = "w";
       state.flip2d = false;
       camCtrl.yaw = 0;
-      if (state.chess.history.length > 0 && !state.chess.result()) {
-        // Mantiene la partida actual si el usuario quiere continuarla o empezar fresca
-      }
       updateUI();
 
-      try {
-        const peer = new window.Peer(PEER_PREFIX + code);
-        this.peer = peer;
-        peer.on("open", () => {
+      const ref = db.ref(`rooms/${code}`);
+      ref.once("value").then((snap) => {
+        if (snap.exists() && this._retries < 4) {
+          this._retries++;
+          this.hostRoom();
+          return;
+        }
+        this.roomRef = ref;
+        this.presenceRef = ref.child("hostOnline");
+        this._lastResetSeq = 0;
+        const initData = {
+          createdAt: window.firebase.database.ServerValue.TIMESTAMP,
+          hostOnline: true,
+          guestOnline: false,
+          fen: state.chess.fen(),
+        };
+        return ref.set(initData).then(() => {
+          try { this.presenceRef.onDisconnect().set(false); } catch {}
           this.setStatus("Esperando a tu amigo…");
+          this._attachGameplayListeners();
         });
-        peer.on("connection", (conn) => {
-          if (this.connected) { try { conn.close(); } catch {} return; }
-          this.attachConn(conn);
-        });
-        peer.on("error", (err) => {
-          if (err && err.type === "unavailable-id" && this._retries < 4) {
-            this._retries++;
-            this.hostRoom();
-            return;
-          }
-          this.setStatus("Error al conectar con PeerJS", "err");
-        });
-      } catch {
-        this.setStatus("No se pudo iniciar la sala", "err");
-      }
+      }).catch((err) => {
+        console.error("Firebase hostRoom error:", err);
+        this.setStatus("Error al conectar con Firebase", "err");
+      });
     },
 
     joinRoom(code) {
       const clean = String(code || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
       if (!clean) return;
-      if (!window.Peer) {
+      const db = ensureFirebaseDb();
+      if (!db) {
         toast("Necesitas internet para unirte a una sala online");
         return;
       }
@@ -7418,21 +7502,40 @@
       closeLanding({ mode: "online" });
       toast(`Conectando con la sala ${clean}…`);
 
-      try {
-        const peer = new window.Peer();
-        this.peer = peer;
-        peer.on("open", () => {
-          const conn = peer.connect(PEER_PREFIX + clean, { reliable: true });
-          this.attachConn(conn);
+      const ref = db.ref(`rooms/${clean}`);
+      ref.once("value").then((snap) => {
+        if (!snap.exists()) {
+          toast(`No se encontró la sala ${clean}`);
+          this.disconnect(true);
+          updateUI();
+          return;
+        }
+        const data = snap.val() || {};
+        this.roomRef = ref;
+        this.presenceRef = ref.child("guestOnline");
+        this._seenMoves = new Set(Object.keys(data.moves || {}));
+        this._lastResetSeq = data.resetEvent && data.resetEvent.seq ? data.resetEvent.seq : 0;
+
+        if (data.fen) {
+          if (activeAnim) activeAnim.cancel();
+          state.chess = new ChessEngine(data.fen);
+          state.selected = -1; state.legalTargets = []; state.busy = false;
+          clearHint(true);
+          rebuildBoardPieces();
+          updateEvalBar(state.chess.evaluate(), 0);
+        }
+        return this.presenceRef.set(true).then(() => {
+          try { this.presenceRef.onDisconnect().set(false); } catch {}
+          this.connected = true;
+          this._hadOtherOnline = data.hostOnline === true;
+          toast("¡Conectado! Juegas Negras");
+          this._attachGameplayListeners();
+          updateUI();
         });
-        peer.on("error", (err) => {
-          toast(err && err.type === "peer-unavailable"
-            ? `No se encontró la sala ${clean}`
-            : "Error de conexión online");
-        });
-      } catch {
-        toast("No se pudo conectar a la sala");
-      }
+      }).catch((err) => {
+        console.error("Firebase joinRoom error:", err);
+        toast("Error de conexión online");
+      });
       updateUI();
     },
   };

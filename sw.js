@@ -1,7 +1,7 @@
 // Service Worker para Battle Chess 3D (GitHub Pages + PWABuilder)
 // Estrategia network-first con fallback a caché para recibir siempre la última versión con internet.
 
-const CACHE_NAME = "battle-chess-3d-v8";
+const CACHE_NAME = "battle-chess-3d-v9";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
