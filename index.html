@@ -170,6 +170,383 @@
   .thinking { animation: pulse 1s infinite ease-in-out; }
   @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .45; } }
 
+  /* =====================================================================
+     VISTA 2D CENITAL (Alto contraste inmune al Modo Oscuro del sistema)
+     ===================================================================== */
+  #board2dWrap {
+    position: fixed;
+    inset: 0;
+    z-index: 15;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 68px 326px 20px 18px;
+    background: radial-gradient(circle at center, #261f19 0%, #120f0c 100%);
+    color-scheme: only light;
+    forced-color-adjust: none;
+    touch-action: manipulation;
+  }
+  body.panel-closed #board2dWrap { padding-right: 18px; }
+  #board2dStage {
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    gap: 10px;
+    max-width: 100%;
+  }
+  #board2dFrame {
+    position: relative;
+    width: min(calc(100vw - 380px), 78vh, 660px);
+    aspect-ratio: 1 / 1;
+    padding: 20px;
+    border-radius: 12px;
+    background: #2b211a;
+    border: 3px solid #3a2d24;
+    box-shadow: 0 22px 58px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 240, 210, 0.14);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color-scheme: only light;
+    forced-color-adjust: none;
+  }
+  body.panel-closed #board2dFrame {
+    width: min(calc(100vw - 80px), 78vh, 660px);
+  }
+  .coord-bar {
+    position: absolute;
+    display: grid;
+    pointer-events: none;
+    color: #f2e7d5;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    line-height: 1;
+    align-items: center;
+    justify-items: center;
+  }
+  .coord-top { top: 4px; left: 20px; right: 20px; height: 14px; grid-template-columns: repeat(8, 1fr); }
+  .coord-bot { bottom: 4px; left: 20px; right: 20px; height: 14px; grid-template-columns: repeat(8, 1fr); }
+  .coord-left { left: 3px; top: 20px; bottom: 20px; width: 15px; grid-template-rows: repeat(8, 1fr); }
+  .coord-right { right: 3px; top: 20px; bottom: 20px; width: 15px; grid-template-rows: repeat(8, 1fr); }
+  #board2dInner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 3px;
+    overflow: hidden;
+    border: 2px solid #1e1712;
+    box-shadow: 0 0 0 1px rgba(242, 231, 213, 0.18);
+  }
+  #board2d {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    grid-template-rows: repeat(8, 1fr);
+    background: #f0d9b5;
+    color-scheme: only light;
+    forced-color-adjust: none;
+  }
+  #board2d svg {
+    color-scheme: only light;
+    forced-color-adjust: none;
+  }
+  .sq2d {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .sq2d:hover::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(255, 255, 255, 0.08);
+    pointer-events: none;
+    z-index: 1;
+  }
+  .sq2d.last-from::before, .sq2d.last-to::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(245, 202, 58, 0.44);
+    pointer-events: none;
+    z-index: 1;
+  }
+  .sq2d.sel::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(250, 210, 48, 0.60);
+    box-shadow: inset 0 0 0 3.5px #ffe066;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .sq2d.check::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle, rgba(232, 48, 42, 0.92) 0%, rgba(196, 26, 22, 0.46) 66%, transparent 100%);
+    pointer-events: none;
+    z-index: 1;
+  }
+  .piece2d {
+    position: relative;
+    z-index: 2;
+    width: 88%;
+    height: 88%;
+    pointer-events: none;
+    transition: transform .13s ease-out;
+  }
+  .piece2d.pw {
+    filter: drop-shadow(0 2px 2.5px rgba(24, 18, 12, 0.48));
+  }
+  .piece2d.pb {
+    filter: drop-shadow(0 0 2px rgba(255, 250, 240, 0.72)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6));
+  }
+  .sq2d.sel .piece2d { transform: scale(1.07) translateY(-2px); }
+  .dot2d {
+    position: absolute;
+    z-index: 4;
+    width: 28%;
+    height: 28%;
+    border-radius: 50%;
+    background: rgba(255, 214, 64, 0.86);
+    border: 2px solid #2b2016;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+    pointer-events: none;
+  }
+  .ring2d {
+    position: absolute;
+    z-index: 4;
+    inset: 6%;
+    border-radius: 50%;
+    border: 4.5px solid rgba(218, 52, 46, 0.92);
+    box-shadow: 0 0 0 1.5px rgba(255, 248, 242, 0.72), inset 0 0 0 1px rgba(40, 12, 10, 0.35);
+    pointer-events: none;
+  }
+  #hintSvg2d {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 6;
+    pointer-events: none;
+  }
+  #vfx2d {
+    position: absolute;
+    inset: 0;
+    z-index: 8;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .ghost2d {
+    position: absolute;
+    width: 12.5%;
+    height: 12.5%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9;
+    will-change: transform;
+    filter: drop-shadow(0 5px 8px rgba(0,0,0,0.58));
+  }
+  .ghost2d svg { width: 88%; height: 88%; }
+  .spark2d {
+    position: absolute;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+  .flash2d {
+    position: absolute;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    border: 3px solid #fff3c7;
+    box-shadow: 0 0 22px #f5b942;
+  }
+  #duel2dQuote {
+    margin-top: 8px;
+    max-width: min(92vw, 560px);
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(18, 14, 11, 0.92);
+    border: 1px solid var(--border-strong);
+    color: #fff2cc;
+    font-size: 13px;
+    font-style: italic;
+    font-weight: 700;
+    text-align: center;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+  }
+
+  /* Barra vertical de evaluación (-10 .. +10) */
+  #evalBar {
+    position: fixed;
+    left: 14px;
+    top: 76px;
+    bottom: 58px;
+    width: 24px;
+    z-index: 22;
+    border-radius: 8px;
+    background: #1a1d24;
+    border: 2px solid #3a2d24;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.52);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    color-scheme: only light;
+    forced-color-adjust: none;
+    pointer-events: none;
+  }
+  #evalFillW {
+    width: 100%;
+    height: 50%;
+    background: linear-gradient(180deg, #fffdf6 0%, #eadbc2 100%);
+    transition: height 0.38s cubic-bezier(.22, .8, .26, 1);
+  }
+  #evalScoreTop, #evalScoreBot {
+    position: absolute;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-size: 9.5px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    padding: 4px 0;
+  }
+  #evalScoreTop { top: 2px; color: #f2e7d5; }
+  #evalScoreBot { bottom: 2px; color: #1e1b18; }
+  /* Línea central de igualdad (0.0) */
+  #evalBar::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 1.5px;
+    background: rgba(218, 165, 65, 0.72);
+    transform: translateY(-50%);
+  }
+
+  /* Badge discreto de apertura detectada */
+  #openingBadge {
+    position: fixed;
+    top: 66px;
+    left: 48px;
+    z-index: 23;
+    max-width: min(74vw, 310px);
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: rgba(22, 18, 14, 0.88);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(239, 196, 126, 0.34);
+    color: #f3e4c6;
+    font-size: 11.5px;
+    font-weight: 800;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.38);
+    pointer-events: none;
+  }
+
+  /* Tarjeta compacta del Entrenador Táctico (Pista / Blunder) */
+  #coachCard {
+    position: fixed;
+    left: 50%;
+    bottom: 48px;
+    transform: translateX(-50%);
+    z-index: 34;
+    width: min(92vw, 450px);
+    padding: 9px 12px;
+    border-radius: 13px;
+    background: rgba(20, 18, 15, 0.94);
+    backdrop-filter: blur(10px);
+    border: 1.5px solid #48d1e6;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.58);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    color: #f7f3ea;
+  }
+  #coachCard.blunder {
+    border-color: #ef6351;
+    background: rgba(38, 18, 15, 0.95);
+  }
+  #coachCard .coach-body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  #coachCard .coach-title {
+    font-size: 12.5px;
+    font-weight: 900;
+    color: #7ee8f7;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  #coachCard.blunder .coach-title { color: #ff8e7e; }
+  #coachCard .coach-desc {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #e6dac6;
+    line-height: 1.25;
+  }
+  #coachCard .coach-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  #coachCard .coach-actions button {
+    padding: 5px 8px;
+    font-size: 11.5px;
+    border-radius: 8px;
+  }
+
+  .lbl-mob { display: none; }
+  .btn-toggle-2d {
+    background: rgba(239, 196, 126, 0.16);
+    border-color: var(--border-strong);
+    color: var(--accent);
+  }
+  .btn-toggle-2d.is-2d {
+    background: var(--accent);
+    color: var(--accent-dark);
+    border-color: var(--accent);
+  }
+  .btn-toggle-2d.is-2d:hover:not(:disabled) {
+    background: var(--accent);
+    color: var(--accent-dark);
+    filter: brightness(1.08);
+  }
+  .btn-hint-glow {
+    border-color: rgba(72, 209, 230, 0.55);
+    color: #93ecf9;
+  }
+  .btn-hint-glow:hover:not(:disabled) {
+    border-color: #7ee8f7;
+    color: #c7f8ff;
+    background: rgba(28, 62, 72, 0.85);
+  }
+
   /* Popover compacto de Tema (Ejércitos + Escenario) */
   #themePopover {
     position: fixed;
@@ -274,6 +651,7 @@
     #btnModeGallery,
     #btnAnimToggle,
     #btnThemeMenu,
+    #btnHint,
     #btnTopSkip { display: none !important; }
     #topbar .top-group {
       flex-wrap: nowrap;
@@ -291,9 +669,50 @@
     }
     #topbar button {
       min-height: 36px;
-      padding: 0 9px;
-      font-size: 12px;
+      padding: 0 8px;
+      font-size: 11.5px;
     }
+    .lbl-desk { display: none !important; }
+    .lbl-mob { display: inline !important; }
+    #board2dWrap {
+      padding: calc(82px + env(safe-area-inset-top)) 8px calc(84px + env(safe-area-inset-bottom)) 24px;
+    }
+    #board2dFrame {
+      width: min(calc(100vw - 36px), calc(100dvh - 200px));
+      padding: 15px;
+      border-width: 2.5px;
+      border-radius: 10px;
+    }
+    .coord-bar { font-size: 9.5px; }
+    .coord-top { top: 2px; left: 15px; right: 15px; height: 12px; }
+    .coord-bot { bottom: 2px; left: 15px; right: 15px; height: 12px; }
+    .coord-left { left: 1px; top: 15px; bottom: 15px; width: 13px; }
+    .coord-right { right: 1px; top: 15px; bottom: 15px; width: 13px; }
+    #duel2dQuote { font-size: 11.5px; margin-top: 6px; padding: 5px 11px; }
+    #evalBar {
+      left: 5px;
+      top: calc(64px + env(safe-area-inset-top));
+      bottom: calc(84px + env(safe-area-inset-bottom));
+      width: 14px;
+      border-radius: 6px;
+    }
+    #evalScoreTop, #evalScoreBot { font-size: 7px; writing-mode: vertical-rl; text-orientation: mixed; padding: 3px 0; display: flex; align-items: center; }
+    #openingBadge {
+      top: calc(59px + env(safe-area-inset-top));
+      left: 26px;
+      max-width: calc(100vw - 38px);
+      font-size: 10.5px;
+      padding: 3px 9px;
+    }
+    #coachCard {
+      left: 26px;
+      right: 10px;
+      transform: none;
+      width: auto;
+      bottom: calc(82px + env(safe-area-inset-bottom));
+      padding: 8px 10px;
+    }
+    #toast { top: calc(88px + env(safe-area-inset-top)); font-size: 11.5px; }
 
     /* Bottom Dock flotante al alcance del pulgar (>= 44px de alto) */
     #mobileDock {
@@ -303,8 +722,8 @@
       bottom: max(10px, env(safe-area-inset-bottom));
       z-index: 32;
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 7px;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
       padding: 7px;
       background: rgba(20, 16, 13, 0.90);
       backdrop-filter: blur(12px);
@@ -316,7 +735,7 @@
     #mobileDock button {
       min-height: 46px;
       padding: 4px 2px;
-      font-size: 11.5px;
+      font-size: 10.5px;
       font-weight: 800;
       border-radius: 11px;
       flex-direction: column;
@@ -603,6 +1022,46 @@
 
 <div id="canvasWrap" aria-label="Tablero medieval 3D Battle Chess"></div>
 
+<!-- Barra de evaluación táctica (-10 .. +10) -->
+<div id="evalBar" aria-label="Barra de evaluación">
+  <div id="evalScoreTop"></div>
+  <div id="evalFillW"></div>
+  <div id="evalScoreBot">0.0</div>
+</div>
+
+<!-- Badge discreto de apertura -->
+<div id="openingBadge" hidden aria-live="polite"></div>
+
+<!-- Tablero 2D Cenital (Alto contraste inmune al Modo Oscuro) -->
+<div id="board2dWrap" hidden aria-label="Tablero cenital 2D Battle Chess">
+  <div id="board2dStage">
+    <div id="board2dFrame">
+      <div class="coord-bar coord-top" id="coordTop"></div>
+      <div class="coord-bar coord-bot" id="coordBot"></div>
+      <div class="coord-bar coord-left" id="coordLeft"></div>
+      <div class="coord-bar coord-right" id="coordRight"></div>
+      <div id="board2dInner">
+        <div id="board2d"></div>
+        <svg id="hintSvg2d" viewBox="0 0 800 800" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <div id="vfx2d"></div>
+      </div>
+    </div>
+  </div>
+  <div id="duel2dQuote" hidden></div>
+</div>
+
+<!-- Tarjeta flotante del Entrenador Táctico / Pistas / Error grave -->
+<div id="coachCard" hidden aria-live="polite">
+  <div class="coach-body">
+    <div class="coach-title" id="coachTitle">💡 Pista táctica</div>
+    <div class="coach-desc" id="coachDesc"></div>
+  </div>
+  <div class="coach-actions">
+    <button id="btnCoachUndo" hidden>↶ Deshacer</button>
+    <button id="btnCoachClose" title="Cerrar aviso">✕</button>
+  </div>
+</div>
+
 <!-- Barra superior -->
 <header id="topbar">
   <div class="brand">
@@ -622,9 +1081,11 @@
 
   <div class="top-group">
     <button id="btnTopSkip" hidden>Saltar ⏭</button>
+    <button id="btnHint" class="btn-hint-glow" title="Calcular mejor jugada y mostrar pista táctica">💡 Pista</button>
     <button id="btnAnimToggle" title="Activar o desactivar animaciones de captura">Anim: ON</button>
-    <button id="btnSoundToggle" title="Activar o desactivar efectos de sonido">SFX: ON</button>
-    <button id="btnVoiceToggle" title="Activar o desactivar voces en español">Voz: ON</button>
+    <button id="btnToggle2D" class="btn-toggle-2d" title="Alternar entre Vista 3D y Vista 2D Cenital"><span class="lbl-desk">Vista: 3D</span><span class="lbl-mob">3D</span></button>
+    <button id="btnSoundToggle" title="Activar o desactivar efectos de sonido"><span class="lbl-desk">SFX: ON</span><span class="lbl-mob">SFX</span></button>
+    <button id="btnVoiceToggle" title="Activar o desactivar voces en español"><span class="lbl-desk">Voz: ON</span><span class="lbl-mob">Voz</span></button>
     <button id="btnThemeMenu" title="Cambiar colores de ejércitos y escenario">🎨 Tema</button>
     <button id="btnTogglePanel" title="Mostrar u ocultar panel">Panel</button>
   </div>
@@ -640,7 +1101,7 @@
     <div style="font-size:11px;font-weight:700;color:var(--dim);margin-bottom:5px;">Colores de ejércitos</div>
     <div class="theme-grid" id="armyChips">
       <button class="theme-chip" data-pal="classic"><span class="swatch-pair"><i style="background:#a93e36"></i><i style="background:#2e527d"></i></span><span>Clásico (Rojo/Azul)</span></button>
-      <button class="theme-chip active" data-pal="hall"><span class="swatch-pair"><i style="background:#dcd0b6"></i><i style="background:#6f5499"></i></span><span>Medieval (Marfil/Púrp.)</span></button>
+      <button class="theme-chip active" data-pal="hall"><span class="swatch-pair"><i style="background:#dcd0b6"></i><i style="background:#6f5499"></i></span><span>Medieval (Marfil/Nogal)</span></button>
       <button class="theme-chip" data-pal="fireice"><span class="swatch-pair"><i style="background:#b55526"></i><i style="background:#7ca2b8"></i></span><span>Fuego y Hielo</span></button>
       <button class="theme-chip" data-pal="forest"><span class="swatch-pair"><i style="background:#426e49"></i><i style="background:#6e2433"></i></span><span>Bosque y Sombra</span></button>
     </div>
@@ -719,6 +1180,10 @@
       <button id="btnCamPreset">Vista: Salón</button>
       <button id="btnFlipCam">↻ Girar cámara</button>
     </div>
+    <div class="grid-2">
+      <button id="btnDuel3dIn2d" style="font-size:11px;padding:6px 5px;" title="Saltar brevemente a 3D solo durante las capturas estando en modo 2D">⚔ Duelos 3D: OFF</button>
+      <button id="btnCoachToggle" style="font-size:11px;padding:6px 5px;" title="Mostrar avisos de error grave (blunder) tras tus jugadas">🎓 Coach: ON</button>
+    </div>
 
     <div class="cap-box">
       <div class="cap-row">
@@ -784,6 +1249,7 @@
 
 <!-- Barra inferior flotante tipo dock para móvil -->
 <nav id="mobileDock" aria-label="Controles rápidos móviles">
+  <button id="dockHint"><span class="ico">💡</span><span>Pista</span></button>
   <button id="dockUndo"><span class="ico">↶</span><span>Deshacer</span></button>
   <button id="dockFlip"><span class="ico">↻</span><span>Girar</span></button>
   <button id="dockGallery"><span class="ico">🎬</span><span id="dockGalLbl">Galería</span></button>
@@ -855,31 +1321,31 @@
   };
   const LEVEL_NAMES = ["", "Principiante", "Intermedio", "Táctico"];
 
-  // 4 Paletas de ejércitos en tonos óleo/acrílico/gouache (orgánicos, sin aspecto neón)
+  // 4 Paletas cálidas y naturales (hueso envejecido, nogal oscuro, hierro pavonado, oro viejo, carmesí profundo, azul pizarra)
   const PALETTES = {
     classic: {
       name: "Clásico Battle Chess",
       short: "Rojo/Azul",
-      w: { name: "Terracota", main: 0xa93e36, dark: 0x69221d, light: 0xc86457, trim: 0xc9a04e, cloth: 0x822823, metal: 0xc8ced4, skin: 0xdcb08e, stone: 0xad6b62, stoneDark: 0x6b3a35, eye: 0xf2df8d, glow: 0xe68f4c, dot: "#a93e36" },
-      b: { name: "Prusia", main: 0x2e527d, dark: 0x1b324f, light: 0x5278a3, trim: 0xbec7d1, cloth: 0x213d61, metal: 0xb8c2cd, skin: 0xd6ac8e, stone: 0x56718c, stoneDark: 0x314254, eye: 0x9fd8e8, glow: 0x6fb3cf, dot: "#2e527d" },
+      w: { name: "Carmesí", main: 0x8e2c26, dark: 0x4e1613, light: 0xb65047, trim: 0xc2984b, cloth: 0x72201b, metal: 0xb6bdc4, skin: 0xd4a481, stone: 0x9c6258, stoneDark: 0x59322c, eye: 0xf2d980, glow: 0xe38b46, dot: "#8e2c26" },
+      b: { name: "Pizarra", main: 0x2c4769, dark: 0x17263b, light: 0x4f6d91, trim: 0xb8c0c9, cloth: 0x213652, metal: 0xa3adb8, skin: 0xcea082, stone: 0x4b637a, stoneDark: 0x283747, eye: 0xa2d4e3, glow: 0x6da9c7, dot: "#2c4769" },
     },
     hall: {
       name: "Clásico Medieval",
-      short: "Marfil/Púrp.",
-      w: { name: "Marfil", main: 0xdcd0b6, dark: 0x8c7b60, light: 0xeae1cc, trim: 0xc49540, cloth: 0x9e712e, metal: 0xc9c4b8, skin: 0xdcb08e, stone: 0xc2b69e, stoneDark: 0x7c705b, eye: 0xf0d575, glow: 0xe8b954, dot: "#dcd0b6" },
-      b: { name: "Obsidiana", main: 0x3e344f, dark: 0x241d30, light: 0x625478, trim: 0x8c6bb5, cloth: 0x523775, metal: 0x9ea0b0, skin: 0xd1a98c, stone: 0x4f475e, stoneDark: 0x2d2738, eye: 0xc5a3eb, glow: 0x9d74cc, dot: "#6f5499" },
+      short: "Marfil/Nogal",
+      w: { name: "Marfil", main: 0xd2c2a3, dark: 0x7a684e, light: 0xe3d7bf, trim: 0xb88b3d, cloth: 0x87582a, metal: 0xbcb5a6, skin: 0xd4a481, stone: 0xb5a78e, stoneDark: 0x6b5f4b, eye: 0xecd071, glow: 0xe0b04e, dot: "#d2c2a3" },
+      b: { name: "Nogal", main: 0x3b313a, dark: 0x1f191f, light: 0x5b4d5a, trim: 0x9c8256, cloth: 0x472d4a, metal: 0x8e919e, skin: 0xc89e82, stone: 0x4d454c, stoneDark: 0x292429, eye: 0xc9b490, glow: 0xa37ec4, dot: "#5b4d5a" },
     },
     fireice: {
       name: "Reinos de Fuego y Hielo",
       short: "Fuego/Hielo",
-      w: { name: "Fuego", main: 0xb55526, dark: 0x6e2e11, light: 0xcf7c48, trim: 0xc7923c, cloth: 0x8f3718, metal: 0xcfb993, skin: 0xdab08c, stone: 0xb0663f, stoneDark: 0x69381f, eye: 0xf2d979, glow: 0xe38436, dot: "#b55526" },
-      b: { name: "Hielo", main: 0x7ca2b8, dark: 0x486475, light: 0xa6c4d4, trim: 0xc9d4db, cloth: 0x567b91, metal: 0xc0cbd1, skin: 0xd9bfb0, stone: 0x7a96a6, stoneDark: 0x495c66, eye: 0xe3f6ff, glow: 0x8bc7de, dot: "#7ca2b8" },
+      w: { name: "Bronce", main: 0xa34922, dark: 0x5c240d, light: 0xc46e3f, trim: 0xbf8c3c, cloth: 0x7e2d14, metal: 0xc7b18b, skin: 0xd1a380, stone: 0x9e5938, stoneDark: 0x592f1a, eye: 0xf0d273, glow: 0xdf7f34, dot: "#a34922" },
+      b: { name: "Glacial", main: 0x628599, dark: 0x354c59, light: 0x8dabbd, trim: 0xbfc8cf, cloth: 0x466678, metal: 0xb2bec4, skin: 0xcfb2a3, stone: 0x698291, stoneDark: 0x3b4b54, eye: 0xd6eef7, glow: 0x7fb9d4, dot: "#628599" },
     },
     forest: {
       name: "Bosque y Sombra",
-      short: "Bosque/Sombra",
-      w: { name: "Musgo", main: 0x426e49, dark: 0x26422b, light: 0x6b9470, trim: 0xb5a057, cloth: 0x315437, metal: 0xbec7be, skin: 0xd9b292, stone: 0x5e7d62, stoneDark: 0x364a38, eye: 0xd4e68e, glow: 0x76ba7e, dot: "#426e49" },
-      b: { name: "Vino", main: 0x6e2433, dark: 0x3d121b, light: 0x944354, trim: 0xb57682, cloth: 0x521824, metal: 0xa89aa0, skin: 0xcfa48c, stone: 0x6b3d46, stoneDark: 0x3b1f25, eye: 0xeb98a8, glow: 0xc95f75, dot: "#6e2433" },
+      short: "Bosque/Vino",
+      w: { name: "Musgo", main: 0x385e3e, dark: 0x1e3322, light: 0x5b8061, trim: 0xad9650, cloth: 0x28452d, metal: 0xb0b8b0, skin: 0xd1a787, stone: 0x4f6b53, stoneDark: 0x2b3b2d, eye: 0xcfe086, glow: 0x6fb076, dot: "#385e3e" },
+      b: { name: "Vino", main: 0x61202e, dark: 0x360f17, light: 0x853b4a, trim: 0xb07581, cloth: 0x471520, metal: 0x9e9397, skin: 0xc99d85, stone: 0x5e343d, stoneDark: 0x331a1f, eye: 0xe394a4, glow: 0xc45e73, dot: "#61202e" },
     },
   };
 
@@ -892,9 +1358,9 @@
       wood: 0x452d1d, trim: 0xb88f46, trimEmissive: 0x000000, trimEmInt: 0,
       floor: 0x261f19, pillar: 0x423830, banner: 0x732326,
       flame: 0xf29f46, torchColor: 0xed923b, torchInt: 0.60,
-      hemiSky: 0xebd9bc, hemiGround: 0x2b1f18, hemiInt: 0.31,
-      keyColor: 0xfae6c8, keyInt: 0.56,
-      rimColor: 0x99b8db, rimInt: 0.40,
+      hemiSky: 0xebd9bc, hemiGround: 0x2b1f18, hemiInt: 0.42,
+      keyColor: 0xf7e1be, keyInt: 0.88,
+      rimColor: 0x9abce3, rimInt: 0.58,
       spotColor: 0xf2d49e,
       crackEmissive: 0x000000, crackInt: 0,
       outline: 0x241b16,
@@ -906,9 +1372,9 @@
       wood: 0x212536, trim: 0x6f7ea3, trimEmissive: 0x301b57, trimEmInt: 0.32,
       floor: 0x141826, pillar: 0x262b3d, banner: 0x43246b,
       flame: 0xa66ee0, torchColor: 0x9359cf, torchInt: 0.46,
-      hemiSky: 0x8ea9d9, hemiGround: 0x1b152b, hemiInt: 0.27,
-      keyColor: 0xb8cde8, keyInt: 0.52,
-      rimColor: 0xad78d6, rimInt: 0.48,
+      hemiSky: 0x8ea9d9, hemiGround: 0x1b152b, hemiInt: 0.36,
+      keyColor: 0xbad0eb, keyInt: 0.78,
+      rimColor: 0xb080d9, rimInt: 0.64,
       spotColor: 0xc2a8e3,
       crackEmissive: 0x43216e, crackInt: 0.42,
       outline: 0x1c1a24,
@@ -920,9 +1386,9 @@
       wood: 0x856e51, trim: 0xc7a352, trimEmissive: 0x000000, trimEmInt: 0,
       floor: 0x567d57, pillar: 0xcfc7b8, banner: 0x286e63,
       flame: 0xf0d17d, torchColor: 0xe6c163, torchInt: 0.55,
-      hemiSky: 0xd4e5f0, hemiGround: 0x4b6940, hemiInt: 0.37,
-      keyColor: 0xf2e8d3, keyInt: 0.56,
-      rimColor: 0xe6cc8a, rimInt: 0.36,
+      hemiSky: 0xd4e5f0, hemiGround: 0x4b6940, hemiInt: 0.48,
+      keyColor: 0xf2e6cc, keyInt: 0.86,
+      rimColor: 0xe6ca85, rimInt: 0.50,
       spotColor: 0xf0e4bc,
       crackEmissive: 0x000000, crackInt: 0,
       outline: 0x2b241f,
@@ -934,9 +1400,9 @@
       wood: 0x261816, trim: 0xd9562b, trimEmissive: 0xcc3814, trimEmInt: 0.72,
       floor: 0x1f110f, pillar: 0x302422, banner: 0x732114,
       flame: 0xed6a2d, torchColor: 0xe04a1f, torchInt: 0.85,
-      hemiSky: 0xeba180, hemiGround: 0x40160f, hemiInt: 0.28,
-      keyColor: 0xebc29d, keyInt: 0.54,
-      rimColor: 0xd96838, rimInt: 0.52,
+      hemiSky: 0xeba180, hemiGround: 0x40160f, hemiInt: 0.38,
+      keyColor: 0xebbf98, keyInt: 0.84,
+      rimColor: 0xd96838, rimInt: 0.66,
       spotColor: 0xebad81,
       crackEmissive: 0xcf3811, crackInt: 0.92,
       outline: 0x241411,
@@ -1400,73 +1866,251 @@
   // =========================================================================
   // 4. TEXTURAS PROCEDURALES (CanvasTexture — cero imágenes externas)
   // =========================================================================
-  function makeMarbleTex(base, vein, grainAlpha = 0.065) {
-    const c = document.createElement("canvas"); c.width = 256; c.height = 256;
+  function makeMarbleTex(base, vein, grainAlpha = 0.06) {
+    const S = 512;
+    const c = document.createElement("canvas"); c.width = S; c.height = S;
     const ctx = c.getContext("2d");
-    ctx.fillStyle = base; ctx.fillRect(0, 0, 256, 256);
+    ctx.fillStyle = base; ctx.fillRect(0, 0, S, S);
 
-    // Pinceladas orgánicas de óleo/gouache
+    // Pinceladas orgánicas de óleo/mármol en 512x512
     ctx.lineCap = "round";
-    for (let s = 0; s < 140; s++) {
-      ctx.strokeStyle = s % 2 ? "rgba(255,248,235,0.08)" : "rgba(28,18,12,0.08)";
-      ctx.lineWidth = 8 + Math.random() * 18;
-      const sx = Math.random() * 256, sy = Math.random() * 256;
-      const ang = -0.35 + (Math.random() - 0.5) * 0.5;
-      const len = 28 + Math.random() * 52;
+    for (let s = 0; s < 260; s++) {
+      ctx.strokeStyle = s % 2 ? "rgba(255,248,232,0.065)" : "rgba(24,16,10,0.075)";
+      ctx.lineWidth = 10 + Math.random() * 28;
+      const sx = Math.random() * S, sy = Math.random() * S;
+      const ang = -0.35 + (Math.random() - 0.5) * 0.55;
+      const len = 48 + Math.random() * 110;
       ctx.beginPath();
       ctx.moveTo(sx, sy);
-      ctx.lineTo(sx + Math.cos(ang) * len, sy + Math.sin(ang) * len);
+      ctx.quadraticCurveTo(sx + Math.cos(ang + 0.14) * len * 0.5, sy + Math.sin(ang + 0.14) * len * 0.5, sx + Math.cos(ang) * len, sy + Math.sin(ang) * len);
       ctx.stroke();
     }
 
-    // Grano sutil de lienzo/papel
-    for (let i = 0; i < 1400; i++) {
-      ctx.fillStyle = i % 2 ? `rgba(255,248,232,${grainAlpha})` : `rgba(24,16,10,${grainAlpha})`;
-      ctx.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
+    // Grano mineral fino
+    for (let i = 0; i < 4200; i++) {
+      ctx.fillStyle = i % 2 ? `rgba(255,248,232,${grainAlpha})` : `rgba(20,14,9,${grainAlpha})`;
+      ctx.fillRect(Math.random() * S, Math.random() * S, 2 + (i & 1), 2);
     }
 
-    // Vetas suaves pintadas
-    ctx.strokeStyle = vein; ctx.globalAlpha = 0.28;
-    for (let v = 0; v < 8; v++) {
-      ctx.lineWidth = 1.2 + Math.random() * 3.0;
+    // Vetas orgánicas de mármol / piedra pulida
+    ctx.strokeStyle = vein; ctx.globalAlpha = 0.30;
+    for (let v = 0; v < 14; v++) {
+      ctx.lineWidth = 1.4 + Math.random() * 4.5;
       ctx.beginPath();
-      let x = Math.random() * 256, y = 0;
+      let x = Math.random() * S, y = 0;
       ctx.moveTo(x, y);
-      while (y < 256) { x += (Math.random() - 0.45) * 28; y += 18 + Math.random() * 22; ctx.lineTo(x, y); }
+      while (y < S) { x += (Math.random() - 0.45) * 44; y += 26 + Math.random() * 36; ctx.lineTo(x, y); }
       ctx.stroke();
     }
     ctx.globalAlpha = 1;
 
-    // Sombreado / desgaste pintado a mano en los bordes de cada casilla
-    const vig = ctx.createRadialGradient(128, 128, 66, 128, 128, 184);
+    // Biselado de oclusión ambiental en los bordes de cada casilla
+    const vig = ctx.createRadialGradient(S / 2, S / 2, S * 0.25, S / 2, S / 2, S * 0.72);
     vig.addColorStop(0, "rgba(0,0,0,0)");
-    vig.addColorStop(0.75, "rgba(28,18,12,0.06)");
-    vig.addColorStop(1, "rgba(22,14,10,0.28)");
+    vig.addColorStop(0.76, "rgba(24,15,10,0.07)");
+    vig.addColorStop(1, "rgba(18,12,8,0.32)");
     ctx.fillStyle = vig;
-    ctx.fillRect(0, 0, 256, 256);
-
-    ctx.strokeStyle = "rgba(32,20,14,0.22)";
-    ctx.lineWidth = 6;
-    ctx.strokeRect(3, 3, 250, 250);
+    ctx.fillRect(0, 0, S, S);
+    ctx.strokeStyle = "rgba(28,18,12,0.28)";
+    ctx.lineWidth = 10;
+    ctx.strokeRect(5, 5, S - 10, S - 10);
 
     const tex = new THREE.CanvasTexture(c);
     tex.encoding = THREE.sRGBEncoding;
+    tex.anisotropy = 4;
     return tex;
   }
 
+  function makeBoardRoughBump() {
+    const S = 512;
+    const rc = document.createElement("canvas"); rc.width = S; rc.height = S;
+    const rctx = rc.getContext("2d");
+    const bc = document.createElement("canvas"); bc.width = S; bc.height = S;
+    const bctx = bc.getContext("2d");
+    rctx.fillStyle = "rgb(142,142,142)"; rctx.fillRect(0, 0, S, S);
+    bctx.fillStyle = "rgb(128,128,128)"; bctx.fillRect(0, 0, S, S);
+    for (let i = 0; i < 320; i++) {
+      const rv = 110 + Math.floor(Math.random() * 75);
+      const bv = 104 + Math.floor(Math.random() * 48);
+      const x = Math.random() * S, y = Math.random() * S, w = 24 + Math.random() * 90;
+      rctx.fillStyle = `rgba(${rv},${rv},${rv},0.22)`;
+      rctx.fillRect(x, y, w, 4 + Math.random() * 14);
+      bctx.fillStyle = `rgba(${bv},${bv},${bv},0.24)`;
+      bctx.fillRect(x, y, w, 2 + Math.random() * 8);
+    }
+    // Borde más mate y ligeramente hundido en cada casilla
+    rctx.strokeStyle = "rgb(218,218,218)"; rctx.lineWidth = 14; rctx.strokeRect(7, 7, S - 14, S - 14);
+    bctx.strokeStyle = "rgb(60,60,60)"; bctx.lineWidth = 10; bctx.strokeRect(5, 5, S - 10, S - 10);
+    const rough = new THREE.CanvasTexture(rc);
+    const bump = new THREE.CanvasTexture(bc);
+    return { rough, bump };
+  }
+  const BOARD_RB = makeBoardRoughBump();
+
   function makeWoodTex() {
-    const c = document.createElement("canvas"); c.width = 256; c.height = 256;
+    const S = 512;
+    const c = document.createElement("canvas"); c.width = S; c.height = S;
     const ctx = c.getContext("2d");
-    ctx.fillStyle = "#3b2618"; ctx.fillRect(0, 0, 256, 256);
-    for (let y = 0; y < 256; y += 3) {
-      ctx.fillStyle = y % 6 === 0 ? "rgba(95,60,36,0.28)" : "rgba(25,14,8,0.28)";
-      ctx.fillRect(0, y, 256, 2 + Math.sin(y * 0.08) * 1.2);
+    ctx.fillStyle = "#3c2719"; ctx.fillRect(0, 0, S, S);
+    for (let y = 0; y < S; y += 2) {
+      const w = Math.sin(y * 0.045) * 8 + Math.sin(y * 0.013) * 14;
+      const lum = 46 + Math.floor((Math.sin((y + w) * 0.09) * 0.5 + 0.5) * 34);
+      ctx.fillStyle = `rgba(${lum + 26},${lum + 4},${Math.max(10, lum - 14)},0.38)`;
+      ctx.fillRect(0, y, S, 2.2);
+    }
+    for (let i = 0; i < 60; i++) {
+      ctx.strokeStyle = i % 2 ? "rgba(22,12,7,0.18)" : "rgba(115,76,46,0.12)";
+      ctx.lineWidth = 1 + Math.random() * 2.5;
+      ctx.beginPath();
+      const sy = Math.random() * S;
+      ctx.moveTo(0, sy);
+      ctx.bezierCurveTo(S * 0.3, sy + (Math.random() - 0.5) * 26, S * 0.7, sy + (Math.random() - 0.5) * 26, S, sy);
+      ctx.stroke();
     }
     const tex = new THREE.CanvasTexture(c);
     tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
     tex.encoding = THREE.sRGBEncoding;
     return tex;
   }
+
+  // Generador PBR 512x512 para piezas (map con AO vertical + roughnessMap + bumpMap)
+  function makePbrMaps(kind) {
+    const S = 512;
+    const cM = document.createElement("canvas"); cM.width = S; cM.height = S;
+    const ctxM = cM.getContext("2d");
+    const cR = document.createElement("canvas"); cR.width = S; cR.height = S;
+    const ctxR = cR.getContext("2d");
+    const cB = document.createElement("canvas"); cB.width = S; cB.height = S;
+    const ctxB = cB.getContext("2d");
+
+    if (kind === "armor") {
+      ctxM.fillStyle = "rgb(238,234,226)"; ctxM.fillRect(0, 0, S, S);
+      ctxR.fillStyle = "rgb(108,108,108)"; ctxR.fillRect(0, 0, S, S);
+      ctxB.fillStyle = "rgb(128,128,128)"; ctxB.fillRect(0, 0, S, S);
+      // Cepillado metálico y marcas sutiles de forja
+      for (let y = 0; y < S; y += 2) {
+        const v = 222 + Math.floor(Math.random() * 28);
+        ctxM.fillStyle = `rgba(${v},${v - 2},${v - 6},0.16)`; ctxM.fillRect(0, y, S, 1.5);
+        const rv = 78 + Math.floor(Math.random() * 58);
+        ctxR.fillStyle = `rgba(${rv},${rv},${rv},0.20)`; ctxR.fillRect(0, y, S, 2);
+      }
+      for (let i = 0; i < 420; i++) {
+        const x = Math.random() * S, y = Math.random() * S, r = 6 + Math.random() * 18;
+        const lv = 212 + Math.floor(Math.random() * 38);
+        ctxM.fillStyle = `rgba(${lv},${lv - 2},${lv - 5},0.12)`;
+        ctxM.beginPath(); ctxM.arc(x, y, r, 0, Math.PI * 2); ctxM.fill();
+        const bv = 108 + Math.floor(Math.random() * 44);
+        ctxB.fillStyle = `rgba(${bv},${bv},${bv},0.18)`;
+        ctxB.beginPath(); ctxB.arc(x, y, r * 0.7, 0, Math.PI * 2); ctxB.fill();
+      }
+    } else if (kind === "cloth") {
+      ctxM.fillStyle = "rgb(232,226,216)"; ctxM.fillRect(0, 0, S, S);
+      ctxR.fillStyle = "rgb(228,228,228)"; ctxR.fillRect(0, 0, S, S);
+      ctxB.fillStyle = "rgb(128,128,128)"; ctxB.fillRect(0, 0, S, S);
+      // Trama de lino / paño medieval + pinceladas verticales de pliegue
+      for (let y = 0; y < S; y += 4) {
+        const lv = 214 + Math.floor(Math.random() * 28);
+        ctxM.fillStyle = `rgba(${lv},${lv - 2},${lv - 6},0.18)`; ctxM.fillRect(0, y, S, 2);
+        const bv = 112 + Math.floor(Math.random() * 32);
+        ctxB.fillStyle = `rgba(${bv},${bv},${bv},0.22)`; ctxB.fillRect(0, y, S, 2);
+      }
+      for (let x = 0; x < S; x += 5) {
+        const shade = 218 + Math.floor((Math.sin(x * 0.085) * 0.5 + 0.5) * 28);
+        ctxM.fillStyle = `rgba(${shade},${shade - 2},${shade - 5},0.16)`; ctxM.fillRect(x, 0, 3, S);
+        const bv = 110 + Math.floor((Math.sin(x * 0.085) * 0.5 + 0.5) * 38);
+        ctxB.fillStyle = `rgba(${bv},${bv},${bv},0.24)`; ctxB.fillRect(x, 0, 3, S);
+      }
+      for (let i = 0; i < 360; i++) {
+        const rv = 205 + Math.floor(Math.random() * 44);
+        ctxR.fillStyle = `rgba(${rv},${rv},${rv},0.22)`;
+        ctxR.fillRect(Math.random() * S, Math.random() * S, 18 + Math.random() * 40, 6);
+      }
+    } else if (kind === "stone") {
+      ctxM.fillStyle = "rgb(228,223,214)"; ctxM.fillRect(0, 0, S, S);
+      ctxR.fillStyle = "rgb(220,220,220)"; ctxR.fillRect(0, 0, S, S);
+      ctxB.fillStyle = "rgb(128,128,128)"; ctxB.fillRect(0, 0, S, S);
+      for (let i = 0; i < 3600; i++) {
+        const x = Math.random() * S, y = Math.random() * S, sz = 2 + Math.random() * 5;
+        const lv = 188 + Math.floor(Math.random() * 60);
+        ctxM.fillStyle = `rgba(${lv},${lv - 3},${lv - 8},0.24)`; ctxM.fillRect(x, y, sz, sz);
+        const bv = 78 + Math.floor(Math.random() * 102);
+        ctxB.fillStyle = `rgba(${bv},${bv},${bv},0.32)`; ctxB.fillRect(x, y, sz, sz);
+        const rv = 195 + Math.floor(Math.random() * 55);
+        ctxR.fillStyle = `rgba(${rv},${rv},${rv},0.28)`; ctxR.fillRect(x, y, sz * 2, sz * 2);
+      }
+      // Sutiles grietas cinceladas
+      ctxM.strokeStyle = "rgba(90,82,74,0.22)"; ctxB.strokeStyle = "rgba(38,38,38,0.45)";
+      for (let c = 0; c < 14; c++) {
+        let x = Math.random() * S, y = Math.random() * S;
+        ctxM.lineWidth = 1.5; ctxB.lineWidth = 2.5;
+        ctxM.beginPath(); ctxB.beginPath(); ctxM.moveTo(x, y); ctxB.moveTo(x, y);
+        for (let k = 0; k < 5; k++) { x += (Math.random() - 0.5) * 60; y += (Math.random() - 0.3) * 44; ctxM.lineTo(x, y); ctxB.lineTo(x, y); }
+        ctxM.stroke(); ctxB.stroke();
+      }
+    } else {
+      // wood
+      ctxM.fillStyle = "rgb(232,224,210)"; ctxM.fillRect(0, 0, S, S);
+      ctxR.fillStyle = "rgb(162,162,162)"; ctxR.fillRect(0, 0, S, S);
+      ctxB.fillStyle = "rgb(128,128,128)"; ctxB.fillRect(0, 0, S, S);
+      for (let y = 0; y < S; y += 2) {
+        const g = Math.sin(y * 0.08 + Math.sin(y * 0.015) * 4) * 0.5 + 0.5;
+        const lv = Math.round(192 + g * 52);
+        ctxM.fillStyle = `rgba(${lv},${lv - 4},${lv - 10},0.35)`; ctxM.fillRect(0, y, S, 2.2);
+        const bv = Math.round(92 + g * 72);
+        ctxB.fillStyle = `rgba(${bv},${bv},${bv},0.38)`; ctxB.fillRect(0, y, S, 2.2);
+        const rv = Math.round(128 + (1 - g) * 86);
+        ctxR.fillStyle = `rgba(${rv},${rv},${rv},0.28)`; ctxR.fillRect(0, y, S, 2.2);
+      }
+    }
+
+    // Gradiente vertical de oclusión ambiental (más oscuro abajo en la base, más luminoso arriba)
+    const ao = ctxM.createLinearGradient(0, 0, 0, S);
+    ao.addColorStop(0.0, "rgba(255,250,240,0.06)");
+    ao.addColorStop(0.55, "rgba(0,0,0,0)");
+    ao.addColorStop(1.0, "rgba(26,18,12,0.34)");
+    ctxM.fillStyle = ao;
+    ctxM.fillRect(0, 0, S, S);
+
+    const map = new THREE.CanvasTexture(cM);
+    map.wrapS = map.wrapT = THREE.RepeatWrapping;
+    map.encoding = THREE.sRGBEncoding;
+    map.anisotropy = 4;
+    const rough = new THREE.CanvasTexture(cR);
+    rough.wrapS = rough.wrapT = THREE.RepeatWrapping;
+    const bump = new THREE.CanvasTexture(cB);
+    bump.wrapS = bump.wrapT = THREE.RepeatWrapping;
+    return { map, rough, bump };
+  }
+
+  const PBR = {
+    armor: makePbrMaps("armor"),
+    cloth: makePbrMaps("cloth"),
+    stone: makePbrMaps("stone"),
+    wood: makePbrMaps("wood"),
+  };
+
+  // Textura radial suave para la sombra de contacto bajo cada peana
+  function makeContactShadowTex() {
+    const S = 256;
+    const c = document.createElement("canvas"); c.width = S; c.height = S;
+    const ctx = c.getContext("2d");
+    const g = ctx.createRadialGradient(S / 2, S / 2, S * 0.14, S / 2, S / 2, S * 0.49);
+    g.addColorStop(0, "rgba(10,7,4,0.68)");
+    g.addColorStop(0.45, "rgba(12,8,5,0.44)");
+    g.addColorStop(0.76, "rgba(14,10,6,0.14)");
+    g.addColorStop(1, "rgba(14,10,6,0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, S, S);
+    const tex = new THREE.CanvasTexture(c);
+    return tex;
+  }
+  const CONTACT_SHADOW_TEX = makeContactShadowTex();
+  const CONTACT_SHADOW_MAT = new THREE.MeshBasicMaterial({
+    map: CONTACT_SHADOW_TEX,
+    transparent: true,
+    depthWrite: false,
+    opacity: 0.92,
+  });
 
   function makeFloorTex() {
     const c = document.createElement("canvas"); c.width = 512; c.height = 512;
@@ -1889,12 +2533,44 @@
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.92;
+  renderer.toneMappingExposure = 0.98;
   wrapEl.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x16110d);
   scene.fog = new THREE.FogExp2(0x16110d, 0.022);
+
+  // Entorno procedural suave (PMREMGenerator) para reflejos realistas sin quemar blancos
+  function buildStudioEnvMap() {
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    pmrem.compileEquirectangularShader();
+    const env = new THREE.Scene();
+    env.background = new THREE.Color(0x1f1916);
+    const addPanel = (col, x, y, z, w, h, rx, ry) => {
+      const m = new THREE.Mesh(
+        new THREE.PlaneGeometry(w, h),
+        new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide })
+      );
+      m.position.set(x, y, z);
+      m.rotation.set(rx, ry, 0);
+      env.add(m);
+    };
+    // Cúpula cálida-fría de estudio (cero HDR externos)
+    const dome = new THREE.Mesh(
+      new THREE.SphereGeometry(24, 24, 16),
+      new THREE.MeshBasicMaterial({ color: 0x2b2524, side: THREE.BackSide })
+    );
+    env.add(dome);
+    addPanel(0xfff1d6, 0, 12, 0, 18, 18, Math.PI / 2, 0);      // Softbox cenital cálida
+    addPanel(0xf5cfa0, 12, 5, 9, 12, 10, 0, -Math.PI / 3);    // Key cálida ámbar
+    addPanel(0x9fbce0, -13, 6, -8, 14, 12, 0, Math.PI / 3);   // Rim fría azulada
+    addPanel(0xd4b292, 0, -10, 0, 26, 26, -Math.PI / 2, 0);   // Rebote cálido de suelo
+    addPanel(0xc8d8eb, 8, 4, -12, 10, 8, 0, 0.35);            // Acero trasero sutil
+    const rt = pmrem.fromScene(env, 0.045);
+    pmrem.dispose();
+    return rt.texture;
+  }
+  scene.environment = buildStudioEnvMap();
 
   const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
 
@@ -1936,8 +2612,8 @@
   scene.add(floorMesh);
 
   // Pedestal de madera del tablero
-  const woodMat = new THREE.MeshStandardMaterial({ map: makeWoodTex(), roughness: 0.58, metalness: 0.08 });
-  const brassMat = new THREE.MeshStandardMaterial({ color: 0xc99c4a, roughness: 0.34, metalness: 0.78 });
+  const woodMat = new THREE.MeshStandardMaterial({ map: makeWoodTex(), roughnessMap: PBR.wood.rough, bumpMap: PBR.wood.bump, bumpScale: 0.025, roughness: 0.68, metalness: 0.05 });
+  const brassMat = new THREE.MeshStandardMaterial({ color: 0xb88b3d, roughnessMap: PBR.armor.rough, bumpMap: PBR.armor.bump, bumpScale: 0.012, roughness: 0.32, metalness: 0.84 });
 
   const tableBase = new THREE.Mesh(new THREE.BoxGeometry(BOARD_HALF * 2 + 1.15, 0.72, BOARD_HALF * 2 + 1.15), woodMat);
   tableBase.position.y = -0.44;
@@ -1968,8 +2644,8 @@
   }
 
   // Tablero 8x8 + casillas interactivas
-  const lightSqMat = new THREE.MeshStandardMaterial({ map: makeMarbleTex("#efe3ca", "#a38d6d", 0.06), roughness: 0.36, metalness: 0.05 });
-  const darkSqMat = new THREE.MeshStandardMaterial({ map: makeMarbleTex("#4e4033", "#2b211a", 0.08), roughness: 0.42, metalness: 0.08 });
+  const lightSqMat = new THREE.MeshStandardMaterial({ map: makeMarbleTex("#dfd0b4", "#a38762", 0.055), roughnessMap: BOARD_RB.rough, bumpMap: BOARD_RB.bump, bumpScale: 0.016, roughness: 0.56, metalness: 0.04, envMapIntensity: 0.65 });
+  const darkSqMat = new THREE.MeshStandardMaterial({ map: makeMarbleTex("#543b2a", "#2e1f15", 0.07), roughnessMap: BOARD_RB.rough, bumpMap: BOARD_RB.bump, bumpScale: 0.020, roughness: 0.62, metalness: 0.06, envMapIntensity: 0.55 });
   const squareMeshes = [];
   const squareGeo = new THREE.BoxGeometry(SQ_SIZE, 0.16, SQ_SIZE);
 
@@ -2102,6 +2778,7 @@
     }
     // Actualizar chips del popover
     document.querySelectorAll("#sceneChips .theme-chip").forEach((b) => b.classList.toggle("active", b.dataset.scn === key));
+    if (typeof state !== "undefined" && state.is2D && state.view === "play") renderBoard2D();
   }
 
   // Marcadores de selección, último movimiento, destinos legales y jaque
@@ -2204,55 +2881,185 @@
   function createCharacter(type, color, palKey = "hall", faceVariant = 0) {
     const P = PALETTES[palKey][color];
     const root = new THREE.Group();
-    const toon = (hex, extra = {}) => new THREE.MeshToonMaterial({
-      color: hex,
-      gradientMap: TOON_GRADIENT,
-      map: HAND_PAINTED_TEX,
-      bumpMap: HAND_PAINTED_TEX,
-      bumpScale: 0.018,
-      ...extra,
-    });
-    const mats = {
-      main: toon(P.main),
-      dark: toon(P.dark),
-      light: toon(P.light),
-      trim: toon(P.trim),
-      cloth: toon(P.cloth, { side: THREE.DoubleSide }),
-      metal: toon(P.metal),
-      skin: toon(P.skin),
-      stone: toon(P.stone),
-      stoneDark: toon(P.stoneDark),
-      eye: new THREE.MeshBasicMaterial({ color: P.eye }),
-      glow: new THREE.MeshBasicMaterial({ color: P.glow }),
-      wood: toon(0x664228),
-      darkIron: toon(0x2a2730),
-      ermine: toon(0xdcd1bc),
-      hair: toon(color === "w" ? P.trim : 0x20192b),
+
+    // Materiales PBR reales con mapas 512x512 (AO vertical + roughnessMap + bumpMap + envMap)
+    const pbr = (hex, kind = "armor", extra = {}) => {
+      const m = PBR[kind] || PBR.armor;
+      const defaults =
+        kind === "metal" ? { metalness: 0.78, roughness: 0.34, bumpScale: 0.013, envMapIntensity: 1.15 } :
+        kind === "trim"  ? { metalness: 0.84, roughness: 0.29, bumpScale: 0.012, envMapIntensity: 1.22 } :
+        kind === "cloth" ? { metalness: 0.03, roughness: 0.92, bumpScale: 0.022, envMapIntensity: 0.28, side: THREE.DoubleSide } :
+        kind === "stone" ? { metalness: 0.05, roughness: 0.90, bumpScale: 0.034, envMapIntensity: 0.32 } :
+        kind === "wood"  ? { metalness: 0.04, roughness: 0.72, bumpScale: 0.022, envMapIntensity: 0.42 } :
+        kind === "skin"  ? { metalness: 0.02, roughness: 0.72, bumpScale: 0.008, envMapIntensity: 0.30 } :
+                           { metalness: 0.28, roughness: 0.56, bumpScale: 0.016, envMapIntensity: 0.88 };
+      const texSet = kind === "skin" ? PBR.cloth : (kind === "metal" || kind === "trim" ? PBR.armor : m);
+      return new THREE.MeshStandardMaterial({
+        color: hex,
+        map: texSet.map,
+        roughnessMap: texSet.rough,
+        bumpMap: texSet.bump,
+        ...defaults,
+        ...extra,
+      });
     };
 
-    // Helper: crea malla cel-shaded + contorno tipo tinta (BackSide hull)
+    const mats = {
+      main: pbr(P.main, (type === "b" || type === "q" || type === "k") ? "cloth" : "armor",
+        (type === "b" || type === "q" || type === "k") ? { side: THREE.FrontSide, roughness: 0.80, metalness: 0.08, envMapIntensity: 0.45 } : {}),
+      dark: pbr(P.dark, "armor", { metalness: 0.32, roughness: 0.58 }),
+      light: pbr(P.light, (type === "b" || type === "q") ? "cloth" : "armor", { side: THREE.FrontSide }),
+      trim: pbr(P.trim, "trim"),
+      cloth: pbr(P.cloth, "cloth"),
+      metal: pbr(P.metal, "metal"),
+      skin: pbr(P.skin, "skin"),
+      stone: pbr(P.stone, "stone"),
+      stoneDark: pbr(P.stoneDark, "stone", { roughness: 0.94 }),
+      eye: new THREE.MeshBasicMaterial({ color: P.eye }),
+      glow: new THREE.MeshBasicMaterial({ color: P.glow }),
+      wood: pbr(0x5b3b24, "wood"),
+      darkIron: pbr(0x28252c, "metal", { metalness: 0.72, roughness: 0.46 }),
+      ermine: pbr(0xdcd1bc, "cloth", { roughness: 0.96, side: THREE.FrontSide, envMapIntensity: 0.22 }),
+      hair: pbr(color === "w" ? P.trim : 0x241d26, "cloth", { roughness: 0.82, side: THREE.FrontSide }),
+    };
+
+    // Helper: crea malla PBR esculpida con sombras suaves (sin carcasas negras robóticas)
     const mk = (geo, mat, opts = {}) => {
-      const { cast = true, outline = 1.075, noOutline = false } = opts;
+      const { cast = true, receive = true } = opts;
       const m = new THREE.Mesh(geo, mat);
       m.castShadow = cast;
-      m.receiveShadow = true;
-      if (!noOutline && mat !== mats.glow && mat !== mats.eye) {
-        const out = new THREE.Mesh(geo, OUTLINE_MAT);
-        out.scale.setScalar(outline);
-        out.castShadow = false;
-        out.receiveShadow = false;
-        m.add(out);
-      }
+      m.receiveShadow = receive;
       return m;
     };
 
-    // Peana octagonal estilizada con anillo dorado
-    const bR = type === "r" ? 0.44 : 0.36;
-    const base = mk(new THREE.CylinderGeometry(bR, bR + 0.06, 0.12, 8), mats.dark, { outline: 1.05 });
-    base.position.y = 0.06;
+    // Helpers de geometría orgánica (LatheGeometry + ExtrudeGeometry biselado + capas onduladas)
+    const makeLathe = (pts, segs = 24) => {
+      const v2 = pts.map(([x, y]) => new THREE.Vector2(Math.max(0.002, x), y));
+      const g = new THREE.LatheGeometry(v2, segs);
+      g.computeVertexNormals();
+      return g;
+    };
+    const makeExtrude = (drawFn, depth = 0.05, bevelSize = 0.016, bevelThickness = 0.016, bevelSegments = 3) => {
+      const sh = new THREE.Shape();
+      drawFn(sh);
+      const g = new THREE.ExtrudeGeometry(sh, {
+        depth,
+        bevelEnabled: true,
+        bevelSize,
+        bevelThickness,
+        bevelSegments,
+        curveSegments: 12,
+      });
+      g.center();
+      g.computeVertexNormals();
+      return g;
+    };
+
+    // Capa/manto ondulado esculpido con pliegues orgánicos suaves
+    const addFlowCape = (yTop, wTop, wBot, length, zBack, swayAmp = 0.055) => {
+      const capeGroup = new THREE.Group();
+      capeGroup.position.set(0, yTop, zBack);
+      const segU = 14, segV = 12;
+      const geo = new THREE.BufferGeometry();
+      const verts = [];
+      const uvs = [];
+      const idx = [];
+      for (let iv = 0; iv <= segV; iv++) {
+        const v = iv / segV;
+        const y = -v * length;
+        const w = wTop + (wBot - wTop) * Math.pow(v, 0.85);
+        const curveBack = -Math.sin(v * Math.PI * 0.65) * (length * 0.22) - v * 0.08;
+        for (let iu = 0; iu <= segU; iu++) {
+          const u = iu / segU;
+          const xNorm = u * 2 - 1;
+          const x = xNorm * w * 0.5;
+          const arch = -(xNorm * xNorm) * 0.085 * (0.4 + 0.6 * v);
+          const fold = Math.sin(u * Math.PI * 4) * swayAmp * (0.18 + 0.82 * v);
+          verts.push(x, y, curveBack + arch + fold);
+          uvs.push(u, 1 - v);
+        }
+      }
+      for (let iv = 0; iv < segV; iv++) {
+        for (let iu = 0; iu < segU; iu++) {
+          const a = iv * (segU + 1) + iu;
+          const b = a + 1;
+          const c = a + (segU + 1);
+          const d = c + 1;
+          idx.push(a, c, b, b, c, d);
+        }
+      }
+      geo.setAttribute("position", new THREE.Float32BufferAttribute(verts, 3));
+      geo.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+      geo.setIndex(idx);
+      geo.computeVertexNormals();
+      capeGroup.add(mk(geo, mats.cloth));
+      // Dobladillo dorado curvo inferior
+      const hemCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-wBot * 0.49, -length, -length * 0.19 - 0.13),
+        new THREE.Vector3(-wBot * 0.22, -length + 0.015, -length * 0.19 - 0.05),
+        new THREE.Vector3(0, -length - 0.01, -length * 0.19 - 0.09),
+        new THREE.Vector3(wBot * 0.22, -length + 0.015, -length * 0.19 - 0.05),
+        new THREE.Vector3(wBot * 0.49, -length, -length * 0.19 - 0.13),
+      ]);
+      capeGroup.add(mk(new THREE.TubeGeometry(hemCurve, 18, 0.02, 6, false), mats.trim, { cast: false }));
+      // Broche / cierre de capa en el cuello
+      const clasp = mk(new THREE.SphereGeometry(0.045, 10, 8), mats.trim, { cast: false });
+      clasp.scale.set(1.3, 0.85, 0.7);
+      clasp.position.set(0, -0.02, 0.02);
+      capeGroup.add(clasp);
+      capeGroup.rotation.x = 0.06;
+      refs.body.add(capeGroup);
+      return capeGroup;
+    };
+
+    // Penacho curvo fluido en TubeGeometry
+    const addCurvedPlume = (parent, pts, radius, mat) => {
+      const curve = new THREE.CatmullRomCurve3(pts.map(([x, y, z]) => new THREE.Vector3(x, y, z)));
+      const geo = new THREE.TubeGeometry(curve, 18, radius, 8, false);
+      // Afilar hacia la punta
+      const pos = geo.attributes.position;
+      const vTmp = new THREE.Vector3();
+      for (let i = 0; i < pos.count; i++) {
+        const ring = Math.floor(i / 9);
+        const t = ring / 18;
+        const cPt = curve.getPoint(Math.min(1, t));
+        const sc = 1.15 * Math.pow(1 - t * 0.82, 0.8);
+        vTmp.fromBufferAttribute(pos, i).sub(cPt).multiplyScalar(sc).add(cPt);
+        pos.setXYZ(i, vTmp.x, vTmp.y, vTmp.z);
+      }
+      geo.computeVertexNormals();
+      const mesh = mk(geo, mat);
+      parent.add(mesh);
+      return mesh;
+    };
+
+    // Sombra de contacto radial suave bajo la peana (ancla la pieza con peso real)
+    const bR = type === "r" ? 0.45 : type === "k" || type === "q" ? 0.39 : 0.35;
+    const contactShadow = new THREE.Mesh(
+      new THREE.PlaneGeometry(bR * 2.95, bR * 2.95),
+      CONTACT_SHADOW_MAT
+    );
+    contactShadow.rotation.x = -Math.PI / 2;
+    contactShadow.position.y = 0.011;
+    contactShadow.renderOrder = 1;
+    root.add(contactShadow);
+
+    // Peana torneada orgánica con moldura biselada y aro metálico
+    const baseProfile = [
+      [0.01, 0.00],
+      [bR + 0.075, 0.00],
+      [bR + 0.08, 0.032],
+      [bR + 0.055, 0.068],
+      [bR + 0.012, 0.095],
+      [bR - 0.005, 0.125],
+      [bR - 0.04, 0.145],
+      [0.01, 0.145],
+    ];
+    const base = mk(makeLathe(baseProfile, 28), mats.dark);
     root.add(base);
-    const baseRing = mk(new THREE.TorusGeometry(bR - 0.02, 0.028, 6, 18), mats.trim, { outline: 1.04 });
-    baseRing.rotation.x = Math.PI / 2; baseRing.position.y = 0.125;
+    const baseRing = mk(new THREE.TorusGeometry(bR + 0.004, 0.022, 10, 28), mats.trim);
+    baseRing.rotation.x = Math.PI / 2;
+    baseRing.position.y = 0.118;
     root.add(baseRing);
 
     const refs = {
@@ -2265,6 +3072,7 @@
       legR: new THREE.Group(),
       weapon: new THREE.Group(),
       props: {},
+      idle: { armL: [0, 0, 0], armR: [0, 0, 0], weapon: [0, 0, 0], head: [0, 0, 0], bodyRotY: 0, capeX: 0.06 },
     };
     root.add(refs.body);
 
@@ -2278,8 +3086,7 @@
     const addFaceDecal = (parent, w, h, y, z, curved = false, r = 0.17) => {
       let mesh;
       if (curved) {
-        // Parche cilíndrico curvo alrededor del frente de la cabeza (+Z)
-        const geo = new THREE.CylinderGeometry(r, r, h, 14, 1, true, -0.82, 1.64);
+        const geo = new THREE.CylinderGeometry(r, r, h, 18, 1, true, -0.82, 1.64);
         mesh = new THREE.Mesh(geo, faceMat);
         mesh.position.set(0, y, 0);
       } else {
@@ -2291,427 +3098,552 @@
       return mesh;
     };
 
-    const addEyes = (parent, y, z, r = 0.036, irisColor = mats.glow) => {
-      for (const sx of [-1, 1]) {
-        const w = mk(new THREE.SphereGeometry(r * 1.15, 10, 10), mats.ermine, { cast: false, noOutline: true });
-        w.scale.set(0.9, 1.15, 0.55);
-        w.position.set(sx * 0.065, y, z);
-        parent.add(w);
-        const iris = mk(new THREE.SphereGeometry(r * 0.72, 8, 8), irisColor, { cast: false, noOutline: true });
-        iris.scale.set(0.85, 1.15, 0.6);
-        iris.position.set(sx * 0.065, y - 0.004, z + r * 0.42);
-        parent.add(iris);
-        const pupil = mk(new THREE.SphereGeometry(r * 0.42, 6, 6), mats.darkIron, { cast: false, noOutline: true });
-        pupil.position.set(sx * 0.065, y - 0.005, z + r * 0.68);
-        parent.add(pupil);
-      }
+    const addNeck = (y, rTop, rBot, h, mat = mats.skin) => {
+      const neck = mk(makeLathe([[rBot, -h * 0.5], [rBot * 0.88, 0], [rTop, h * 0.5]], 16), mat);
+      neck.position.y = y;
+      refs.body.add(neck);
     };
 
-    const addFlowCape = (yTop, widthTop, widthBot, length, zBack) => {
-      const capeGroup = new THREE.Group();
-      capeGroup.position.set(0, yTop, zBack);
-      const upper = mk(new THREE.CylinderGeometry(widthTop, widthBot, length, 6, 1, false, Math.PI * 0.68, Math.PI * 0.64), mats.cloth, { outline: 1.055 });
-      upper.position.y = -length * 0.5;
-      upper.rotation.y = Math.PI;
-      upper.scale.z = 0.45;
-      capeGroup.add(upper);
-      const hem = mk(new THREE.TorusGeometry(widthBot * 0.48, 0.025, 5, 10, Math.PI * 0.9), mats.trim, { cast: false, noOutline: true });
-      hem.position.set(0, -length + 0.02, -widthBot * 0.09);
-      hem.rotation.x = Math.PI / 2;
-      capeGroup.add(hem);
-      capeGroup.rotation.x = 0.24;
-      refs.body.add(capeGroup);
-      return capeGroup;
+    // Brazos orgánicos suavizados con hombro esférico + antebrazo torneado + guantelete
+    const buildSculptArm = (armGroup, rUpper, rLower, len, matUpper, matCuff) => {
+      const shoulder = mk(new THREE.SphereGeometry(rUpper * 1.32, 14, 12), matCuff);
+      armGroup.add(shoulder);
+      const sleeveProfile = [
+        [rLower * 0.65, -len],
+        [rLower * 1.05, -len * 0.72],
+        [rLower * 1.12, -len * 0.35],
+        [rUpper * 1.0, 0],
+      ];
+      const sleeve = mk(makeLathe(sleeveProfile, 14), matUpper);
+      armGroup.add(sleeve);
+      const cuff = mk(new THREE.TorusGeometry(rLower * 0.96, 0.018, 8, 14), mats.trim);
+      cuff.rotation.x = Math.PI / 2;
+      cuff.position.y = -len * 0.78;
+      armGroup.add(cuff);
+      const hand = mk(new THREE.SphereGeometry(rLower * 0.92, 12, 10), matCuff);
+      hand.position.y = -len * 0.98;
+      armGroup.add(hand);
+    };
+
+    const addRoundedLeg = (legGroup, rTop, rBot, len, mat) => {
+      const legGeo = makeLathe([
+        [rBot * 1.18, -len],
+        [rBot * 1.05, -len * 0.82],
+        [rBot * 0.92, -len * 0.5],
+        [rTop * 1.08, -len * 0.22],
+        [rTop, 0],
+      ], 14);
+      legGroup.add(mk(legGeo, mat));
+      // Bota esculpida hacia adelante
+      const boot = mk(new THREE.SphereGeometry(rBot * 1.18, 12, 10), mats.darkIron);
+      boot.scale.set(0.95, 0.62, 1.48);
+      boot.position.set(0, -len + 0.032, 0.048);
+      legGroup.add(boot);
     };
 
     if (type === "r") {
-      // TORRE: Gólem guardián estilizado (silueta robusta con hombreras rocosas y núcleo rúnico)
-      refs.body.position.y = 0.12;
-      refs.legL.position.set(-0.20, 0.44, 0);
-      refs.legR.position.set(0.20, 0.44, 0);
-      const legGeo = new THREE.CylinderGeometry(0.14, 0.17, 0.44, 7);
-      const lM = mk(legGeo, mats.stoneDark, { outline: 1.07 }); lM.position.y = -0.22; refs.legL.add(lM);
-      const rM = mk(legGeo, mats.stone, { outline: 1.07 }); rM.position.y = -0.22; refs.legR.add(rM);
+      // TORRE: Guardián fortaleza de piedra esculpida con arco facial, hombreras curvas y núcleo rúnico
+      refs.body.position.y = 0.14;
+      refs.legL.position.set(-0.20, 0.42, 0);
+      refs.legR.position.set(0.20, 0.42, 0);
+      addRoundedLeg(refs.legL, 0.135, 0.145, 0.42, mats.stoneDark);
+      addRoundedLeg(refs.legR, 0.135, 0.145, 0.42, mats.stone);
       refs.body.add(refs.legL, refs.legR);
 
-      // Torso en V estilizado (menos cúbico!)
-      const waist = mk(new THREE.CylinderGeometry(0.32, 0.26, 0.28, 7), mats.stoneDark, { outline: 1.06 });
-      waist.position.y = 0.48; refs.body.add(waist);
-      const chest = mk(new THREE.CylinderGeometry(0.46, 0.31, 0.56, 7), mats.stone, { outline: 1.055 });
-      chest.scale.z = 0.80; chest.position.y = 0.84; refs.body.add(chest);
+      // Torso de fortaleza torneado en piedra biselada
+      const torsoProfile = [
+        [0.01, 0.34],
+        [0.29, 0.36],
+        [0.32, 0.52],
+        [0.28, 0.66],
+        [0.42, 0.86],
+        [0.44, 1.02],
+        [0.34, 1.15],
+        [0.01, 1.16],
+      ];
+      const torso = mk(makeLathe(torsoProfile, 16), mats.stone);
+      torso.scale.set(1.04, 1, 0.84);
+      refs.body.add(torso);
 
-      // Núcleo rúnico luminoso en el pecho
-      const runeRing = mk(new THREE.TorusGeometry(0.14, 0.025, 6, 12), mats.trim, { outline: 1.05 });
-      runeRing.position.set(0, 0.86, 0.33); refs.body.add(runeRing);
-      const runeCore = mk(new THREE.OctahedronGeometry(0.10, 0), mats.glow, { cast: false, noOutline: true });
-      runeCore.position.set(0, 0.86, 0.34); refs.body.add(runeCore);
+      // Cinturón de piedra/bronce
+      const belt = mk(new THREE.TorusGeometry(0.295, 0.038, 10, 20), mats.trim);
+      belt.rotation.x = Math.PI / 2; belt.position.y = 0.56; belt.scale.set(1.05, 0.86, 1);
+      refs.body.add(belt);
+
+      // Núcleo rúnico luminoso enmarcado
+      const runeRing = mk(new THREE.TorusGeometry(0.135, 0.028, 10, 20), mats.trim);
+      runeRing.position.set(0, 0.88, 0.36); refs.body.add(runeRing);
+      const runeCore = mk(new THREE.OctahedronGeometry(0.095, 0), mats.glow, { cast: false });
+      runeCore.position.set(0, 0.88, 0.37); refs.body.add(runeCore);
       refs.props.core = runeCore;
 
-      // Vientre expandible para Torre vs Reina
-      refs.belly = mk(new THREE.SphereGeometry(0.28, 12, 12), mats.trim, { outline: 1.06 });
-      refs.belly.position.set(0, 0.72, 0.24);
+      refs.belly = mk(new THREE.SphereGeometry(0.28, 16, 14), mats.trim);
+      refs.belly.position.set(0, 0.72, 0.25);
       refs.belly.scale.set(0.1, 0.1, 0.1);
       refs.belly.visible = false;
       refs.body.add(refs.belly);
 
-      // Hombreras rocosas gigantes con crestas
+      // Hombreras curvas de piedra con moldura
       for (const sx of [-1, 1]) {
-        const sh = mk(new THREE.DodecahedronGeometry(0.22, 0), sx < 0 ? mats.stoneDark : mats.stone, { outline: 1.08 });
-        sh.position.set(sx * 0.46, 1.04, 0); sh.scale.set(1.15, 0.9, 1.0);
+        const sh = mk(new THREE.SphereGeometry(0.225, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.62), sx < 0 ? mats.stoneDark : mats.stone);
+        sh.position.set(sx * 0.44, 1.00, 0);
+        sh.rotation.z = -sx * 0.38;
+        sh.scale.set(1.18, 0.92, 1.06);
         refs.body.add(sh);
+        const sTrim = mk(new THREE.TorusGeometry(0.195, 0.024, 8, 18), mats.trim);
+        sTrim.position.set(sx * 0.45, 0.95, 0); sTrim.rotation.x = Math.PI / 2; sTrim.rotation.y = sx * 0.38;
+        refs.body.add(sTrim);
       }
 
-      // Cabeza / Torre almenada biselada
+      // Cabeza / Torre almenada esculpida con ExtrudeGeometry biselado
       refs.head.position.set(0, 1.18, 0);
-      const hDome = mk(new THREE.CylinderGeometry(0.29, 0.24, 0.36, 8), mats.stone, { outline: 1.065 });
-      hDome.position.y = 0.16; refs.head.add(hDome);
+      const towerHead = mk(makeLathe([[0.22, -0.02], [0.25, 0.06], [0.27, 0.22], [0.31, 0.32], [0.28, 0.38], [0.01, 0.38]], 18), mats.stone);
+      refs.head.add(towerHead);
+      const merlGeo = makeExtrude((s) => {
+        s.moveTo(-0.055, -0.08); s.lineTo(0.055, -0.08); s.lineTo(0.065, 0.08); s.lineTo(-0.065, 0.08); s.closePath();
+      }, 0.075, 0.016, 0.016, 2);
       for (let i = 0; i < 6; i++) {
-        const a = (i / 6) * Math.PI * 2 + 0.2;
-        const merl = mk(new THREE.BoxGeometry(0.11, 0.18, 0.11), i % 2 ? mats.stoneDark : mats.trim, { outline: 1.09 });
-        merl.position.set(Math.cos(a) * 0.22, 0.39, Math.sin(a) * 0.22);
-        merl.rotation.y = -a;
+        const a = (i / 6) * Math.PI * 2 + 0.26;
+        const merl = mk(merlGeo, i % 2 ? mats.stoneDark : mats.trim);
+        merl.position.set(Math.cos(a) * 0.23, 0.41, Math.sin(a) * 0.23);
+        merl.rotation.y = -a + Math.PI / 2;
         refs.head.add(merl);
       }
-      // Placa facial cuadrada de gólem con textura toon ruda y brillante
-      const fPlate = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.30, 0.05), mats.stoneDark);
-      fPlate.position.set(0, 0.15, 0.245); refs.head.add(fPlate);
-      const rFace = addFaceDecal(refs.head, 0.36, 0.28, 0.15, 0.274, false);
+      // Placa facial de piedra con textura ruda
+      const fPlate = mk(makeExtrude((s) => {
+        s.moveTo(-0.17, -0.13); s.lineTo(0.17, -0.13); s.lineTo(0.19, 0.12); s.lineTo(-0.19, 0.12); s.closePath();
+      }, 0.04, 0.018, 0.014, 2), mats.stoneDark);
+      fPlate.position.set(0, 0.16, 0.245); refs.head.add(fPlate);
+      const rFace = addFaceDecal(refs.head, 0.35, 0.26, 0.16, 0.284, false);
       rFace.material = new THREE.MeshBasicMaterial({ map: makeFaceTexture("r", palKey, color, 0) });
       refs.props.faceMesh = rFace;
       refs.body.add(refs.head);
 
-      // Brazos colosales con puños octogonales
-      refs.armL.position.set(-0.52, 0.98, 0);
-      refs.armR.position.set(0.52, 0.98, 0);
-      for (const [ag, mat] of [[refs.armL, mats.stoneDark], [refs.armR, mats.stone]]) {
-        const upper = mk(new THREE.CylinderGeometry(0.12, 0.14, 0.44, 7), mat, { outline: 1.08 });
-        upper.position.y = -0.22; ag.add(upper);
-        const gauntlet = mk(new THREE.DodecahedronGeometry(0.22, 0), mat, { outline: 1.08 });
-        gauntlet.scale.set(1.05, 0.95, 1.15); gauntlet.position.y = -0.52; ag.add(gauntlet);
-        const band = mk(new THREE.TorusGeometry(0.16, 0.03, 5, 10), mats.trim, { outline: 1.05 });
-        band.rotation.x = Math.PI / 2; band.position.y = -0.34; ag.add(band);
-      }
+      refs.armL.position.set(-0.52, 0.94, 0);
+      refs.armR.position.set(0.52, 0.94, 0);
+      buildSculptArm(refs.armL, 0.12, 0.145, 0.50, mats.stoneDark, mats.stone);
+      buildSculptArm(refs.armR, 0.12, 0.145, 0.50, mats.stone, mats.stoneDark);
       refs.body.add(refs.armL, refs.armR);
+      refs.idle = { armL: [0.16, 0, 0.14], armR: [-0.14, 0, -0.14], weapon: [0, 0, 0], head: [0.03, 0, 0], bodyRotY: 0.06, capeX: 0 };
 
     } else if (type === "p") {
-      // PEÓN: escudero ágil con bufanda/capa corta, casco estilizado y alabarda sobredimensionada
-      refs.body.position.y = 0.12;
-      refs.legL.position.set(-0.10, 0.34, 0); refs.legR.position.set(0.10, 0.34, 0);
-      const lGeo = new THREE.CylinderGeometry(0.068, 0.082, 0.34, 8);
-      const lm1 = mk(lGeo, mats.dark, { outline: 1.09 }); lm1.position.y = -0.17; refs.legL.add(lm1);
-      const lm2 = mk(lGeo, mats.main, { outline: 1.09 }); lm2.position.y = -0.17; refs.legR.add(lm2);
+      // PEÓN: escudero ágil con casco sallet curvado, bufanda/capa fluida, escudo biselado y alabarda
+      refs.body.position.y = 0.14;
+      refs.legL.position.set(-0.10, 0.35, 0); refs.legR.position.set(0.10, 0.35, 0);
+      addRoundedLeg(refs.legL, 0.068, 0.062, 0.35, mats.dark);
+      addRoundedLeg(refs.legR, 0.068, 0.062, 0.35, mats.main);
       refs.body.add(refs.legL, refs.legR);
 
-      // Torso entallado con tabardo y hombreras
-      const tunic = mk(new THREE.CylinderGeometry(0.16, 0.27, 0.26, 10), mats.cloth, { outline: 1.07 });
-      tunic.position.y = 0.38; refs.body.add(tunic);
-      const chest = mk(new THREE.CylinderGeometry(0.23, 0.16, 0.34, 10), mats.main, { outline: 1.07 });
-      chest.position.y = 0.62; refs.body.add(chest);
-      const belt = mk(new THREE.TorusGeometry(0.18, 0.032, 6, 12), mats.trim, { outline: 1.04 });
-      belt.rotation.x = Math.PI / 2; belt.position.y = 0.48; refs.body.add(belt);
-      const scarf = mk(new THREE.TorusGeometry(0.17, 0.045, 7, 14), mats.cloth, { outline: 1.07 });
+      // Túnica + peto curvo torneado
+      const skirtP = makeLathe([[0.27, 0.24], [0.22, 0.36], [0.16, 0.50], [0.23, 0.68], [0.19, 0.78], [0.10, 0.80]], 20);
+      refs.body.add(mk(skirtP, mats.cloth));
+      const chestP = makeLathe([[0.165, 0.48], [0.205, 0.62], [0.235, 0.72], [0.16, 0.79]], 20);
+      chestP.scale(1.04, 1, 0.84);
+      refs.body.add(mk(chestP, mats.main));
+      const belt = mk(new THREE.TorusGeometry(0.175, 0.026, 8, 20), mats.trim);
+      belt.rotation.x = Math.PI / 2; belt.position.y = 0.485; refs.body.add(belt);
+      const scarf = mk(new THREE.TorusGeometry(0.155, 0.044, 10, 20), mats.cloth);
       scarf.rotation.x = Math.PI / 2; scarf.position.y = 0.78; refs.body.add(scarf);
-      refs.cape = addFlowCape(0.76, 0.22, 0.34, 0.46, -0.14);
+      addNeck(0.83, 0.08, 0.095, 0.12);
+      refs.cape = addFlowCape(0.77, 0.24, 0.38, 0.46, -0.15, 0.035);
 
-      refs.head.position.set(0, 0.90, 0);
-      refs.head.add(mk(new THREE.SphereGeometry(0.165, 14, 14), mats.skin, { outline: 1.065 }));
-      const brim = mk(new THREE.CylinderGeometry(0.19, 0.28, 0.11, 12), mats.metal, { outline: 1.07 });
-      brim.position.y = 0.09; refs.head.add(brim);
-      const dome = mk(new THREE.SphereGeometry(0.175, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.55), mats.metal, { outline: 1.07 });
-      dome.position.y = 0.10; refs.head.add(dome);
-      const finial = mk(new THREE.ConeGeometry(0.045, 0.14, 6), mats.trim, { outline: 1.09 });
-      finial.position.y = 0.28; refs.head.add(finial);
-      addFaceDecal(refs.head, 0.24, 0.23, 0.005, 0, true, 0.172);
+      // Cabeza + casco kettler/sallet suave con visera curva
+      refs.head.position.set(0, 0.92, 0);
+      refs.head.add(mk(new THREE.SphereGeometry(0.162, 18, 16), mats.skin));
+      const helmProfile = [
+        [0.275, 0.04], [0.215, 0.09], [0.185, 0.15], [0.162, 0.23], [0.10, 0.285], [0.02, 0.305], [0.008, 0.36]
+      ];
+      const helm = mk(makeLathe(helmProfile, 22), mats.metal);
+      helm.position.y = 0.02; refs.head.add(helm);
+      const helmTrim = mk(new THREE.TorusGeometry(0.185, 0.015, 8, 22), mats.trim);
+      helmTrim.rotation.x = Math.PI / 2; helmTrim.position.y = 0.115; refs.head.add(helmTrim);
+      addFaceDecal(refs.head, 0.24, 0.22, -0.005, 0, true, 0.169);
       refs.body.add(refs.head);
 
-      refs.armL.position.set(-0.25, 0.73, 0);
-      const shL = mk(new THREE.SphereGeometry(0.09, 8, 8), mats.metal, { outline: 1.09 }); refs.armL.add(shL);
-      const aL = mk(new THREE.CylinderGeometry(0.052, 0.06, 0.28, 7), mats.dark, { outline: 1.1 }); aL.position.y = -0.14; refs.armL.add(aL);
-      // Escudo anime redondeado con emblema
-      const buckler = mk(new THREE.CylinderGeometry(0.22, 0.19, 0.05, 8), mats.metal, { outline: 1.08 });
-      buckler.rotation.x = Math.PI / 2; buckler.position.set(-0.04, -0.22, 0.14); refs.armL.add(buckler);
-      const boss = mk(new THREE.OctahedronGeometry(0.065, 0), mats.trim, { outline: 1.09 });
-      boss.position.set(-0.04, -0.22, 0.19); refs.armL.add(boss);
+      // Brazo izquierdo con escudo biselado ExtrudeGeometry
+      refs.armL.position.set(-0.24, 0.72, 0);
+      buildSculptArm(refs.armL, 0.068, 0.056, 0.31, mats.dark, mats.metal);
+      const bucklerGeo = makeExtrude((s) => {
+        s.absarc(0, 0, 0.21, 0, Math.PI * 2, false);
+      }, 0.032, 0.014, 0.014, 3);
+      const buckler = mk(bucklerGeo, mats.metal);
+      buckler.position.set(-0.05, -0.22, 0.14);
+      buckler.rotation.y = 0.36;
+      refs.armL.add(buckler);
+      const boss = mk(new THREE.SphereGeometry(0.062, 12, 10), mats.trim);
+      boss.scale.set(1, 1, 0.65);
+      boss.position.set(-0.04, -0.22, 0.185);
+      refs.armL.add(boss);
       refs.body.add(refs.armL);
 
-      refs.armR.position.set(0.25, 0.73, 0);
-      const shR = mk(new THREE.SphereGeometry(0.09, 8, 8), mats.metal, { outline: 1.09 }); refs.armR.add(shR);
-      const aR = mk(new THREE.CylinderGeometry(0.052, 0.06, 0.28, 7), mats.main, { outline: 1.1 }); aR.position.y = -0.14; refs.armR.add(aR);
-      refs.weapon.position.set(0, -0.24, 0.10);
-      // Lanza-alabarda sobredimensionada estilo anime
-      const shaft = mk(new THREE.CylinderGeometry(0.025, 0.028, 1.38, 7), mats.wood, { outline: 1.15 });
-      shaft.position.y = 0.34; refs.weapon.add(shaft);
-      const blade = mk(new THREE.ConeGeometry(0.10, 0.42, 4), mats.metal, { outline: 1.09 });
-      blade.scale.set(0.65, 1, 1.25); blade.position.y = 1.16; refs.weapon.add(blade);
-      const collar = mk(new THREE.TorusGeometry(0.055, 0.018, 5, 8), mats.trim, { outline: 1.05 });
-      collar.rotation.x = Math.PI / 2; collar.position.y = 0.94; refs.weapon.add(collar);
+      // Brazo derecho con lanza-alabarda biselada
+      refs.armR.position.set(0.24, 0.72, 0);
+      buildSculptArm(refs.armR, 0.068, 0.056, 0.31, mats.main, mats.metal);
+      refs.weapon.position.set(0, -0.25, 0.09);
+      const shaft = mk(new THREE.CylinderGeometry(0.022, 0.026, 1.38, 12), mats.wood);
+      shaft.position.y = 0.35; refs.weapon.add(shaft);
+      const spearGeo = makeExtrude((s) => {
+        s.moveTo(0, 0.26); s.quadraticCurveTo(0.075, 0.02, 0.035, -0.14);
+        s.lineTo(0, -0.10); s.lineTo(-0.035, -0.14); s.quadraticCurveTo(-0.075, 0.02, 0, 0.26);
+      }, 0.02, 0.01, 0.012, 2);
+      const blade = mk(spearGeo, mats.metal);
+      blade.position.y = 1.14; refs.weapon.add(blade);
+      const axeGeo = makeExtrude((s) => {
+        s.moveTo(0, 0.08); s.quadraticCurveTo(0.18, 0.12, 0.19, -0.02);
+        s.quadraticCurveTo(0.16, -0.14, 0, -0.09); s.closePath();
+      }, 0.018, 0.008, 0.009, 2);
+      const axe = mk(axeGeo, mats.metal);
+      axe.position.set(0.08, 0.96, 0); refs.weapon.add(axe);
+      const collar = mk(new THREE.TorusGeometry(0.04, 0.014, 8, 12), mats.trim);
+      collar.rotation.x = Math.PI / 2; collar.position.y = 0.92; refs.weapon.add(collar);
       refs.armR.add(refs.weapon);
       refs.body.add(refs.armR);
 
-      // Pergamino de impuestos oculto (Peón vs Rey)
+      // Pergamino oculto (Peón vs Rey)
       const scroll = new THREE.Group();
-      const sPlane = mk(new THREE.PlaneGeometry(0.62, 0.98), new THREE.MeshBasicMaterial({ map: SCROLL_TEX, side: THREE.DoubleSide }), { cast: false, noOutline: true });
+      const sPlane = mk(new THREE.PlaneGeometry(0.62, 0.98), new THREE.MeshBasicMaterial({ map: SCROLL_TEX, side: THREE.DoubleSide }), { cast: false });
       scroll.add(sPlane);
-      const rTop = mk(new THREE.CylinderGeometry(0.05, 0.05, 0.68, 8), mats.wood, { outline: 1.09 });
+      const rTop = mk(new THREE.CylinderGeometry(0.045, 0.045, 0.68, 12), mats.wood);
       rTop.rotation.z = Math.PI / 2; rTop.position.y = 0.49; scroll.add(rTop);
       const rBot = rTop.clone(); rBot.position.y = -0.49; scroll.add(rBot);
       scroll.position.set(0.04, -0.08, 0.36); scroll.visible = false;
       refs.armR.add(scroll); refs.props.scroll = scroll;
 
-      const dagger = mk(new THREE.ConeGeometry(0.065, 0.42, 4), mats.metal, { outline: 1.1 });
-      dagger.rotation.x = Math.PI / 2; dagger.position.set(0, -0.18, 0.18); dagger.visible = false;
+      const dagger = mk(spearGeo, mats.metal);
+      dagger.scale.set(0.8, 0.72, 0.9); dagger.rotation.x = Math.PI / 2;
+      dagger.position.set(0, -0.18, 0.18); dagger.visible = false;
       refs.armR.add(dagger); refs.props.dagger = dagger;
 
+      refs.idle = { armL: [-0.24, 0.18, 0.12], armR: [-0.28, -0.12, -0.1], weapon: [0.22, 0, -0.08], head: [0.02, -0.08, 0], bodyRotY: 0.12, capeX: 0.08 };
+
     } else if (type === "n") {
-      // CABALLERO: silueta en V, hombreras marcadas, penacho anime curvo, capa ondulada y espadón gigante
-      refs.body.position.y = 0.12;
-      refs.legL.position.set(-0.13, 0.40, 0); refs.legR.position.set(0.13, 0.40, 0);
-      const lGeo = new THREE.CylinderGeometry(0.08, 0.095, 0.40, 8);
-      const lm1 = mk(lGeo, mats.dark, { outline: 1.09 }); lm1.position.y = -0.20; refs.legL.add(lm1);
-      const lm2 = mk(lGeo, mats.main, { outline: 1.09 }); lm2.position.y = -0.20; refs.legR.add(lm2);
+      // CABALLERO: corcel heroico esculpido, coraza anatómica, crin fluida, escudo heráldico biselado y espadón
+      refs.body.position.y = 0.14;
+      refs.legL.position.set(-0.13, 0.41, 0); refs.legR.position.set(0.13, 0.41, 0);
+      addRoundedLeg(refs.legL, 0.082, 0.072, 0.41, mats.dark);
+      addRoundedLeg(refs.legR, 0.082, 0.072, 0.41, mats.main);
       refs.body.add(refs.legL, refs.legR);
 
-      // Torso heroico ahusado
-      const waist = mk(new THREE.CylinderGeometry(0.18, 0.25, 0.26, 8), mats.cloth, { outline: 1.07 });
-      waist.position.y = 0.44; refs.body.add(waist);
-      const cuirass = mk(new THREE.CylinderGeometry(0.30, 0.18, 0.44, 8), mats.main, { outline: 1.065 });
-      cuirass.scale.z = 0.78; cuirass.position.y = 0.74; refs.body.add(cuirass);
-      const crest = mk(new THREE.OctahedronGeometry(0.09, 0), mats.trim, { outline: 1.08 });
-      crest.scale.set(0.9, 1.3, 0.5); crest.position.set(0, 0.76, 0.22); refs.body.add(crest);
-      refs.cape = addFlowCape(0.92, 0.28, 0.46, 0.76, -0.17);
+      // Faldón de batalla + coraza anatómica torneada
+      const fauld = mk(makeLathe([[0.27, 0.34], [0.23, 0.48], [0.19, 0.56]], 20), mats.cloth);
+      refs.body.add(fauld);
+      const cuirass = mk(makeLathe([
+        [0.185, 0.52], [0.24, 0.68], [0.30, 0.84], [0.26, 0.94], [0.13, 0.98]
+      ], 22), mats.main);
+      cuirass.scale.set(1.06, 1, 0.82);
+      refs.body.add(cuirass);
+      const waistBelt = mk(new THREE.TorusGeometry(0.195, 0.028, 8, 22), mats.trim);
+      waistBelt.rotation.x = Math.PI / 2; waistBelt.position.y = 0.53; refs.body.add(waistBelt);
+      // Emblema pectoral biselado
+      const emblemGeo = makeExtrude((s) => {
+        s.moveTo(0, 0.10); s.lineTo(0.08, 0.02); s.lineTo(0, -0.10); s.lineTo(-0.08, 0.02); s.closePath();
+      }, 0.025, 0.008, 0.008, 2);
+      const emblem = mk(emblemGeo, mats.trim);
+      emblem.position.set(0, 0.77, 0.245); refs.body.add(emblem);
+      addNeck(1.01, 0.125, 0.14, 0.14, mats.light);
+      refs.cape = addFlowCape(0.93, 0.30, 0.50, 0.76, -0.17, 0.055);
 
-      // Hombreras dramáticas al estilo anime (alas dobladas)
+      // Hombreras curvas laminadas
       for (const sx of [-1, 1]) {
-        const paul = mk(new THREE.SphereGeometry(0.17, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.65), mats.metal, { outline: 1.08 });
-        paul.position.set(sx * 0.34, 0.89, 0);
-        paul.rotation.z = -sx * 0.45;
-        paul.scale.set(1.2, 0.9, 1.1);
+        const paul = mk(new THREE.SphereGeometry(0.175, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.62), mats.metal);
+        paul.position.set(sx * 0.33, 0.88, 0);
+        paul.rotation.z = -sx * 0.44;
+        paul.scale.set(1.22, 0.92, 1.08);
         refs.body.add(paul);
-        const rim = mk(new THREE.TorusGeometry(0.14, 0.025, 5, 10), mats.trim, { outline: 1.05 });
-        rim.position.set(sx * 0.35, 0.85, 0); rim.rotation.x = Math.PI / 2; rim.rotation.y = sx * 0.45;
+        const rim = mk(new THREE.TorusGeometry(0.15, 0.02, 8, 18), mats.trim);
+        rim.position.set(sx * 0.34, 0.84, 0); rim.rotation.x = Math.PI / 2; rim.rotation.y = sx * 0.44;
         refs.body.add(rim);
       }
 
-      // Cabeza de CABALLO/CORCEL épico y cómico (hocico esculpido + fosas nasales + dentadura + crin cel-shaded)
-      refs.head.position.set(0, 1.08, 0);
-      const cranium = mk(new THREE.CylinderGeometry(0.165, 0.20, 0.34, 8), mats.main, { outline: 1.07 });
-      refs.head.add(cranium);
-      const brow = mk(new THREE.SphereGeometry(0.175, 10, 8), mats.light, { outline: 1.07 });
-      brow.position.set(0, 0.13, 0); refs.head.add(brow);
-      // Hocico proyectado hacia delante (+Z)
-      const snout = mk(new THREE.BoxGeometry(0.22, 0.20, 0.30), mats.light, { outline: 1.08 });
-      snout.position.set(0, -0.03, 0.22); snout.rotation.x = 0.22; refs.head.add(snout);
-      const muzzleTip = mk(new THREE.CylinderGeometry(0.105, 0.115, 0.10, 8), mats.metal, { outline: 1.08 });
-      muzzleTip.rotation.x = Math.PI / 2 + 0.22; muzzleTip.position.set(0, -0.07, 0.35); refs.head.add(muzzleTip);
-      // Fosas nasales marcadas
+      // Cabeza de corcel orgánico y cómico (cuello/cráneo curvo + hocico suave + crin fluida)
+      refs.head.position.set(0, 1.11, 0.01);
+      const skull = mk(makeLathe([[0.18, -0.12], [0.19, 0.02], [0.175, 0.14], [0.12, 0.24], [0.02, 0.26]], 20), mats.main);
+      skull.scale.set(0.96, 1, 1.04); refs.head.add(skull);
+      // Hocico esculpido redondeado hacia adelante
+      const snoutGeo = makeExtrude((s) => {
+        s.moveTo(-0.09, -0.12);
+        s.quadraticCurveTo(-0.12, 0.02, -0.075, 0.11);
+        s.lineTo(0.075, 0.11);
+        s.quadraticCurveTo(0.12, 0.02, 0.09, -0.12);
+        s.closePath();
+      }, 0.24, 0.036, 0.032, 3);
+      const snout = mk(snoutGeo, mats.light);
+      snout.position.set(0, -0.03, 0.22); snout.rotation.x = 0.28; refs.head.add(snout);
+      const muzzle = mk(new THREE.SphereGeometry(0.105, 14, 12), mats.metal);
+      muzzle.scale.set(1.06, 0.84, 0.86);
+      muzzle.position.set(0, -0.085, 0.345); refs.head.add(muzzle);
       for (const sx of [-1, 1]) {
-        const nos = mk(new THREE.SphereGeometry(0.028, 6, 6), mats.darkIron, { cast: false, noOutline: true });
-        nos.position.set(sx * 0.055, -0.04, 0.398); refs.head.add(nos);
+        const nos = mk(new THREE.SphereGeometry(0.024, 8, 8), mats.darkIron, { cast: false });
+        nos.position.set(sx * 0.052, -0.05, 0.415); refs.head.add(nos);
       }
-      // Dentadura / sonrisa orgullosa de caballero corcel
-      const teeth = mk(new THREE.BoxGeometry(0.14, 0.052, 0.04), mats.ermine, { outline: 1.08 });
-      teeth.position.set(0, -0.11, 0.365); refs.head.add(teeth);
-      // Orejas puntiagudas de corcel
+      const teeth = mk(makeExtrude((s) => {
+        s.moveTo(-0.065, -0.02); s.lineTo(0.065, -0.02); s.lineTo(0.06, 0.022); s.lineTo(-0.06, 0.022); s.closePath();
+      }, 0.03, 0.008, 0.008, 2), mats.ermine);
+      teeth.position.set(0, -0.125, 0.365); refs.head.add(teeth);
+      // Orejas puntiagudas suaves
+      const earGeo = makeExtrude((s) => {
+        s.moveTo(-0.042, 0); s.quadraticCurveTo(-0.04, 0.11, 0, 0.17); s.quadraticCurveTo(0.04, 0.11, 0.042, 0); s.closePath();
+      }, 0.022, 0.009, 0.009, 2);
       for (const sx of [-1, 1]) {
-        const ear = mk(new THREE.ConeGeometry(0.055, 0.18, 5), mats.main, { outline: 1.09 });
-        ear.position.set(sx * 0.115, 0.29, -0.02); ear.rotation.z = -sx * 0.22;
+        const ear = mk(earGeo, mats.main);
+        ear.position.set(sx * 0.105, 0.24, -0.02);
+        ear.rotation.z = -sx * 0.24; ear.rotation.y = sx * 0.2;
         refs.head.add(ear);
       }
-      // Ojos saltones expresivos anime en CanvasTexture
-      addFaceDecal(refs.head, 0.30, 0.20, 0.09, 0.175, true, 0.185);
-      // Crin / penacho en cel-shading de 2 mechones dinámicos
-      const p1 = mk(new THREE.ConeGeometry(0.10, 0.38, 7), mats.trim, { outline: 1.09 });
-      p1.position.set(0, 0.33, -0.06); p1.rotation.x = -0.35; refs.head.add(p1);
-      const p2 = mk(new THREE.ConeGeometry(0.09, 0.48, 7), mats.cloth, { outline: 1.09 });
-      p2.position.set(0, 0.24, -0.24); p2.rotation.x = -1.25; refs.head.add(p2);
+      addFaceDecal(refs.head, 0.30, 0.19, 0.095, 0.175, true, 0.188);
+      // Crin / penacho curvo heroico
+      addCurvedPlume(refs.head, [[0, 0.21, 0.01], [0, 0.36, -0.07], [0, 0.30, -0.25], [0, 0.10, -0.34]], 0.068, mats.trim);
+      addCurvedPlume(refs.head, [[0, 0.18, -0.09], [0, 0.12, -0.26], [0, -0.10, -0.32]], 0.056, mats.cloth);
       refs.body.add(refs.head);
 
-      // Escudo cometa heráldico
-      refs.armL.position.set(-0.34, 0.84, 0);
-      const aL = mk(new THREE.CylinderGeometry(0.06, 0.07, 0.32, 7), mats.dark, { outline: 1.09 }); aL.position.y = -0.15; refs.armL.add(aL);
-      const shield = mk(new THREE.CylinderGeometry(0.22, 0.06, 0.56, 4), mats.metal, { outline: 1.08 });
-      shield.scale.set(1.15, 1, 0.22); shield.rotation.y = Math.PI / 4;
-      shield.position.set(-0.08, -0.22, 0.20); refs.armL.add(shield);
-      const gem = mk(new THREE.OctahedronGeometry(0.10, 0), mats.trim, { outline: 1.08 });
-      gem.scale.set(0.85, 1.3, 0.45); gem.position.set(-0.08, -0.20, 0.26); refs.armL.add(gem);
+      // Escudo heráldico biselado (ExtrudeGeometry)
+      refs.armL.position.set(-0.33, 0.82, 0);
+      buildSculptArm(refs.armL, 0.078, 0.065, 0.33, mats.dark, mats.metal);
+      const kiteGeo = makeExtrude((s) => {
+        s.moveTo(-0.20, 0.26); s.quadraticCurveTo(0, 0.32, 0.20, 0.26);
+        s.quadraticCurveTo(0.22, -0.04, 0, -0.32);
+        s.quadraticCurveTo(-0.22, -0.04, -0.20, 0.26);
+      }, 0.036, 0.015, 0.014, 3);
+      const shield = mk(kiteGeo, mats.metal);
+      shield.position.set(-0.07, -0.21, 0.18);
+      shield.rotation.y = 0.42;
+      refs.armL.add(shield);
+      const gem = mk(new THREE.OctahedronGeometry(0.085, 0), mats.trim);
+      gem.scale.set(0.85, 1.25, 0.45);
+      gem.position.set(-0.06, -0.19, 0.225); gem.rotation.y = 0.42;
+      refs.armL.add(gem);
       refs.body.add(refs.armL);
 
-      // Espadón anime sobredimensionado
-      refs.armR.position.set(0.34, 0.84, 0);
-      const aR = mk(new THREE.CylinderGeometry(0.06, 0.07, 0.32, 7), mats.main, { outline: 1.09 }); aR.position.y = -0.15; refs.armR.add(aR);
-      refs.weapon.position.set(0, -0.26, 0.12);
-      const grip = mk(new THREE.CylinderGeometry(0.032, 0.032, 0.24, 6), mats.wood, { outline: 1.12 });
+      // Espadón biselado heroico
+      refs.armR.position.set(0.33, 0.82, 0);
+      buildSculptArm(refs.armR, 0.078, 0.065, 0.33, mats.main, mats.metal);
+      refs.weapon.position.set(0, -0.27, 0.11);
+      const grip = mk(new THREE.CylinderGeometry(0.028, 0.032, 0.26, 10), mats.wood);
       grip.position.y = -0.02; refs.weapon.add(grip);
-      const guard = mk(new THREE.BoxGeometry(0.38, 0.065, 0.08), mats.trim, { outline: 1.08 });
-      guard.position.y = 0.10; refs.weapon.add(guard);
-      const blade = mk(new THREE.BoxGeometry(0.14, 0.96, 0.045), mats.metal, { outline: 1.07 });
-      blade.position.y = 0.60; refs.weapon.add(blade);
-      const tip = mk(new THREE.ConeGeometry(0.10, 0.26, 4), mats.metal, { outline: 1.08 });
-      tip.scale.set(1.0, 1.0, 0.32); tip.rotation.y = Math.PI / 4; tip.position.y = 1.20; refs.weapon.add(tip);
+      const pommel = mk(new THREE.SphereGeometry(0.046, 10, 8), mats.trim);
+      pommel.position.y = -0.15; refs.weapon.add(pommel);
+      const guardGeo = makeExtrude((s) => {
+        s.moveTo(-0.20, 0.02); s.quadraticCurveTo(0, -0.02, 0.20, 0.02);
+        s.lineTo(0.22, -0.035); s.quadraticCurveTo(0, -0.065, -0.22, -0.035); s.closePath();
+      }, 0.048, 0.012, 0.012, 2);
+      const guard = mk(guardGeo, mats.trim);
+      guard.position.y = 0.11; refs.weapon.add(guard);
+      const bladeGeo = makeExtrude((s) => {
+        s.moveTo(-0.065, -0.46); s.lineTo(0.065, -0.46);
+        s.lineTo(0.052, 0.34); s.lineTo(0, 0.56); s.lineTo(-0.052, 0.34); s.closePath();
+      }, 0.022, 0.012, 0.014, 2);
+      const blade = mk(bladeGeo, mats.metal);
+      blade.position.y = 0.58; refs.weapon.add(blade);
       refs.armR.add(refs.weapon);
       refs.body.add(refs.armR);
 
-    } else if (type === "b") {
-      // ALFIL: túnica ondulante, mitra curva estilizada, báculo gigante con aro flotante luminoso
-      refs.body.position.y = 0.12;
-      const skirt = mk(new THREE.CylinderGeometry(0.17, 0.38, 0.68, 12), mats.main, { outline: 1.06 });
-      skirt.position.y = 0.34; refs.body.add(skirt);
-      const upper = mk(new THREE.CylinderGeometry(0.24, 0.17, 0.36, 10), mats.light, { outline: 1.065 });
-      upper.position.y = 0.80; refs.body.add(upper);
-      const stole = mk(new THREE.BoxGeometry(0.13, 0.96, 0.30), mats.trim, { outline: 1.06 });
-      stole.scale.z = 0.52; stole.position.set(0, 0.49, 0.14); refs.body.add(stole);
-      refs.cape = addFlowCape(0.94, 0.26, 0.42, 0.78, -0.15);
+      refs.idle = { armL: [-0.26, 0.22, 0.14], armR: [-0.36, -0.14, -0.12], weapon: [0.32, 0.08, -0.10], head: [0.02, -0.06, 0], bodyRotY: 0.14, capeX: 0.10 };
 
-      refs.head.position.set(0, 1.08, 0);
-      refs.head.add(mk(new THREE.SphereGeometry(0.16, 14, 14), mats.skin, { outline: 1.065 }));
-      addFaceDecal(refs.head, 0.24, 0.23, 0.015, 0, true, 0.168);
-      // Barba puntiaguda astuta de mago/clérigo
-      const wizBeard = mk(new THREE.ConeGeometry(0.085, 0.22, 6), mats.ermine, { outline: 1.08 });
-      wizBeard.rotation.x = Math.PI - 0.18; wizBeard.position.set(0, -0.15, 0.11);
-      refs.head.add(wizBeard);
-      const mitre = mk(new THREE.ConeGeometry(0.19, 0.56, 6), mats.light, { outline: 1.07 });
-      mitre.scale.z = 0.72; mitre.position.y = 0.33; refs.head.add(mitre);
-      const mTrim = mk(new THREE.TorusGeometry(0.18, 0.028, 6, 12), mats.trim, { outline: 1.05 });
-      mTrim.rotation.x = Math.PI / 2; mTrim.position.y = 0.12; refs.head.add(mTrim);
-      const crossV = mk(new THREE.BoxGeometry(0.045, 0.24, 0.045), mats.trim, { outline: 1.09 });
-      crossV.position.set(0, 0.28, 0.11); refs.head.add(crossV);
-      const crossH = mk(new THREE.BoxGeometry(0.16, 0.045, 0.045), mats.trim, { outline: 1.09 });
-      crossH.position.set(0, 0.32, 0.11); refs.head.add(crossH);
+    } else if (type === "b") {
+      // ALFIL: túnica fluida torneada, estola curva, mitra biselada, manto ondulante y báculo curvo
+      refs.body.position.y = 0.14;
+      const robeProfile = [
+        [0.01, 0.0], [0.38, 0.0], [0.36, 0.10], [0.29, 0.28], [0.21, 0.48],
+        [0.165, 0.62], [0.21, 0.78], [0.25, 0.90], [0.16, 0.98], [0.09, 1.00],
+      ];
+      refs.body.add(mk(makeLathe(robeProfile, 26), mats.main));
+      const mantle = mk(makeLathe([[0.30, 0.78], [0.26, 0.89], [0.17, 0.97], [0.11, 0.99]], 22), mats.light);
+      refs.body.add(mantle);
+      // Estola frontal orgánica curvada
+      const stoleGeo = makeExtrude((s) => {
+        s.moveTo(-0.065, 0.44); s.lineTo(0.065, 0.44); s.lineTo(0.082, -0.44);
+        s.lineTo(0, -0.49); s.lineTo(-0.082, -0.44); s.closePath();
+      }, 0.025, 0.008, 0.008, 2);
+      const stole = mk(stoleGeo, mats.trim);
+      stole.position.set(0, 0.50, 0.235); stole.rotation.x = -0.16; refs.body.add(stole);
+      const belt = mk(new THREE.TorusGeometry(0.175, 0.024, 8, 22), mats.trim);
+      belt.rotation.x = Math.PI / 2; belt.position.y = 0.61; refs.body.add(belt);
+      addNeck(1.03, 0.082, 0.095, 0.10);
+      refs.cape = addFlowCape(0.95, 0.28, 0.46, 0.80, -0.15, 0.05);
+
+      refs.head.position.set(0, 1.11, 0);
+      refs.head.add(mk(new THREE.SphereGeometry(0.158, 18, 16), mats.skin));
+      addFaceDecal(refs.head, 0.24, 0.22, 0.01, 0, true, 0.166);
+      const wizBeard = mk(makeLathe([[0.005, -0.24], [0.065, -0.14], [0.105, -0.02], [0.09, 0.02]], 14), mats.ermine);
+      wizBeard.position.set(0, -0.04, 0.115); wizBeard.rotation.x = 0.18; refs.head.add(wizBeard);
+      // Mitra papal/mágica esculpida con ExtrudeGeometry biselado
+      const mitreGeo = makeExtrude((s) => {
+        s.moveTo(-0.17, -0.02); s.quadraticCurveTo(-0.19, 0.20, 0, 0.46);
+        s.quadraticCurveTo(0.19, 0.20, 0.17, -0.02); s.closePath();
+      }, 0.19, 0.026, 0.022, 3);
+      const mitre = mk(mitreGeo, mats.light);
+      mitre.position.set(0, 0.28, -0.01); refs.head.add(mitre);
+      const mTrim = mk(new THREE.TorusGeometry(0.172, 0.022, 8, 22), mats.trim);
+      mTrim.rotation.x = Math.PI / 2; mTrim.position.y = 0.115; refs.head.add(mTrim);
+      const crossV = mk(makeExtrude((s) => { s.moveTo(-0.02, -0.11); s.lineTo(0.02, -0.11); s.lineTo(0.02, 0.11); s.lineTo(-0.02, 0.11); s.closePath(); }, 0.02, 0.006, 0.006, 2), mats.trim);
+      crossV.position.set(0, 0.29, 0.118); refs.head.add(crossV);
+      const crossH = mk(makeExtrude((s) => { s.moveTo(-0.07, -0.02); s.lineTo(0.07, -0.02); s.lineTo(0.07, 0.02); s.lineTo(-0.07, 0.02); s.closePath(); }, 0.02, 0.006, 0.006, 2), mats.trim);
+      crossH.position.set(0, 0.32, 0.118); refs.head.add(crossH);
       refs.body.add(refs.head);
 
-      refs.armL.position.set(-0.27, 0.85, 0);
-      const aL = mk(new THREE.CylinderGeometry(0.06, 0.085, 0.34, 8), mats.dark, { outline: 1.09 }); aL.position.y = -0.16; refs.armL.add(aL);
+      refs.armL.position.set(-0.26, 0.85, 0);
+      buildSculptArm(refs.armL, 0.068, 0.072, 0.34, mats.dark, mats.skin);
       refs.body.add(refs.armL);
 
-      refs.armR.position.set(0.27, 0.85, 0);
-      const aR = mk(new THREE.CylinderGeometry(0.06, 0.085, 0.34, 8), mats.main, { outline: 1.09 }); aR.position.y = -0.16; refs.armR.add(aR);
-      refs.weapon.position.set(0.02, -0.22, 0.12);
-      const staff = mk(new THREE.CylinderGeometry(0.032, 0.04, 1.48, 8), mats.trim, { outline: 1.12 });
-      staff.position.y = 0.38; refs.weapon.add(staff);
-      const crook = mk(new THREE.TorusGeometry(0.18, 0.036, 7, 16, Math.PI * 1.45), mats.trim, { outline: 1.08 });
-      crook.position.set(0, 1.14, 0); crook.rotation.z = -0.35; refs.weapon.add(crook);
-      const orb = mk(new THREE.OctahedronGeometry(0.11, 0), mats.glow, { cast: false, noOutline: true });
-      orb.position.set(0, 1.14, 0); refs.weapon.add(orb);
-      const halo = mk(new THREE.TorusGeometry(0.24, 0.018, 5, 18), mats.glow, { cast: false, noOutline: true });
-      halo.position.set(0, 1.14, 0); halo.rotation.x = 0.9; refs.weapon.add(halo);
+      refs.armR.position.set(0.26, 0.85, 0);
+      buildSculptArm(refs.armR, 0.068, 0.072, 0.34, mats.main, mats.skin);
+      refs.weapon.position.set(0.02, -0.24, 0.12);
+      const staffCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, -0.34, 0), new THREE.Vector3(0, 0.45, 0),
+        new THREE.Vector3(0, 1.02, 0), new THREE.Vector3(-0.14, 1.24, 0),
+        new THREE.Vector3(0.04, 1.38, 0), new THREE.Vector3(0.16, 1.22, 0),
+        new THREE.Vector3(0.05, 1.12, 0),
+      ]);
+      refs.weapon.add(mk(new THREE.TubeGeometry(staffCurve, 30, 0.028, 10, false), mats.trim));
+      const orb = mk(new THREE.OctahedronGeometry(0.105, 1), mats.glow, { cast: false });
+      orb.position.set(0.01, 1.20, 0); refs.weapon.add(orb);
+      const halo = mk(new THREE.TorusGeometry(0.22, 0.016, 8, 26), mats.glow, { cast: false });
+      halo.position.set(0.01, 1.20, 0); halo.rotation.x = 0.9; refs.weapon.add(halo);
       refs.props.orb = orb; refs.props.halo = halo;
       refs.armR.add(refs.weapon);
       refs.body.add(refs.armR);
 
-    } else if (type === "q") {
-      // REINA: vestido de gala estilizado, corona de puntas anime, capa teatral y orbe estelar con anillo flotante
-      refs.body.position.y = 0.12;
-      const skirt = mk(new THREE.CylinderGeometry(0.15, 0.44, 0.72, 12), mats.cloth, { outline: 1.055 });
-      skirt.position.y = 0.36; refs.body.add(skirt);
-      const petal = mk(new THREE.TorusGeometry(0.32, 0.045, 6, 10), mats.trim, { outline: 1.05 });
-      petal.rotation.x = Math.PI / 2; petal.position.y = 0.34; refs.body.add(petal);
-      const bodice = mk(new THREE.CylinderGeometry(0.21, 0.13, 0.36, 10), mats.main, { outline: 1.065 });
-      bodice.position.y = 0.86; refs.body.add(bodice);
-      const collar = mk(new THREE.ConeGeometry(0.24, 0.18, 8, 1, true), mats.ermine, { outline: 1.06, cast: false });
-      collar.position.y = 1.04; refs.body.add(collar);
-      refs.cape = addFlowCape(0.98, 0.25, 0.52, 0.90, -0.17);
+      refs.idle = { armL: [-0.18, 0.08, 0.16], armR: [-0.24, -0.06, -0.1], weapon: [0.16, 0, -0.08], head: [0.02, 0.04, -0.03], bodyRotY: -0.08, capeX: 0.08 };
 
-      refs.head.position.set(0, 1.18, 0);
-      refs.head.add(mk(new THREE.SphereGeometry(0.16, 14, 14), mats.skin, { outline: 1.065 }));
-      const hairBack = mk(new THREE.SphereGeometry(0.19, 12, 10), mats.hair, { outline: 1.07 });
-      hairBack.scale.set(1.05, 1.15, 1.0); hairBack.position.set(0, 0.02, -0.07); refs.head.add(hairBack);
-      const ponytail = mk(new THREE.ConeGeometry(0.11, 0.46, 7), mats.hair, { outline: 1.08 });
-      ponytail.position.set(0, -0.10, -0.22); ponytail.rotation.x = -0.35; refs.head.add(ponytail);
-      addFaceDecal(refs.head, 0.24, 0.23, 0.01, 0, true, 0.168);
-      const tiara = mk(new THREE.CylinderGeometry(0.16, 0.13, 0.12, 7, 1, true), mats.trim, { outline: 1.06 });
-      tiara.position.y = 0.16; refs.head.add(tiara);
+    } else if (type === "q") {
+      // REINA: vestido imperial curvo torneado, cuello gorguera, corona biselada, manto real largo y orbe astral
+      refs.body.position.y = 0.14;
+      const gownProfile = [
+        [0.01, 0.0], [0.43, 0.0], [0.40, 0.10], [0.33, 0.28], [0.23, 0.48],
+        [0.145, 0.68], [0.175, 0.80], [0.22, 0.92], [0.15, 1.02], [0.085, 1.04],
+      ];
+      refs.body.add(mk(makeLathe(gownProfile, 28), mats.cloth));
+      const bodice = mk(makeLathe([[0.148, 0.68], [0.195, 0.82], [0.228, 0.92], [0.155, 1.02]], 24), mats.main);
+      bodice.scale.set(1.04, 1, 0.82); refs.body.add(bodice);
+      const sash = mk(new THREE.TorusGeometry(0.165, 0.026, 8, 22), mats.trim);
+      sash.rotation.x = Math.PI / 2; sash.position.y = 0.67; refs.body.add(sash);
+      const hemTrim = mk(new THREE.TorusGeometry(0.37, 0.022, 8, 28), mats.trim);
+      hemTrim.rotation.x = Math.PI / 2; hemTrim.position.y = 0.14; refs.body.add(hemTrim);
+      // Cuello real de armiño en arco suave
+      const collar = mk(makeLathe([[0.11, 0.99], [0.22, 1.07], [0.24, 1.12]], 20), mats.ermine);
+      refs.body.add(collar);
+      addNeck(1.08, 0.072, 0.085, 0.12);
+      refs.cape = addFlowCape(1.00, 0.28, 0.56, 0.90, -0.17, 0.065);
+
+      refs.head.position.set(0, 1.19, 0);
+      refs.head.add(mk(new THREE.SphereGeometry(0.156, 18, 16), mats.skin));
+      const hairCap = mk(new THREE.SphereGeometry(0.176, 16, 14), mats.hair);
+      hairCap.scale.set(1.04, 1.08, 1.04); hairCap.position.set(0, 0.025, -0.055); refs.head.add(hairCap);
+      addCurvedPlume(refs.head, [[0, 0.08, -0.16], [0, -0.08, -0.26], [0, -0.28, -0.24], [0, -0.44, -0.28]], 0.085, mats.hair);
+      addFaceDecal(refs.head, 0.24, 0.22, 0.005, 0, true, 0.164);
+      // Corona-tiara esculpida biselada
+      const tiaraBand = mk(new THREE.TorusGeometry(0.152, 0.024, 8, 22), mats.trim);
+      tiaraBand.rotation.x = Math.PI / 2; tiaraBand.position.y = 0.145; refs.head.add(tiaraBand);
+      const spireGeo = makeExtrude((s) => {
+        s.moveTo(-0.032, 0); s.quadraticCurveTo(-0.02, 0.08, 0, 0.16);
+        s.quadraticCurveTo(0.02, 0.08, 0.032, 0); s.closePath();
+      }, 0.018, 0.006, 0.006, 2);
       for (let i = 0; i < 6; i++) {
         const a = (i / 6) * Math.PI * 2;
-        const sp = mk(new THREE.ConeGeometry(0.036, i === 0 ? 0.22 : 0.15, 5), mats.trim, { outline: 1.09 });
-        sp.position.set(Math.cos(a) * 0.13, i === 0 ? 0.29 : 0.25, Math.sin(a) * 0.13);
+        const sp = mk(spireGeo, mats.trim);
+        sp.scale.y = i === 0 ? 1.35 : 0.92;
+        sp.position.set(Math.cos(a) * 0.145, 0.155, Math.sin(a) * 0.145);
+        sp.rotation.y = -a + Math.PI / 2;
         refs.head.add(sp);
       }
       refs.body.add(refs.head);
 
-      refs.armL.position.set(-0.25, 0.92, 0);
-      const aL = mk(new THREE.CylinderGeometry(0.052, 0.068, 0.34, 8), mats.dark, { outline: 1.09 }); aL.position.y = -0.16; refs.armL.add(aL);
+      refs.armL.position.set(-0.24, 0.92, 0);
+      buildSculptArm(refs.armL, 0.06, 0.052, 0.34, mats.dark, mats.skin);
       refs.body.add(refs.armL);
 
-      refs.armR.position.set(0.25, 0.92, 0);
-      const aR = mk(new THREE.CylinderGeometry(0.052, 0.068, 0.34, 8), mats.main, { outline: 1.09 }); aR.position.y = -0.16; refs.armR.add(aR);
-      const orb = mk(new THREE.OctahedronGeometry(0.14, 1), mats.glow, { cast: false, noOutline: true });
-      orb.position.set(0, -0.26, 0.24); refs.armR.add(orb);
-      const ring = mk(new THREE.TorusGeometry(0.24, 0.022, 6, 18), mats.trim, { cast: false, noOutline: true });
+      refs.armR.position.set(0.24, 0.92, 0);
+      buildSculptArm(refs.armR, 0.06, 0.052, 0.34, mats.main, mats.skin);
+      const orb = mk(new THREE.OctahedronGeometry(0.13, 1), mats.glow, { cast: false });
+      orb.position.set(0, -0.26, 0.25); refs.armR.add(orb);
+      const ring = mk(new THREE.TorusGeometry(0.23, 0.02, 8, 26), mats.trim, { cast: false });
       ring.position.copy(orb.position); ring.rotation.x = 1.1; refs.armR.add(ring);
       refs.props.orb = orb; refs.props.halo = ring;
       refs.body.add(refs.armR);
 
-    } else if (type === "k") {
-      // REY: hombros majestuosos, armiño mullido, corona alta multi-puntas y cetro real sobredimensionado
-      refs.body.position.y = 0.12;
-      const robe = mk(new THREE.CylinderGeometry(0.28, 0.40, 0.96, 12), mats.main, { outline: 1.055 });
-      robe.position.y = 0.48; refs.body.add(robe);
-      const sash = mk(new THREE.TorusGeometry(0.32, 0.045, 6, 14), mats.trim, { outline: 1.04 });
-      sash.rotation.x = Math.PI / 2; sash.position.y = 0.56; refs.body.add(sash);
-      const ermine = mk(new THREE.TorusGeometry(0.24, 0.10, 8, 14), mats.ermine, { outline: 1.06 });
-      ermine.rotation.x = Math.PI / 2; ermine.position.y = 0.96; refs.body.add(ermine);
-      refs.cape = addFlowCape(0.98, 0.34, 0.56, 0.94, -0.22);
+      refs.idle = { armL: [-0.14, 0.1, 0.2], armR: [-0.36, -0.1, -0.14], weapon: [0, 0, 0], head: [0, 0.06, 0.02], bodyRotY: -0.06, capeX: 0.09 };
 
-      refs.head.position.set(0, 1.18, 0);
-      refs.head.add(mk(new THREE.SphereGeometry(0.175, 14, 14), mats.skin, { outline: 1.065 }));
-      const beard = mk(new THREE.ConeGeometry(0.175, 0.34, 8), mats.ermine, { outline: 1.08 });
-      beard.rotation.x = Math.PI - 0.14; beard.position.set(0, -0.14, 0.09); refs.head.add(beard);
-      // Bigote frondoso cómico de monarca veterano
+    } else if (type === "k") {
+      // REY: túnica imperial majestuosa, manto de armiño, barba torneada, corona alta biselada y cetro
+      refs.body.position.y = 0.14;
+      const robeProfile = [
+        [0.01, 0.0], [0.41, 0.0], [0.39, 0.14], [0.33, 0.38],
+        [0.29, 0.62], [0.34, 0.84], [0.27, 0.99], [0.16, 1.03],
+      ];
+      refs.body.add(mk(makeLathe(robeProfile, 26), mats.main));
+      const sash = mk(new THREE.TorusGeometry(0.30, 0.036, 10, 24), mats.trim);
+      sash.rotation.x = Math.PI / 2; sash.position.y = 0.56; refs.body.add(sash);
+      const ermine = mk(new THREE.TorusGeometry(0.24, 0.092, 12, 24), mats.ermine);
+      ermine.rotation.x = Math.PI / 2; ermine.position.y = 0.96; refs.body.add(ermine);
+      addNeck(1.06, 0.095, 0.11, 0.12);
+      refs.cape = addFlowCape(0.98, 0.36, 0.58, 0.94, -0.22, 0.06);
+
+      refs.head.position.set(0, 1.19, 0);
+      refs.head.add(mk(new THREE.SphereGeometry(0.172, 18, 16), mats.skin));
+      const beard = mk(makeLathe([[0.01, -0.31], [0.12, -0.18], [0.165, -0.05], [0.14, 0.03]], 18), mats.ermine);
+      beard.position.set(0, -0.02, 0.085); beard.rotation.x = 0.14; refs.head.add(beard);
       for (const sx of [-1, 1]) {
-        const must = mk(new THREE.ConeGeometry(0.055, 0.19, 6), mats.ermine, { outline: 1.09 });
-        must.rotation.z = sx * (Math.PI * 0.42);
-        must.position.set(sx * 0.095, -0.04, 0.165);
-        refs.head.add(must);
+        addCurvedPlume(refs.head, [[0, -0.035, 0.16], [sx * 0.09, -0.025, 0.175], [sx * 0.18, -0.06, 0.12]], 0.038, mats.ermine);
       }
-      addFaceDecal(refs.head, 0.26, 0.24, 0.03, 0, true, 0.183);
-      const crown = mk(new THREE.CylinderGeometry(0.21, 0.16, 0.20, 8), mats.trim, { outline: 1.065 });
-      crown.position.y = 0.20; refs.head.add(crown);
-      const cV = mk(new THREE.BoxGeometry(0.05, 0.26, 0.05), mats.trim, { outline: 1.09 }); cV.position.y = 0.40; refs.head.add(cV);
-      const cH = mk(new THREE.BoxGeometry(0.18, 0.05, 0.05), mats.trim, { outline: 1.09 }); cH.position.y = 0.42; refs.head.add(cH);
-      const cGem = mk(new THREE.OctahedronGeometry(0.06, 0), mats.glow, { cast: false, noOutline: true });
-      cGem.position.set(0, 0.22, 0.20); refs.head.add(cGem);
+      addFaceDecal(refs.head, 0.26, 0.24, 0.03, 0, true, 0.18);
+      // Corona real torneada con arcos y cruz biselada
+      const crownBand = mk(makeLathe([[0.155, 0.12], [0.195, 0.24], [0.175, 0.30], [0.15, 0.30]], 20), mats.trim);
+      refs.head.add(crownBand);
+      const velvetCap = mk(new THREE.SphereGeometry(0.148, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.55), mats.cloth);
+      velvetCap.position.y = 0.20; refs.head.add(velvetCap);
+      const crossGeo = makeExtrude((s) => {
+        s.moveTo(-0.022, -0.10); s.lineTo(0.022, -0.10); s.lineTo(0.022, 0.0);
+        s.lineTo(0.085, 0.0); s.lineTo(0.085, 0.044); s.lineTo(0.022, 0.044);
+        s.lineTo(0.022, 0.11); s.lineTo(-0.022, 0.11); s.lineTo(-0.022, 0.044);
+        s.lineTo(-0.085, 0.044); s.lineTo(-0.085, 0.0); s.lineTo(-0.022, 0.0); s.closePath();
+      }, 0.026, 0.008, 0.008, 2);
+      const cCross = mk(crossGeo, mats.trim);
+      cCross.position.y = 0.42; refs.head.add(cCross);
+      const cGem = mk(new THREE.OctahedronGeometry(0.052, 0), mats.glow, { cast: false });
+      cGem.position.set(0, 0.21, 0.192); refs.head.add(cGem);
       refs.body.add(refs.head);
 
       refs.armL.position.set(-0.33, 0.90, 0);
-      const aL = mk(new THREE.CylinderGeometry(0.068, 0.082, 0.34, 8), mats.dark, { outline: 1.09 }); aL.position.y = -0.16; refs.armL.add(aL);
+      buildSculptArm(refs.armL, 0.072, 0.068, 0.34, mats.dark, mats.skin);
       refs.body.add(refs.armL);
 
       refs.armR.position.set(0.33, 0.90, 0);
-      const aR = mk(new THREE.CylinderGeometry(0.068, 0.082, 0.34, 8), mats.main, { outline: 1.09 }); aR.position.y = -0.16; refs.armR.add(aR);
+      buildSculptArm(refs.armR, 0.072, 0.068, 0.34, mats.main, mats.skin);
       refs.weapon.position.set(0, -0.26, 0.12);
-      const scepter = mk(new THREE.CylinderGeometry(0.032, 0.036, 0.88, 8), mats.trim, { outline: 1.12 });
-      scepter.position.y = 0.32; refs.weapon.add(scepter);
-      const jewel = mk(new THREE.OctahedronGeometry(0.13, 0), mats.glow, { cast: false, noOutline: true });
-      jewel.position.y = 0.82; refs.weapon.add(jewel);
-      const jRing = mk(new THREE.TorusGeometry(0.18, 0.02, 5, 14), mats.trim, { outline: 1.05 });
-      jRing.position.y = 0.82; jRing.rotation.x = 0.7; refs.weapon.add(jRing);
+      const scepter = mk(makeLathe([[0.036, -0.10], [0.022, 0.30], [0.04, 0.66], [0.028, 0.72]], 14), mats.trim);
+      refs.weapon.add(scepter);
+      const jewel = mk(new THREE.OctahedronGeometry(0.115, 0), mats.glow, { cast: false });
+      jewel.position.y = 0.80; refs.weapon.add(jewel);
+      const jRing = mk(new THREE.TorusGeometry(0.175, 0.02, 8, 22), mats.trim);
+      jRing.position.y = 0.80; jRing.rotation.x = 0.7; refs.weapon.add(jRing);
       refs.armR.add(refs.weapon);
 
-      // Props ocultos estilizados (pistola, bomba, mayal)
+      // Props ocultos (pistola, bomba, mayal)
       const pistol = new THREE.Group();
-      const grip = mk(new THREE.BoxGeometry(0.08, 0.22, 0.12), mats.wood, { outline: 1.09 });
-      grip.position.set(0, -0.06, 0.04); grip.rotation.x = 0.3; pistol.add(grip);
-      const barrel = mk(new THREE.CylinderGeometry(0.042, 0.05, 0.56, 8), mats.darkIron, { outline: 1.09 });
+      const pGrip = mk(makeExtrude((s) => { s.moveTo(-0.04, -0.11); s.lineTo(0.04, -0.11); s.lineTo(0.055, 0.09); s.lineTo(-0.03, 0.09); s.closePath(); }, 0.06, 0.01, 0.01, 2), mats.wood);
+      pGrip.position.set(0, -0.06, 0.04); pGrip.rotation.x = 0.3; pistol.add(pGrip);
+      const barrel = mk(new THREE.CylinderGeometry(0.038, 0.048, 0.56, 14), mats.darkIron);
       barrel.rotation.x = Math.PI / 2; barrel.position.set(0, 0.03, 0.28); pistol.add(barrel);
       pistol.position.set(0, -0.26, 0.08); pistol.visible = false;
       refs.armR.add(pistol); refs.props.pistol = pistol;
 
       const bomb = new THREE.Group();
-      bomb.add(mk(new THREE.SphereGeometry(0.22, 12, 12), mats.darkIron, { outline: 1.08 }));
-      const spark = mk(new THREE.OctahedronGeometry(0.08, 0), new THREE.MeshBasicMaterial({ color: 0xffe066 }), { cast: false, noOutline: true });
-      spark.position.set(0, 0.28, 0); bomb.add(spark);
+      bomb.add(mk(new THREE.SphereGeometry(0.21, 18, 16), mats.darkIron));
+      const spark = mk(new THREE.OctahedronGeometry(0.08, 0), new THREE.MeshBasicMaterial({ color: 0xffe066 }), { cast: false });
+      spark.position.set(0, 0.27, 0); bomb.add(spark);
       bomb.position.set(0, -0.26, 0.26); bomb.visible = false;
       refs.armR.add(bomb); refs.props.bomb = bomb;
 
       const flail = new THREE.Group();
-      const chain = mk(new THREE.CylinderGeometry(0.02, 0.02, 0.54, 6), mats.darkIron, { outline: 1.15 });
+      const chain = mk(new THREE.CylinderGeometry(0.018, 0.018, 0.54, 8), mats.darkIron);
       chain.position.y = 0.27; flail.add(chain);
-      const ball = mk(new THREE.DodecahedronGeometry(0.17, 0), mats.darkIron, { outline: 1.09 });
+      const ball = mk(new THREE.DodecahedronGeometry(0.165, 1), mats.darkIron);
       ball.position.y = 0.56; flail.add(ball);
       flail.position.set(0, -0.26, 0.16); flail.visible = false;
       refs.armR.add(flail); refs.props.flail = flail;
 
       refs.body.add(refs.armR);
+      refs.idle = { armL: [-0.12, 0.14, 0.18], armR: [-0.28, -0.08, -0.1], weapon: [0.18, 0, -0.06], head: [0.02, -0.04, 0], bodyRotY: 0.06, capeX: 0.07 };
     }
 
     const applyPalette = (newPalKey) => {
@@ -2737,27 +3669,36 @@
       }
     };
 
+    const applyIdlePose = () => {
+      const idl = refs.idle;
+      refs.body.rotation.set(0, idl.bodyRotY, 0);
+      refs.head.rotation.set(idl.head[0], idl.head[1], idl.head[2]);
+      refs.armL.rotation.set(idl.armL[0], idl.armL[1], idl.armL[2]);
+      refs.armR.rotation.set(idl.armR[0], idl.armR[1], idl.armR[2]);
+      refs.weapon.rotation.set(idl.weapon[0], idl.weapon[1], idl.weapon[2]);
+      if (refs.cape) refs.cape.rotation.x = idl.capeX;
+    };
+
     const resetPose = () => {
       root.scale.set(1, 1, 1);
       root.visible = true;
-      refs.body.position.set(0, 0.12, 0);
-      refs.body.rotation.set(0, 0, 0);
+      refs.body.position.set(0, 0.14, 0);
       refs.body.scale.set(1, 1, 1);
-      refs.head.rotation.set(0, 0, 0);
-      refs.head.position.set(0, type === "p" ? 0.90 : type === "r" ? 1.18 : type === "q" || type === "k" ? 1.18 : 1.08, 0);
+      refs.head.position.set(0, type === "p" ? 0.92 : type === "r" ? 1.18 : type === "q" || type === "k" ? 1.19 : 1.11, type === "n" ? 0.01 : 0);
       refs.head.visible = true;
-      refs.armL.rotation.set(0, 0, 0); refs.armL.visible = true;
-      refs.armR.rotation.set(0, 0, 0); refs.armR.visible = true;
+      refs.armL.visible = true;
+      refs.armR.visible = true;
       refs.legL.rotation.set(0, 0, 0); refs.legL.visible = true;
       refs.legR.rotation.set(0, 0, 0); refs.legR.visible = true;
       refs.weapon.visible = true;
-      refs.weapon.rotation.set(0, 0, 0);
+      applyIdlePose();
       if (refs.belly) { refs.belly.visible = false; refs.belly.scale.set(0.1, 0.1, 0.1); }
       Object.entries(refs.props).forEach(([k, pr]) => {
         if (pr && !["orb", "halo", "core"].includes(k)) pr.visible = false;
       });
     };
 
+    applyIdlePose();
     return { root, refs, applyPalette, resetPose };
   }
 
@@ -3008,7 +3949,7 @@
         charObj.refs.legR.rotation.x = -walkWave * 0.5;
         charObj.refs.armL.rotation.x = -walkWave * 0.35;
         charObj.refs.armR.rotation.x = walkWave * 0.35;
-        charObj.refs.body.position.y = 0.12 + Math.abs(walkWave) * (charObj.refs.type === "n" ? 0.12 : 0.05);
+        charObj.refs.body.position.y = 0.14 + Math.abs(walkWave) * (charObj.refs.type === "n" ? 0.12 : 0.05);
 
         if (p < 1) requestAnimationFrame(tick);
         else {
@@ -3059,6 +4000,7 @@
       $("duelQuote").textContent = "";
       $("duelProgFill").style.width = "0%";
       $("duelBanner").hidden = false;
+      if ($("coachCard")) $("coachCard").hidden = true;
       $("btnTopSkip").hidden = false;
       $("hintPill").hidden = true;
       $("lastDuelTitle").textContent = "Último duelo · " + info.title;
@@ -3128,7 +4070,7 @@
         battleSpot.intensity = 0;
         $("duelBanner").hidden = true;
         $("btnTopSkip").hidden = true;
-        $("hintPill").hidden = false;
+        $("hintPill").hidden = state.is2D;
         attackerChar.resetPose();
         defenderChar.resetPose();
         camCtrl.restore();
@@ -3440,13 +4382,28 @@
   // =========================================================================
   // 10. ESTADO DE LA APLICACIÓN Y SINCRONIZACIÓN TABLERO 3D
   // =========================================================================
+  const loadPref = (k, def = false) => {
+    try { const v = localStorage.getItem(k); return v === null ? def : v === "1"; } catch { return def; }
+  };
+  const savePref = (k, val) => {
+    try { localStorage.setItem(k, val ? "1" : "0"); } catch {}
+  };
+
   const state = {
     chess: new ChessEngine(),
     mode: "ai",          // ai | local | demo
     aiLevel: 2,
     playerColor: "w",
-    palKey: "hall",      // hall | classic
+    palKey: "hall",      // hall | classic | fireice | forest
     animEnabled: true,
+    is2D: loadPref("battleChess3d_view2d", false),
+    duel3dIn2d: loadPref("battleChess3d_duel3dIn2d", false),
+    coachEnabled: loadPref("battleChess3d_coach", true),
+    flip2d: false,
+    hintMove: null,      // { from, to, reason, san }
+    evalWhiteCp: 0,
+    evalMateIn: 0,
+    hintBusy: false,
     view: "play",        // play | gallery
     selected: -1,
     legalTargets: [],
@@ -3457,6 +4414,605 @@
     galA: "k", galD: "b", galSwap: false,
     galGroup: new THREE.Group(),
   };
+
+  // =========================================================================
+  // 10B. MODO 2D CENITAL (Alto contraste inmune al Modo Oscuro) + ENTRENADOR
+  // =========================================================================
+  function hexCss6(n) { return "#" + n.toString(16).padStart(6, "0"); }
+
+  // Parejas de casillas de torneo limpias y de alto contraste para el modo 2D
+  const BOARD_2D_THEMES = {
+    castle:   { light: "#f0d9b5", dark: "#7b5c43", frame: "#2b211a", border: "#3a2d24" }, // Madera clásica torneo
+    garden:   { light: "#eae0cf", dark: "#6f8a6e", frame: "#233024", border: "#354a37" }, // Verde clásico ajedrez
+    obsidian: { light: "#dde3ed", dark: "#4c5f7a", frame: "#1b2230", border: "#303b52" }, // Pizarra nítida nocturna
+    volcano:  { light: "#f0d4c0", dark: "#864f3e", frame: "#2b1914", border: "#4d2c22" }, // Terracota cálida
+  };
+
+  // Diccionario de 22 aperturas clásicas reconocidas por prefijo SAN (sin + / #)
+  const OPENINGS = [
+    [["e4","e5","Nf3","Nc6","Bc4","Bc5"], "Apertura Italiana · Giuoco Piano"],
+    [["e4","e5","Nf3","Nc6","Bc4","Nf6"], "Defensa de los Dos Caballos"],
+    [["e4","e5","Nf3","Nc6","Bc4"], "Apertura Italiana"],
+    [["e4","e5","Nf3","Nc6","Bb5","a6"], "Ruy López · Variante Morphy"],
+    [["e4","e5","Nf3","Nc6","Bb5"], "Apertura Española (Ruy López)"],
+    [["e4","e5","Nf3","Nc6","d4"], "Apertura Escocesa"],
+    [["e4","e5","Nf3","Nc6","Nc3","Nf6"], "Apertura de los Cuatro Caballos"],
+    [["e4","e5","f4"], "Gambito de Rey"],
+    [["e4","e5","Nf3","d6"], "Defensa Philidor"],
+    [["e4","e5","Nf3","Nf6"], "Defensa Petroff (Rusa)"],
+    [["e4","c5","Nf3","d6","d4"], "Defensa Siciliana · Abierta"],
+    [["e4","c5"], "Defensa Siciliana"],
+    [["e4","e6"], "Defensa Francesa"],
+    [["e4","c6"], "Defensa Caro-Kann"],
+    [["e4","d5"], "Defensa Escandinava"],
+    [["e4","Nf6"], "Defensa Alekhine"],
+    [["e4","d6"], "Defensa Pirc"],
+    [["d4","d5","c4","dxc4"], "Gambito de Dama Aceptado"],
+    [["d4","d5","c4","e6"], "Gambito de Dama Declinado"],
+    [["d4","d5","c4","c6"], "Defensa Eslava"],
+    [["d4","d5","c4"], "Gambito de Dama"],
+    [["d4","Nf6","c4","g6","Nc3","Bg7"], "Defensa India de Rey"],
+    [["d4","Nf6","c4","e6","Nc3","Bb4"], "Defensa Nimzoindia"],
+    [["d4","d5","Bf4"], "Sistema Londres"],
+    [["d4","Nf6","Bf4"], "Sistema Londres"],
+    [["d4","Nf6","c4","g6","g3"], "Apertura Catalana"],
+    [["c4"], "Apertura Inglesa"],
+    [["Nf3"], "Apertura Reti"],
+    [["e4","e5"], "Apertura Abierta"],
+    [["d4","d5"], "Apertura Cerrada"],
+  ];
+
+  function detectOpening(history) {
+    if (!history || !history.length || history.length > 20) return "";
+    const sans = history.map((m) => (m.san || "").replace(/[+#?!]/g, ""));
+    let best = "";
+    let bestLen = 0;
+    for (const [seq, name] of OPENINGS) {
+      if (seq.length > sans.length || seq.length <= bestLen) continue;
+      let ok = true;
+      for (let i = 0; i < seq.length; i++) {
+        if (sans[i] !== seq[i]) { ok = false; break; }
+      }
+      if (ok) { best = name; bestLen = seq.length; }
+    }
+    return best;
+  }
+
+  function updateOpeningBadge() {
+    const el = $("openingBadge");
+    if (!el) return;
+    const name = state.view === "play" ? detectOpening(state.chess.history) : "";
+    if (name) {
+      el.textContent = "📖 " + name;
+      el.hidden = false;
+    } else {
+      el.hidden = true;
+    }
+  }
+
+  function updateEvalBar(scoreWhiteCp = state.evalWhiteCp, mateIn = state.evalMateIn) {
+    state.evalWhiteCp = scoreWhiteCp;
+    state.evalMateIn = mateIn;
+    const bar = $("evalBar");
+    const fill = $("evalFillW");
+    const sTop = $("evalScoreTop");
+    const sBot = $("evalScoreBot");
+    if (!bar || !fill || !sTop || !sBot) return;
+    bar.hidden = state.view !== "play";
+    let pct = 50;
+    let label = "0.0";
+    if (mateIn !== 0) {
+      pct = mateIn > 0 ? 98 : 2;
+      label = "M" + Math.abs(mateIn);
+    } else {
+      const pawns = clamp(scoreWhiteCp / 100, -10, 10);
+      pct = 50 + 46 * Math.tanh(pawns / 3.8);
+      label = (Math.abs(pawns) < 0.05 ? "0.0" : (pawns > 0 ? "+" : "") + pawns.toFixed(1));
+    }
+    fill.style.height = pct.toFixed(1) + "%";
+    if (pct >= 50) {
+      sBot.textContent = label;
+      sTop.textContent = "";
+    } else {
+      sTop.textContent = label;
+      sBot.textContent = "";
+    }
+  }
+
+  function formatEvalDelta(cpDrop) {
+    return (Math.abs(cpDrop) / 100).toFixed(1);
+  }
+
+  // Explicación táctica concisa en español para la pista recomendada
+  function explainMove(engine, move) {
+    if (!move) return "Mejora la posición.";
+    const test = new ChessEngine(engine.fen());
+    const prev = test._apply(move);
+    const givesCheck = test.inCheck(test.turnColor);
+    const givesMate = givesCheck && test.legalMoves().length === 0;
+    if (givesMate) return "¡Jaque mate inmediato! Finaliza la partida.";
+    const enemy = move.color === "w" ? "b" : "w";
+    const toDefended = test.isAttacked(move.to, enemy);
+    test._undo(move, prev);
+
+    if (move.promotion) return "Corona un peón para ganar gran ventaja material.";
+    if (move.castle) return "Protege al rey (enroque) y activa la torre.";
+    if (givesCheck) {
+      if (move.captured) return `Da jaque al rey y captura ${PIECE_NAMES[move.captured].toLowerCase()}.`;
+      return "Da jaque al rey enemigo para ganar iniciativa.";
+    }
+    if (move.captured) {
+      const gain = PV[move.captured] - PV[move.piece];
+      if (!toDefended) return `Captura pieza sin defensa (${PIECE_NAMES[move.captured].toLowerCase()}).`;
+      if (gain > 0) return `Captura favorable de ${PIECE_NAMES[move.captured].toLowerCase()}.`;
+      return `Simplifica con captura de ${PIECE_NAMES[move.captured].toLowerCase()}.`;
+    }
+    const r = move.to >> 3, c = move.to & 7;
+    const fromR = move.from >> 3;
+    const inCenter = r >= 3 && r <= 4 && c >= 2 && c <= 5;
+    if ((move.piece === "n" || move.piece === "b") && ((move.color === "w" && fromR === 7) || (move.color === "b" && fromR === 0))) {
+      return inCenter ? "Desarrolla una pieza hacia el centro." : "Desarrolla una pieza menor para activar tu ejército.";
+    }
+    if (move.piece === "p" && inCenter) return "Controla el centro y abre líneas para tus piezas.";
+    if (toDefended && PV[move.piece] >= 300) return "Reubica una pieza buscando mejor actividad.";
+    return "Mejora la posición y la coordinación de tus piezas.";
+  }
+
+  // Motor de análisis no bloqueante (profundidad 1..2 con quiescence) para Barra, Pistas y Blunder
+  function analyzePositionAsync(engine, depth = 2) {
+    return new Promise((resolve) => {
+      const clone = new ChessEngine(engine.fen());
+      const order = (ms) => ms.sort((a, b) =>
+        ((b.captured ? 10 * PV[b.captured] - PV[b.piece] : 0) + (b.promotion ? 800 : 0) + (b.castle ? 50 : 0)) -
+        ((a.captured ? 10 * PV[a.captured] - PV[a.piece] : 0) + (a.promotion ? 800 : 0) + (a.castle ? 50 : 0))
+      );
+      const moves = order(clone.legalMoves());
+      if (!moves.length) {
+        const mate = clone.inCheck();
+        resolve({ move: null, scoreWhiteCp: mate ? (clone.turnColor === "w" ? -19000 : 19000) : 0, mateIn: mate ? (clone.turnColor === "w" ? -1 : 1) : 0 });
+        return;
+      }
+      const side = clone.turnColor === "w" ? 1 : -1;
+      function qs(a, b, s, d) {
+        const st = s * clone.evaluate(); if (st >= b) return b; if (st > a) a = st; if (d <= 0) return a;
+        for (const m of order(clone.legalMoves().filter((x) => x.captured || x.promotion))) {
+          const p = clone._apply(m), sc = -qs(-b, -a, -s, d - 1); clone._undo(m, p);
+          if (sc >= b) return b; if (sc > a) a = sc;
+        }
+        return a;
+      }
+      function nm(d, a, b, s, dl) {
+        if (Date.now() > dl) return s * clone.evaluate();
+        if (d === 0) return qs(a, b, s, 1);
+        const ms = order(clone.legalMoves());
+        if (!ms.length) return clone.inCheck() ? -19000 - d : 0;
+        let best = -Infinity;
+        for (const m of ms) {
+          const p = clone._apply(m), v = -nm(d - 1, -b, -a, -s, dl); clone._undo(m, p);
+          if (v > best) best = v; if (v > a) a = v; if (a >= b) break;
+        }
+        return best;
+      }
+      let i = 0;
+      let bestMove = moves[0];
+      let bestScore = -Infinity;
+      const dl = Date.now() + 750;
+      const slice = depth >= 2 ? 4 : 10;
+      const step = () => {
+        const end = Math.min(moves.length, i + slice);
+        while (i < end) {
+          const m = moves[i++];
+          const p = clone._apply(m);
+          const v = -nm(depth - 1, -Infinity, Infinity, -side, dl);
+          clone._undo(m, p);
+          if (v > bestScore) { bestScore = v; bestMove = m; }
+        }
+        if (i < moves.length) setTimeout(step, 0);
+        else {
+          const scoreWhiteCp = bestScore * side;
+          let mateIn = 0;
+          if (Math.abs(scoreWhiteCp) > 15000) {
+            mateIn = scoreWhiteCp > 0 ? 1 : -1;
+          }
+          resolve({ move: bestMove, scoreWhiteCp, mateIn });
+        }
+      };
+      setTimeout(step, 0);
+    });
+  }
+
+  // Flecha 3D brillante flotante sobre el tablero
+  const hintGroup3d = new THREE.Group();
+  scene.add(hintGroup3d);
+
+  function clearHint3D() {
+    while (hintGroup3d.children.length) {
+      const ch = hintGroup3d.children[0];
+      hintGroup3d.remove(ch);
+      if (ch.geometry) ch.geometry.dispose();
+      if (ch.material) ch.material.dispose();
+    }
+  }
+
+  function renderHintArrow3D() {
+    clearHint3D();
+    if (!state.hintMove || state.view !== "play") return;
+    const p1 = boardToWorld(state.hintMove.from);
+    const p2 = boardToWorld(state.hintMove.to);
+    const dx = p2.x - p1.x, dz = p2.z - p1.z;
+    const len = Math.hypot(dx, dz);
+    if (len < 0.05) return;
+    const angle = Math.atan2(dx, dz);
+    const y = 0.085;
+    const mat = new THREE.MeshBasicMaterial({ color: 0x3ae8ff, transparent: true, opacity: 0.9 });
+    const glowMat = new THREE.MeshBasicMaterial({ color: 0x0ea5c6, transparent: true, opacity: 0.42 });
+
+    // Aro de origen
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.30, 0.43, 28), mat);
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.set(p1.x, 0.032, p1.z);
+    hintGroup3d.add(ring);
+
+    // Eje y punta de flecha
+    const shaftLen = Math.max(0.2, len - 0.46);
+    const shaft = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.04, shaftLen), mat);
+    const midX = p1.x + (dx / len) * (shaftLen * 0.5 + 0.08);
+    const midZ = p1.z + (dz / len) * (shaftLen * 0.5 + 0.08);
+    shaft.position.set(midX, y, midZ);
+    shaft.rotation.y = angle;
+    hintGroup3d.add(shaft);
+
+    const halo = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.02, shaftLen + 0.08), glowMat);
+    halo.position.set(midX, y - 0.015, midZ);
+    halo.rotation.y = angle;
+    hintGroup3d.add(halo);
+
+    const head = new THREE.Mesh(new THREE.ConeGeometry(0.25, 0.44, 4), mat);
+    head.rotation.x = Math.PI / 2;
+    head.rotation.y = Math.PI / 4;
+    const headGrp = new THREE.Group();
+    headGrp.add(head);
+    headGrp.position.set(p2.x - (dx / len) * 0.19, y, p2.z - (dz / len) * 0.19);
+    headGrp.rotation.y = angle;
+    hintGroup3d.add(headGrp);
+  }
+
+  function renderHintArrow2D() {
+    const svg = $("hintSvg2d");
+    if (!svg) return;
+    if (!state.hintMove || state.view !== "play") { svg.innerHTML = ""; return; }
+    const g1 = idxToGrid2D(state.hintMove.from);
+    const g2 = idxToGrid2D(state.hintMove.to);
+    const x1 = g1.gc * 100 + 50, y1 = g1.gr * 100 + 50;
+    const x2 = g2.gc * 100 + 50, y2 = g2.gr * 100 + 50;
+    const dx = x2 - x1, dy = y2 - y1;
+    const len = Math.hypot(dx, dy) || 1;
+    const ux = dx / len, uy = dy / len;
+    const endX = x2 - ux * 26, endY = y2 - uy * 26;
+    const px = -uy, py = ux;
+    const tip = `${x2},${y2} ${x2 - ux * 40 + px * 24},${y2 - uy * 40 + py * 24} ${x2 - ux * 40 - px * 24},${y2 - uy * 40 - py * 24}`;
+    svg.innerHTML = `
+      <circle cx="${x1}" cy="${y1}" r="18" fill="none" stroke="#1b262c" stroke-width="11" opacity="0.55"/>
+      <circle cx="${x1}" cy="${y1}" r="18" fill="none" stroke="#3ae8ff" stroke-width="6" opacity="0.95"/>
+      <line x1="${x1}" y1="${y1}" x2="${endX}" y2="${endY}" stroke="#10252d" stroke-width="26" stroke-linecap="round" opacity="0.52"/>
+      <polygon points="${tip}" fill="#10252d" stroke="#10252d" stroke-width="8" stroke-linejoin="round" opacity="0.52"/>
+      <line x1="${x1}" y1="${y1}" x2="${endX}" y2="${endY}" stroke="#3ae8ff" stroke-width="16" stroke-linecap="round" opacity="0.92"/>
+      <polygon points="${tip}" fill="#3ae8ff" stroke="#e8fcff" stroke-width="2" stroke-linejoin="round" opacity="0.96"/>`;
+  }
+
+  function showCoachCard({ title, desc, blunder = false, showUndo = false }) {
+    const card = $("coachCard");
+    if (!card) return;
+    card.classList.toggle("blunder", !!blunder);
+    $("coachTitle").textContent = title;
+    $("coachDesc").textContent = desc;
+    $("btnCoachUndo").hidden = !showUndo;
+    card.hidden = false;
+  }
+
+  function hideCoachCard() {
+    const card = $("coachCard");
+    if (card) card.hidden = true;
+  }
+
+  function clearHint(hideCard = true) {
+    state.hintMove = null;
+    clearHint3D();
+    renderHintArrow2D();
+    if (hideCard) hideCoachCard();
+  }
+
+  async function requestHint() {
+    if (state.view !== "play" || state.busy || state.hintBusy || state.chess.result()) return;
+    state.hintBusy = true;
+    toast("Analizando la mejor jugada…");
+    const analysis = await analyzePositionAsync(state.chess, 2);
+    state.hintBusy = false;
+    if (state.view !== "play" || !analysis.move) return;
+    updateEvalBar(analysis.scoreWhiteCp, analysis.mateIn);
+    const reason = explainMove(state.chess, analysis.move);
+    const sanTemp = new ChessEngine(state.chess.fen());
+    const rec = sanTemp.makeMove(analysis.move);
+    const san = rec ? rec.san : `${idxToSq(analysis.move.from)}-${idxToSq(analysis.move.to)}`;
+    state.hintMove = { from: analysis.move.from, to: analysis.move.to, reason, san };
+    renderHintArrow3D();
+    renderHintArrow2D();
+    showCoachCard({
+      title: `💡 Pista: ${san}`,
+      desc: reason,
+      blunder: false,
+      showUndo: false,
+    });
+  }
+
+  // Piezas Staunton SVG de alto contraste inmune al Modo Oscuro del sistema
+  let _svgGradSeq = 0;
+  function getStauntonSvg(type, color, palKey) {
+    const P = PALETTES[palKey][color];
+    const isClassicHall = palKey === "hall";
+    // Blancas: marfil/crema claro con contorno oscuro grueso (#1e1b18)
+    // Negras: carbón/azul-pizarra oscuro (#1f242d) con contorno claro fino (#f5efe6)
+    const fillTop = color === "w" ? "#fffdf6" : "#2e3644";
+    const fillBot = color === "w" ? "#e9dcc2" : "#181d25";
+    const trim = color === "w"
+      ? (isClassicHall ? "#d4a23d" : hexCss6(P.main))
+      : (isClassicHall ? "#d6bf8f" : hexCss6(P.light));
+    const stroke = color === "w" ? "#1e1b18" : "#f5efe6";
+    const sw = color === "w" ? "2.4" : "1.55";
+    const swThin = color === "w" ? "1.7" : "1.2";
+    const hi = color === "w" ? "rgba(255,255,255,0.75)" : "rgba(245,239,230,0.42)";
+    const detail = color === "w" ? "#1e1b18" : "#f5efe6";
+    const gid = `sg_${type}_${color}_${++_svgGradSeq}`;
+    let body = "";
+
+    if (type === "p") {
+      body = `
+        <path d="M12 39h24l-2.5-4.5c-4.5-2.5-5.2-8-3.2-12.5a6.5 6.5 0 1 0-12.6 0c2 4.5 1.3 10-3.2 12.5L12 39z" fill="url(#${gid})" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>
+        <circle cx="24" cy="13.5" r="5.6" fill="url(#${gid})" stroke="${stroke}" stroke-width="${sw}"/>
+        <rect x="16" y="21.5" width="16" height="3.1" rx="1.5" fill="${trim}" stroke="${stroke}" stroke-width="${swThin}"/>
+        <path d="M10.5 39h27v4.2h-27z" fill="${trim}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>
+        <path d="M21 11.5a3 3 0 0 1 3-1.8" stroke="${hi}" stroke-width="1.6" stroke-linecap="round" fill="none"/>`;
+    } else if (type === "r") {
+      body = `
+        <path d="M11 8h5v4.5h4.5V8h7v4.5H32V8h5v9l-4 3.5v13l4.5 5.5h-27l4.5-5.5v-13L11 17V8z" fill="url(#${gid})" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>
+        <rect x="15" y="20" width="18" height="3" rx="1.2" fill="${trim}" stroke="${stroke}" stroke-width="${swThin}"/>
+        <rect x="19" y="25" width="10" height="8" rx="4.5" fill="${detail}" opacity="${color === "w" ? "0.24" : "0.3"}"/>
+        <path d="M9.5 39h29v4.2h-29z" fill="${trim}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>
+        <path d="M17.5 23.5v9.5" stroke="${hi}" stroke-width="1.7" stroke-linecap="round"/>`;
+    } else if (type === "n") {
+      body = `
+        <path d="M11 39h26l-1.5-5c.5-8 2-17.5-7-23.5-1.8-2.6-4.2-4.8-7.5-5l.5 4.2c-4.5 2.5-8.5 8-9.5 13-.5 2.5 1.8 4.4 4.2 3.8l4.5-1.4c1.2-.4 2.2.8 1.5 1.9L11 34.5V39z" fill="url(#${gid})" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>
+        <path d="M26 10.5c5.5 3.8 7.5 11.2 6.8 22.5" stroke="${trim}" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+        <circle cx="19" cy="15.5" r="2.0" fill="${detail}"/>
+        <circle cx="14.5" cy="22.8" r="1.2" fill="${detail}"/>
+        <path d="M9.5 39h29v4.2h-29z" fill="${trim}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>
+        <path d="M22.5 11.5c2.2 1.2 4.2 3 5.2 5.2" stroke="${hi}" stroke-width="1.6" stroke-linecap="round" fill="none"/>`;
+    } else if (type === "b") {
+      body = `
+        <circle cx="24" cy="7.5" r="3.1" fill="${trim}" stroke="${stroke}" stroke-width="${swThin}"/>
+        <path d="M24 10.2c-6.5 4.2-9 10.5-6.2 17.8l-3.3 6.5h19l-3.3-6.5c2.8-7.3.3-13.6-6.2-17.8z" fill="url(#${gid})" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>
+        <path d="M24 14.5v8.5M20 18.5h8" stroke="${trim}" stroke-width="2.7" stroke-linecap="round"/>
+        <path d="M16 30.2h16" stroke="${trim}" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M10 38.8h28v4.2H10z" fill="${trim}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>
+        <path d="M20.5 14c-1.8 2-2.6 5-2 8.2" stroke="${hi}" stroke-width="1.6" stroke-linecap="round" fill="none"/>`;
+    } else if (type === "q") {
+      body = `
+        <path d="M8.5 15l4.8 14.5L16.5 12l4.8 14L24 9l2.7 17 4.8-14 3.2 17.5L39.5 15l-3.8 20H12.3L8.5 15z" fill="url(#${gid})" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>
+        <circle cx="8.5" cy="13.5" r="2.7" fill="${trim}" stroke="${stroke}" stroke-width="${swThin}"/>
+        <circle cx="16.5" cy="10.2" r="2.7" fill="${trim}" stroke="${stroke}" stroke-width="${swThin}"/>
+        <circle cx="24" cy="7.5" r="3.1" fill="${trim}" stroke="${stroke}" stroke-width="${swThin}"/>
+        <circle cx="31.5" cy="10.2" r="2.7" fill="${trim}" stroke="${stroke}" stroke-width="${swThin}"/>
+        <circle cx="39.5" cy="13.5" r="2.7" fill="${trim}" stroke="${stroke}" stroke-width="${swThin}"/>
+        <path d="M12.5 34.5c7.5-2.5 15.5-2.5 23 0v4.5h-23v-4.5z" fill="${trim}" stroke="${stroke}" stroke-width="${swThin}" stroke-linejoin="round"/>
+        <path d="M10 39h28v4.2H10z" fill="url(#${gid})" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+    } else {
+      body = `
+        <path d="M24 5.5v8.5M19.8 9.2h8.4" stroke="${trim}" stroke-width="3.4" stroke-linecap="round"/>
+        <path d="M24 14.5c-2.5-1.5-5.5-1-7 1.5-2.5-2.2-8-1.5-8.5 4.2-.6 6.2 3.8 11.8 6 15.2h19c2.2-3.4 6.6-9 6-15.2-.5-5.7-6-6.4-8.5-4.2-1.5-2.5-4.5-3-7-1.5z" fill="url(#${gid})" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>
+        <path d="M24 15v19.5" stroke="${trim}" stroke-width="2.5" stroke-linecap="round" opacity="0.9"/>
+        <path d="M13.5 34.5c7-2.2 14-2.2 21 0v4.5h-21z" fill="${trim}" stroke="${stroke}" stroke-width="${swThin}" stroke-linejoin="round"/>
+        <path d="M10 39h28v4.2H10z" fill="url(#${gid})" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>
+        <path d="M13.5 19.5c-2 2-1.8 6.5 0 9.5" stroke="${hi}" stroke-width="1.6" stroke-linecap="round" fill="none"/>`;
+    }
+
+    return `<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="color-scheme:only light;forced-color-adjust:none;">
+      <defs>
+        <linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="${fillTop}"/>
+          <stop offset="100%" stop-color="${fillBot}"/>
+        </linearGradient>
+      </defs>
+      ${body}
+    </svg>`;
+  }
+
+  function idxToGrid2D(idx) {
+    const r = idx >> 3, c = idx & 7;
+    return state.flip2d ? { gr: 7 - r, gc: 7 - c } : { gr: r, gc: c };
+  }
+
+  function renderCoords2D() {
+    const files = state.flip2d ? "HGFEDCBA" : "ABCDEFGH";
+    const ranks = state.flip2d ? "12345678" : "87654321";
+    const fillBar = (id, chars) => {
+      const el = $(id);
+      if (!el) return;
+      el.innerHTML = "";
+      for (const ch of chars) {
+        const s = document.createElement("span");
+        s.textContent = ch;
+        el.appendChild(s);
+      }
+    };
+    fillBar("coordTop", files);
+    fillBar("coordBot", files);
+    fillBar("coordLeft", ranks);
+    fillBar("coordRight", ranks);
+  }
+
+  function renderBoard2D() {
+    const boardEl = $("board2d");
+    if (!boardEl || !state.is2D) return;
+    const t2d = BOARD_2D_THEMES[currentScenario] || BOARD_2D_THEMES.castle;
+    const frame = $("board2dFrame");
+    if (frame) {
+      frame.style.background = t2d.frame;
+      frame.style.borderColor = t2d.border;
+    }
+    const last = state.chess.history[state.chess.history.length - 1];
+    const inChk = state.chess.inCheck();
+    const kingIdx = inChk ? state.chess.findKing(state.chess.turnColor) : -1;
+    const legalMap = new Map();
+    for (const m of state.legalTargets) {
+      if (!legalMap.has(m.to)) legalMap.set(m.to, !!m.captured);
+    }
+
+    renderCoords2D();
+
+    const frag = document.createDocumentFragment();
+    for (let gr = 0; gr < 8; gr++) {
+      for (let gc = 0; gc < 8; gc++) {
+        const r = state.flip2d ? 7 - gr : gr;
+        const c = state.flip2d ? 7 - gc : gc;
+        const idx = (r << 3) | c;
+        const isLight = (r + c) % 2 === 0;
+        const sq = document.createElement("div");
+        sq.className = "sq2d " + (isLight ? "light" : "dark");
+        sq.style.backgroundColor = isLight ? t2d.light : t2d.dark;
+        sq.dataset.sq = String(idx);
+        if (state.selected === idx) sq.classList.add("sel");
+        if (last && last.from === idx) sq.classList.add("last-from");
+        if (last && last.to === idx) sq.classList.add("last-to");
+        if (idx === kingIdx) sq.classList.add("check");
+
+        const p = state.chess.b[idx];
+        if (p) {
+          const pWrap = document.createElement("div");
+          pWrap.className = "piece2d " + (p.color === "w" ? "pw" : "pb");
+          pWrap.innerHTML = getStauntonSvg(p.type, p.color, state.palKey);
+          sq.appendChild(pWrap);
+        }
+        if (legalMap.has(idx)) {
+          const mark = document.createElement("div");
+          mark.className = legalMap.get(idx) ? "ring2d" : "dot2d";
+          sq.appendChild(mark);
+        }
+        sq.onclick = () => handleSquareClick(idx);
+        frag.appendChild(sq);
+      }
+    }
+    boardEl.innerHTML = "";
+    boardEl.appendChild(frag);
+    renderHintArrow2D();
+  }
+
+  function playCapture2DVfx(moveObj, defenderType) {
+    return new Promise((resolve) => {
+      const vfx = $("vfx2d");
+      if (!vfx) { resolve(); return; }
+      const attType = moveObj.piece || (state.chess.b[moveObj.from] && state.chess.b[moveObj.from].type) || "p";
+      const info = getBattle(attType, defenderType);
+      const aG = idxToGrid2D(moveObj.from);
+      const dG = idxToGrid2D(moveObj.to);
+      const P = PALETTES[state.palKey][moveObj.color];
+      const glow = hexCss6(P.glow);
+
+      $("lastDuelTitle").textContent = "Último duelo · " + info.title;
+      $("lastDuelDesc").textContent = `${PIECE_NAMES[attType]} venció a ${PIECE_NAMES[defenderType]} — ${info.ref}.`;
+      const qEl = $("duel2dQuote");
+      if (qEl) {
+        qEl.textContent = `⚔ ${info.title}: «${info.quote}»`;
+        qEl.hidden = false;
+        clearTimeout(playCapture2DVfx.qt);
+        playCapture2DVfx.qt = setTimeout(() => { qEl.hidden = true; }, 2200);
+      }
+
+      // Fantasma atacante deslizándose rápido hacia la casilla objetivo
+      const ghost = document.createElement("div");
+      ghost.className = "ghost2d";
+      ghost.innerHTML = getStauntonSvg(attType, moveObj.color, state.palKey);
+      ghost.style.left = "0"; ghost.style.top = "0";
+      ghost.style.transform = `translate(${aG.gc * 100}%, ${aG.gr * 100}%) scale(1.12)`;
+      ghost.style.transition = "transform 0.19s cubic-bezier(0.22, 0.85, 0.28, 1)";
+      vfx.appendChild(ghost);
+      requestAnimationFrame(() => {
+        ghost.style.transform = `translate(${dG.gc * 100}%, ${dG.gr * 100}%) scale(1.16)`;
+      });
+
+      setTimeout(() => {
+        AudioFX.hit();
+        const cx = (dG.gc + 0.5) * 12.5;
+        const cy = (dG.gr + 0.5) * 12.5;
+
+        // Onda expansiva y flash de impacto
+        const ring = document.createElement("div");
+        ring.className = "flash2d";
+        ring.style.left = cx + "%"; ring.style.top = cy + "%";
+        ring.style.width = "6%"; ring.style.height = "6%";
+        ring.style.borderColor = glow;
+        ring.style.transition = "all 0.34s cubic-bezier(0.16, 1, 0.3, 1)";
+        vfx.appendChild(ring);
+        requestAnimationFrame(() => {
+          ring.style.width = "28%"; ring.style.height = "28%";
+          ring.style.opacity = "0";
+        });
+
+        // Arco diagonal tipo corte rápido
+        const slash = document.createElement("div");
+        slash.style.cssText = `position:absolute;left:${cx}%;top:${cy}%;width:22%;height:4px;background:linear-gradient(90deg,transparent,#fff8dc,${glow},transparent);border-radius:99px;transform:translate(-50%,-50%) rotate(-38deg) scaleX(0.2);opacity:1;transition:all .24s ease-out;box-shadow:0 0 12px ${glow};`;
+        vfx.appendChild(slash);
+        requestAnimationFrame(() => {
+          slash.style.transform = "translate(-50%,-50%) rotate(-38deg) scaleX(1.35)";
+          slash.style.opacity = "0";
+        });
+
+        // Partículas / chispas
+        for (let i = 0; i < 12; i++) {
+          const sp = document.createElement("div");
+          sp.className = "spark2d";
+          sp.style.left = cx + "%"; sp.style.top = cy + "%";
+          sp.style.background = i % 3 === 0 ? "#fff6d6" : glow;
+          sp.style.transition = "all 0.38s cubic-bezier(0.16, 1, 0.3, 1)";
+          vfx.appendChild(sp);
+          const ang = (i / 12) * Math.PI * 2 + Math.random() * 0.4;
+          const dist = 6 + Math.random() * 9;
+          requestAnimationFrame(() => {
+            sp.style.left = (cx + Math.cos(ang) * dist) + "%";
+            sp.style.top = (cy + Math.sin(ang) * dist) + "%";
+            sp.style.opacity = "0";
+            sp.style.transform = "translate(-50%, -50%) scale(0.25)";
+          });
+        }
+
+        // Pequeña vibración en el marco del tablero
+        const frame = $("board2dFrame");
+        if (frame && frame.animate) {
+          frame.animate([
+            { transform: "translate(0,0)" },
+            { transform: "translate(-4px, 3px)" },
+            { transform: "translate(4px, -2px)" },
+            { transform: "translate(0,0)" },
+          ], { duration: 190 });
+        }
+
+        setTimeout(() => {
+          vfx.innerHTML = "";
+          resolve();
+        }, 260);
+      }, 185);
+    });
+  }
+
+  function set2DMode(enabled, showMsg = true) {
+    state.is2D = !!enabled;
+    savePref("battleChess3d_view2d", state.is2D);
+    const wrap = $("board2dWrap");
+    if (wrap) wrap.hidden = !(state.is2D && state.view === "play");
+    $("hintPill").hidden = state.is2D || !!activeAnim;
+    updateUI();
+    if (state.is2D && state.view === "play") renderBoard2D();
+    if (showMsg) toast(state.is2D ? "Vista 2D cenital activada" : "Vista 3D activada");
+  }
   scene.add(state.galGroup);
 
   function toast(msg) {
@@ -3524,6 +5080,7 @@
       mesh.position.set(tp.x, 0.02, tp.z);
       overlayGroup.add(mesh);
     }
+    if (state.is2D && state.view === "play") renderBoard2D();
   }
 
   function updateUI() {
@@ -3534,10 +5091,24 @@
 
     $("btnAnimToggle").textContent = "Anim: " + (state.animEnabled ? "ON" : "OFF");
     $("btnAnimToggle").classList.toggle("off", !state.animEnabled);
-    $("btnSoundToggle").textContent = "SFX: " + (AudioFX.enabled ? "ON" : "OFF");
     $("btnSoundToggle").classList.toggle("off", !AudioFX.enabled);
-    $("btnVoiceToggle").textContent = "Voz: " + (VoiceFX.enabled ? "ON" : "OFF");
+    $("btnSoundToggle").innerHTML = `<span class="lbl-desk">SFX: ${AudioFX.enabled ? "ON" : "OFF"}</span><span class="lbl-mob">${AudioFX.enabled ? "SFX" : "SFX✕"}</span>`;
+    $("btnVoiceToggle").innerHTML = `<span class="lbl-desk">Voz: ${VoiceFX.enabled ? "ON" : "OFF"}</span><span class="lbl-mob">${VoiceFX.enabled ? "Voz" : "Voz✕"}</span>`;
     $("btnVoiceToggle").classList.toggle("off", !VoiceFX.enabled);
+    if ($("btnToggle2D")) {
+      $("btnToggle2D").innerHTML = `<span class="lbl-desk">Vista: ${state.is2D ? "2D" : "3D"}</span><span class="lbl-mob">${state.is2D ? "2D" : "3D"}</span>`;
+      $("btnToggle2D").classList.toggle("is-2d", state.is2D);
+    }
+    if ($("btnDuel3dIn2d")) {
+      $("btnDuel3dIn2d").textContent = `⚔ Duelos 3D: ${state.duel3dIn2d ? "ON" : "OFF"}`;
+      $("btnDuel3dIn2d").classList.toggle("active", state.duel3dIn2d);
+    }
+    if ($("btnCoachToggle")) {
+      $("btnCoachToggle").textContent = `🎓 Coach: ${state.coachEnabled ? "ON" : "OFF"}`;
+      $("btnCoachToggle").classList.toggle("active", state.coachEnabled);
+    }
+    updateOpeningBadge();
+    if ($("evalBar")) $("evalBar").hidden = state.view !== "play";
 
     $("btnDemo").textContent = state.mode === "demo" ? "■ Parar demo IA vs IA" : "▶ Demo IA vs IA";
     $("selGameMode").value = state.mode;
@@ -3585,6 +5156,7 @@
     state.palKey = newKey;
     for (const c of state.pieceMap.values()) c.applyPalette(newKey);
     state.galGroup.children.forEach((ch) => { if (ch.userData && ch.userData.applyPalette) ch.userData.applyPalette(newKey); });
+    if (state.is2D && state.view === "play") renderBoard2D();
     updateUI();
   }
 
@@ -3592,6 +5164,14 @@
   async function executeMove(moveObj) {
     if (state.busy || state.view !== "play") return;
     state.busy = true;
+    const isHumanMove = state.mode === "local" || (state.mode === "ai" && moveObj.color === state.playerColor);
+    const shouldCheckBlunder = state.coachEnabled && isHumanMove;
+    let preEvalWhiteCp = null;
+    if (shouldCheckBlunder) {
+      const preAn = await analyzePositionAsync(state.chess, 1);
+      preEvalWhiteCp = preAn.scoreWhiteCp;
+    }
+    clearHint(true);
     state.selected = -1;
     state.legalTargets = [];
     updateBoardMarkers();
@@ -3604,7 +5184,15 @@
 
     if (defender) { try { navigator.vibrate?.(35); } catch {} }
     if (defender && state.animEnabled) {
-      await playDuel3D(attacker, defender, fromPos, toPos);
+      if (state.is2D && !state.duel3dIn2d) {
+        const defType = state.chess.b[epIdx] ? state.chess.b[epIdx].type : moveObj.captured;
+        await playCapture2DVfx(moveObj, defType);
+      } else {
+        const was2D = state.is2D;
+        if (was2D) $("board2dWrap").hidden = true;
+        await playDuel3D(attacker, defender, fromPos, toPos);
+        if (was2D && state.view === "play") $("board2dWrap").hidden = false;
+      }
       scene.remove(defender.root);
       state.pieceMap.delete(epIdx);
     } else if (defender) {
@@ -3613,7 +5201,7 @@
       state.pieceMap.delete(epIdx);
     } else {
       if (moveObj.castle) AudioFX.castle(); else AudioFX.move();
-      if (state.animEnabled) await playMoveAnimation(attacker, fromPos, toPos, !!moveObj.castle);
+      if (state.animEnabled && !state.is2D) await playMoveAnimation(attacker, fromPos, toPos, !!moveObj.castle);
     }
 
     // Actualizar en el motor
@@ -3653,7 +5241,14 @@
       const kingObj = state.pieceMap.get(kIdx);
       const winnerObj = state.pieceMap.get(rec.to);
       if (kingObj && winnerObj) {
-        await playDuel3D(winnerObj, kingObj, boardToWorld(rec.to), boardToWorld(kIdx));
+        if (!state.is2D || state.duel3dIn2d) {
+          const was2D = state.is2D;
+          if (was2D) $("board2dWrap").hidden = true;
+          await playDuel3D(winnerObj, kingObj, boardToWorld(rec.to), boardToWorld(kIdx));
+          if (was2D && state.view === "play") $("board2dWrap").hidden = false;
+        } else {
+          AudioFX.hit();
+        }
         scene.remove(kingObj.root);
         state.pieceMap.delete(kIdx);
       }
@@ -3665,7 +5260,36 @@
     updateBoardMarkers();
     updateUI();
 
+    // Actualiza barra de evaluación suavemente + aviso opcional de error grave (blunder)
+    const moverSide = rec.color === "w" ? 1 : -1;
+    const hLenAfter = state.chess.history.length;
+    const quickEval = state.chess.evaluate();
     const res = state.chess.result();
+    if (res) {
+      updateEvalBar(rec.checkmate ? (rec.color === "w" ? 19000 : -19000) : 0, rec.checkmate ? moverSide : 0);
+    } else {
+      updateEvalBar(quickEval, 0);
+      analyzePositionAsync(state.chess, 2).then((postAn) => {
+        if (state.view !== "play" || state.chess.history.length !== hLenAfter) return;
+        updateEvalBar(postAn.scoreWhiteCp, postAn.mateIn);
+        if (shouldCheckBlunder && preEvalWhiteCp !== null && Math.abs(preEvalWhiteCp) < 12000) {
+          const preForMover = preEvalWhiteCp * moverSide;
+          const postForMover = postAn.scoreWhiteCp * moverSide;
+          const drop = preForMover - postForMover;
+          if (drop >= 220 && state.coachEnabled) {
+            showCoachCard({
+              title: postAn.mateIn !== 0 ? `⚠ ¡Cuidado! Permite mate (M${Math.abs(postAn.mateIn)})` : `⚠ ¡Cuidado! Error grave (-${formatEvalDelta(drop)})`,
+              desc: postAn.mateIn !== 0
+                ? "Esa jugada permite mate forzado. Puedes deshacerla al instante."
+                : "Pierdes ventaja o dejas una pieza valiosa comprometida.",
+              blunder: true,
+              showUndo: true,
+            });
+          }
+        }
+      });
+    }
+
     if (res) {
       stopDemo();
       AudioFX.victory();
@@ -3701,6 +5325,8 @@
     $("endModal").hidden = true;
     state.chess = new ChessEngine();
     state.selected = -1; state.legalTargets = []; state.busy = false;
+    clearHint(true);
+    updateEvalBar(0, 0);
     rebuildBoardPieces();
     updateUI();
     maybeTriggerAi();
@@ -3732,7 +5358,11 @@
   function enterGallery() {
     stopDemo();
     if (activeAnim) activeAnim.cancel();
+    clearHint(true);
     state.view = "gallery";
+    $("board2dWrap").hidden = true;
+    if ($("evalBar")) $("evalBar").hidden = true;
+    if ($("openingBadge")) $("openingBadge").hidden = true;
     $("panelPlay").hidden = true;
     $("panelGallery").hidden = false;
     $("btnModePlay").classList.remove("active");
@@ -3745,7 +5375,9 @@
   function exitGallery() {
     if (activeAnim) activeAnim.cancel();
     while (state.galGroup.children.length) state.galGroup.remove(state.galGroup.children[0]);
+    state.busy = false;
     state.view = "play";
+    $("board2dWrap").hidden = !state.is2D;
     $("panelGallery").hidden = true;
     $("panelPlay").hidden = false;
     $("btnModeGallery").classList.remove("active");
@@ -3934,7 +5566,7 @@
     }
   }
 
-  window.addEventListener("resize", () => { if (!isMobileUI()) $("sheetBackdrop").hidden = true; applyResponsiveViewport(false); });
+  window.addEventListener("resize", () => { if (!isMobileUI()) $("sheetBackdrop").hidden = true; applyResponsiveViewport(false); if (state.is2D && state.view === "play") renderBoard2D(); });
   window.addEventListener("orientationchange", () => setTimeout(() => applyResponsiveViewport(true), 120));
 
   // =========================================================================
@@ -3979,6 +5611,7 @@
   const isMobileUI = () => window.innerWidth <= 900 || window.innerHeight > window.innerWidth;
   const setSheetOpen = (open) => {
     $("sidePanel").hidden = !open;
+    document.body.classList.toggle("panel-closed", !open);
     $("sheetBackdrop").hidden = !(open && isMobileUI());
   };
   $("btnTogglePanel").onclick = () => setSheetOpen($("sidePanel").hidden);
@@ -3998,6 +5631,8 @@
   $("selSide").onchange = () => {
     state.playerColor = $("selSide").value;
     camCtrl.yaw = state.playerColor === "b" ? Math.PI : 0;
+    state.flip2d = state.playerColor === "b";
+    if (state.is2D) renderBoard2D();
     updateUI(); maybeTriggerAi();
   };
   $("btnDemo").onclick = () => {
@@ -4011,7 +5646,9 @@
     state.chess.undo();
     if (state.mode === "ai" && state.chess.turnColor !== state.playerColor && state.chess.history.length) state.chess.undo();
     state.selected = -1; state.legalTargets = [];
+    clearHint(true);
     rebuildBoardPieces(); updateUI();
+    updateEvalBar(state.chess.evaluate(), 0);
   };
   $("btnNew").onclick = newGame;
   $("btnEndNew").onclick = newGame;
@@ -4021,7 +5658,20 @@
     $("btnCamPreset").textContent = state.camPreset === "top" ? "Vista: Cenital" : "Vista: Salón";
     applyResponsiveViewport(false);
   };
-  $("btnFlipCam").onclick = () => { camCtrl.yaw += Math.PI; };
+  $("btnFlipCam").onclick = () => { camCtrl.yaw += Math.PI; state.flip2d = !state.flip2d; if (state.is2D) renderBoard2D(); };
+  $("btnToggle2D").onclick = () => set2DMode(!state.is2D, true);
+  $("btnHint").onclick = requestHint;
+  $("dockHint").onclick = requestHint;
+  $("btnCoachToggle").onclick = () => {
+    state.coachEnabled = !state.coachEnabled;
+    savePref("battleChess3d_coach", state.coachEnabled);
+    if (!state.coachEnabled) hideCoachCard();
+    updateUI();
+    toast(state.coachEnabled ? "Entrenador táctico activado" : "Entrenador desactivado");
+  };
+  $("btnCoachUndo").onclick = () => { $("btnUndo").click(); };
+  $("btnCoachClose").onclick = () => { hideCoachCard(); };
+  $("btnDuel3dIn2d").onclick = () => { state.duel3dIn2d = !state.duel3dIn2d; savePref("battleChess3d_duel3dIn2d", state.duel3dIn2d); updateUI(); toast(state.duel3dIn2d ? "En modo 2D las capturas saltarán a 3D" : "En modo 2D las capturas serán rápidas en 2D"); };
 
   $("btnGalReplay").onclick = runGalleryDuel;
   $("btnGalSwap").onclick = () => { state.galSwap = !state.galSwap; runGalleryDuel(); };
@@ -4053,17 +5703,21 @@
     // Respiración sutil en las piezas en reposo
     if (!activeAnim && state.view === "play") {
       for (const [idx, ch] of state.pieceMap.entries()) {
-        const w = Math.sin(t * 2.4 + idx * 0.7) * 0.022;
+        const w = Math.sin(t * 2.4 + idx * 0.7) * 0.018;
         ch.refs.body.scale.y = 1 + w;
-        if (ch.refs.cape) ch.refs.cape.rotation.x = 0.24 + Math.sin(t * 2.8 + idx) * 0.06;
+        if (ch.refs.cape) ch.refs.cape.rotation.x = (ch.refs.idle ? ch.refs.idle.capeX : 0.07) + Math.sin(t * 2.5 + idx) * 0.045;
         if (ch.refs.props.halo) ch.refs.props.halo.rotation.z = t * 1.4 + idx;
         if (ch.refs.props.core) ch.refs.props.core.rotation.y = t * 1.6 + idx;
       }
     }
 
+    if (hintGroup3d.children.length) {
+      const hp = 0.72 + Math.sin(t * 4.5) * 0.24;
+      hintGroup3d.children.forEach((c) => { if (c.material && c.material.transparent) c.material.opacity = hp; });
+    }
     stepEffects(dt);
     camCtrl.update(dt);
-    renderer.render(scene, camera);
+    if (!state.is2D || state.view === "gallery" || activeAnim) renderer.render(scene, camera);
   }
 
   buildGalleryMatrix();
@@ -4071,7 +5725,9 @@
   if (isMobileUI()) setSheetOpen(false);
   applyResponsiveViewport(true);
   rebuildBoardPieces();
-  updateUI();
+  updateEvalBar(state.chess.evaluate(), 0);
+  if (state.is2D) set2DMode(true, false);
+  else updateUI();
   requestAnimationFrame(animate);
 })();
 </script>
