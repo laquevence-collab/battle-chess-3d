@@ -199,44 +199,29 @@
     position: relative;
     width: min(calc(100vw - 380px), 78vh, 660px);
     aspect-ratio: 1 / 1;
-    padding: 20px;
-    border-radius: 12px;
+    padding: 0;
+    border-radius: 6px;
     background: #2b211a;
-    border: 3px solid #3a2d24;
+    border: 2px solid #3a2d24;
     box-shadow: 0 22px 58px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 240, 210, 0.14);
     display: flex;
     align-items: center;
     justify-content: center;
+    overflow: hidden;
     color-scheme: only light;
     forced-color-adjust: none;
   }
   body.panel-closed #board2dFrame {
     width: min(calc(100vw - 80px), 78vh, 660px);
   }
-  .coord-bar {
-    position: absolute;
-    display: grid;
-    pointer-events: none;
-    color: #f2e7d5;
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 0.04em;
-    line-height: 1;
-    align-items: center;
-    justify-items: center;
-  }
-  .coord-top { top: 4px; left: 20px; right: 20px; height: 14px; grid-template-columns: repeat(8, 1fr); }
-  .coord-bot { bottom: 4px; left: 20px; right: 20px; height: 14px; grid-template-columns: repeat(8, 1fr); }
-  .coord-left { left: 3px; top: 20px; bottom: 20px; width: 15px; grid-template-rows: repeat(8, 1fr); }
-  .coord-right { right: 3px; top: 20px; bottom: 20px; width: 15px; grid-template-rows: repeat(8, 1fr); }
   #board2dInner {
     position: relative;
     width: 100%;
     height: 100%;
-    border-radius: 3px;
+    border-radius: 0;
     overflow: hidden;
-    border: 2px solid #1e1712;
-    box-shadow: 0 0 0 1px rgba(242, 231, 213, 0.18);
+    border: 0;
+    box-shadow: none;
   }
   #board2d {
     position: relative;
@@ -264,6 +249,18 @@
     user-select: none;
     -webkit-tap-highlight-color: transparent;
   }
+  .coord2d-rank, .coord2d-file {
+    position: absolute;
+    pointer-events: none;
+    z-index: 2;
+    font-size: clamp(9px, 2.3vw, 11.5px);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: 0.01em;
+    opacity: 0.92;
+  }
+  .coord2d-rank { top: 4%; left: 5%; }
+  .coord2d-file { bottom: 4%; right: 6%; }
   .sq2d.movable:hover::after {
     content: "";
     position: absolute;
@@ -302,8 +299,8 @@
   .piece2d {
     position: relative;
     z-index: 3;
-    width: 88%;
-    height: 88%;
+    width: 90%;
+    height: 90%;
     pointer-events: none;
     transition: transform .18s cubic-bezier(.22, .85, .32, 1), filter .18s ease;
   }
@@ -805,30 +802,28 @@
     #evalScoreBot { left: 2px; right: auto; text-align: left; color: #1e1b18; }
     #evalScoreTop { right: 2px; left: auto; text-align: right; color: #f2e7d5; }
 
-    /* Modo 2D cenital a pantalla completa centrado */
+    /* Modo 2D cenital edge-to-edge a ancho completo en móvil */
     #board2dWrap,
     body.panel-closed #board2dWrap {
-      padding: calc(76px + env(safe-area-inset-top)) 2vw calc(82px + env(safe-area-inset-bottom)) 2vw;
+      padding: calc(76px + env(safe-area-inset-top)) 0 calc(82px + env(safe-area-inset-bottom)) 0;
     }
     #board2dStage {
       width: 100%;
       justify-content: center;
+      gap: 0;
     }
     #board2dFrame,
     body.panel-closed #board2dFrame {
-      width: min(96vw, 70dvh);
-      max-width: 96vw;
-      max-height: 70dvh;
+      width: min(100vw, calc(100dvh - 160px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+      max-width: 100%;
+      aspect-ratio: 1 / 1;
       margin: 0 auto;
-      padding: 15px;
-      border-width: 2.5px;
-      border-radius: 10px;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
     }
-    .coord-bar { font-size: 9.5px; }
-    .coord-top { top: 2px; left: 15px; right: 15px; height: 12px; }
-    .coord-bot { bottom: 2px; left: 15px; right: 15px; height: 12px; }
-    .coord-left { left: 1px; top: 15px; bottom: 15px; width: 13px; }
-    .coord-right { right: 1px; top: 15px; bottom: 15px; width: 13px; }
+    .coord2d-rank, .coord2d-file { font-size: clamp(9px, 2.5vw, 11px); }
     #duel2dQuote { font-size: 11.5px; margin-top: 6px; padding: 5px 11px; }
     #openingBadge {
       top: calc(75px + env(safe-area-inset-top));
@@ -1807,6 +1802,63 @@
     display: inline-block;
     flex-shrink: 0;
   }
+  /* Tarjetas visuales de Temática del Set (Cinematográficas / Fantasía) */
+  .ws-theme-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 7px;
+  }
+  .ws-theme-card {
+    text-align: left;
+    white-space: normal;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 8px 9px;
+    border-radius: 10px;
+    background: rgba(34, 27, 22, 0.90);
+    border: 1px solid rgba(239, 196, 126, 0.22);
+    color: #f3e8d4;
+    cursor: pointer;
+    transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+  }
+  .ws-theme-card:hover { border-color: rgba(239, 196, 126, 0.52); }
+  .ws-theme-card.active {
+    background: linear-gradient(135deg, rgba(229, 184, 91, 0.24), rgba(152, 108, 42, 0.18));
+    border-color: var(--accent);
+    box-shadow: inset 0 0 0 1px rgba(239, 196, 126, 0.42), 0 4px 14px rgba(0, 0, 0, 0.28);
+  }
+  .ws-theme-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .ws-theme-swatches {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    flex-shrink: 0;
+  }
+  .ws-swatch {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    display: inline-block;
+  }
+  .ws-theme-name {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #f8ecd2;
+    line-height: 1.2;
+  }
+  .ws-theme-sub {
+    font-size: 10px;
+    font-weight: 600;
+    color: rgba(232, 218, 194, 0.72);
+    line-height: 1.2;
+  }
   /* Tarjetas de Pergaminos */
   .sc-card-list {
     display: flex;
@@ -1960,10 +2012,6 @@
 <div id="board2dWrap" hidden aria-label="Tablero cenital 2D Battle Chess">
   <div id="board2dStage">
     <div id="board2dFrame">
-      <div class="coord-bar coord-top" id="coordTop"></div>
-      <div class="coord-bar coord-bot" id="coordBot"></div>
-      <div class="coord-bar coord-left" id="coordLeft"></div>
-      <div class="coord-bar coord-right" id="coordRight"></div>
       <div id="board2dInner">
         <div id="board2d"></div>
         <svg id="hintSvg2d" viewBox="0 0 800 800" preserveAspectRatio="none" aria-hidden="true"></svg>
@@ -2093,7 +2141,7 @@
 
     <div class="grid-2">
       <button id="btnSoundToggle" title="Activar o desactivar efectos de sonido">SFX: ON</button>
-      <button id="btnVoiceToggle" title="Activar o desactivar voces en español">Voz: ON</button>
+      <button id="btnVoiceToggle" hidden title="Voces desactivadas">Voz: OFF</button>
     </div>
 
     <div class="grid-2">
@@ -2258,6 +2306,40 @@
       </div>
 
       <div class="ws-group">
+        <span class="ws-lbl">Temática del Set</span>
+        <div class="ws-theme-grid" id="wsSetThemeGrid">
+          <button type="button" class="ws-theme-card active" data-set-theme="classic_set">
+            <div class="ws-theme-top">
+              <span class="ws-theme-name">Clásico Realista</span>
+              <span class="ws-theme-swatches"><span class="ws-swatch" style="background:#d2c2a3"></span><span class="ws-swatch" style="background:#4a3527"></span></span>
+            </div>
+            <span class="ws-theme-sub">Marfil y nogal barnizado</span>
+          </button>
+          <button type="button" class="ws-theme-card" data-set-theme="hogwarts">
+            <div class="ws-theme-top">
+              <span class="ws-theme-name">Harry Potter</span>
+              <span class="ws-theme-swatches"><span class="ws-swatch" style="background:#ded9cf"></span><span class="ws-swatch" style="background:#262430"></span></span>
+            </div>
+            <span class="ws-theme-sub">Piedra rúnica y obsidiana</span>
+          </button>
+          <button type="button" class="ws-theme-card" data-set-theme="dune">
+            <div class="ws-theme-top">
+              <span class="ws-theme-name">Dune: Arrakis</span>
+              <span class="ws-theme-swatches"><span class="ws-swatch" style="background:#d8b473"></span><span class="ws-swatch" style="background:#382c26"></span></span>
+            </div>
+            <span class="ws-theme-sub">Atreides y Harkonnen</span>
+          </button>
+          <button type="button" class="ws-theme-card" data-set-theme="lotr">
+            <div class="ws-theme-top">
+              <span class="ws-theme-name">El Señor de los Anillos</span>
+              <span class="ws-theme-swatches"><span class="ws-swatch" style="background:#e6e2d8"></span><span class="ws-swatch" style="background:#8f2c12"></span></span>
+            </div>
+            <span class="ws-theme-sub">Gondor plata y Mordor</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="ws-group">
         <span class="ws-lbl">Pieza</span>
         <div class="ws-chips grid-3" id="wsPieceChips">
           <button class="ws-chip active" data-type="p">Peón</button>
@@ -2398,8 +2480,26 @@
     hall: {
       name: "Clásico Medieval",
       short: "Marfil/Nogal",
-      w: { name: "Marfil", main: 0xd2c2a3, dark: 0x7a684e, light: 0xe3d7bf, trim: 0xb88b3d, cloth: 0x87582a, metal: 0xbcb5a6, skin: 0xd4a481, stone: 0xb5a78e, stoneDark: 0x6b5f4b, eye: 0xecd071, glow: 0xe0b04e, dot: "#d2c2a3" },
-      b: { name: "Nogal", main: 0x3b313a, dark: 0x1f191f, light: 0x5b4d5a, trim: 0x9c8256, cloth: 0x472d4a, metal: 0x8e919e, skin: 0xc89e82, stone: 0x4d454c, stoneDark: 0x292429, eye: 0xc9b490, glow: 0xa37ec4, dot: "#5b4d5a" },
+      w: { name: "Marfil", main: 0xd2c2a3, dark: 0x7a684e, light: 0xe3d7bf, trim: 0xb88b3d, cloth: 0x87582a, metal: 0xbcb5a6, skin: 0xd4a481, stone: 0xb5a78e, stoneDark: 0x6b5f4b, eye: 0xecd071, glow: 0xe0b04e, dot: "#d2c2a3", pbr: { roughness: 0.44, metalness: 0.14, emissive: 0x000000, emissiveIntensity: 0, trimMetalness: 0.85, trimRoughness: 0.28 } },
+      b: { name: "Nogal", main: 0x3b313a, dark: 0x1f191f, light: 0x5b4d5a, trim: 0x9c8256, cloth: 0x472d4a, metal: 0x8e919e, skin: 0xc89e82, stone: 0x4d454c, stoneDark: 0x292429, eye: 0xc9b490, glow: 0xa37ec4, dot: "#5b4d5a", pbr: { roughness: 0.36, metalness: 0.22, emissive: 0x000000, emissiveIntensity: 0, trimMetalness: 0.82, trimRoughness: 0.30 } },
+    },
+    hogwarts: {
+      name: "Harry Potter: Ajedrez Mágico",
+      short: "Hogwarts/Obsidiana",
+      w: { name: "Hogwarts", main: 0xded9cf, dark: 0x8d887e, light: 0xf2eee6, trim: 0xc29e4c, cloth: 0x5c1f24, metal: 0xc9b583, skin: 0xd8b294, stone: 0xd0cbc0, stoneDark: 0x7c776d, eye: 0x8fd8ff, glow: 0x6ec5ff, dot: "#ded9cf", pbr: { roughness: 0.78, metalness: 0.06, emissive: 0x1b2d42, emissiveIntensity: 0.14, trimMetalness: 0.86, trimRoughness: 0.34 } },
+      b: { name: "Obsidiana", main: 0x262430, dark: 0x111018, light: 0x454154, trim: 0xa6894b, cloth: 0x1d2d3d, metal: 0x5e5a6b, skin: 0xb99aa6, stone: 0x333040, stoneDark: 0x181620, eye: 0xc08aff, glow: 0x9b62f5, dot: "#3a354a", pbr: { roughness: 0.24, metalness: 0.68, emissive: 0x2d184d, emissiveIntensity: 0.22, trimMetalness: 0.88, trimRoughness: 0.30 } },
+    },
+    dune: {
+      name: "Dune: Arrakis",
+      short: "Atreides/Harkonnen",
+      w: { name: "Atreides", main: 0xd8b473, dark: 0x856434, light: 0xedd39e, trim: 0xcfa042, cloth: 0x33473a, metal: 0xc9a857, skin: 0xd4a481, stone: 0xc4a46b, stoneDark: 0x735b32, eye: 0x4ec5ff, glow: 0x3cb2f5, dot: "#d8b473", pbr: { roughness: 0.60, metalness: 0.70, emissive: 0x1f1404, emissiveIntensity: 0.08, trimMetalness: 0.85, trimRoughness: 0.38 } },
+      b: { name: "Harkonnen", main: 0x2b2928, dark: 0x141312, light: 0x47413c, trim: 0x995833, cloth: 0x3a261c, metal: 0x5c4c40, skin: 0xb89680, stone: 0x38322e, stoneDark: 0x1c1816, eye: 0xff8a3d, glow: 0xd96b27, dot: "#47372d", pbr: { roughness: 0.82, metalness: 0.55, emissive: 0x1f0d05, emissiveIntensity: 0.12, trimMetalness: 0.76, trimRoughness: 0.44 } },
+    },
+    lotr: {
+      name: "El Señor de los Anillos",
+      short: "Gondor/Mordor",
+      w: { name: "Gondor", main: 0xe6e2d8, dark: 0x918e87, light: 0xf7f5f0, trim: 0xcfd6e0, cloth: 0x273545, metal: 0xd6dde6, skin: 0xd8b294, stone: 0xcfd2d6, stoneDark: 0x767a80, eye: 0xe8f1ff, glow: 0xc0d8ff, dot: "#e6e2d8", pbr: { roughness: 0.34, metalness: 0.80, emissive: 0x0c1118, emissiveIntensity: 0.08, trimMetalness: 0.92, trimRoughness: 0.24 } },
+      b: { name: "Mordor", main: 0x1e1a1b, dark: 0x0d0a0b, light: 0x3b2c2a, trim: 0xcc4b1e, cloth: 0x2b120f, metal: 0x453b3b, skin: 0xa6827a, stone: 0x2b2220, stoneDark: 0x140e0d, eye: 0xff5a1f, glow: 0xf24e18, dot: "#8f2c12", pbr: { roughness: 0.56, metalness: 0.62, emissive: 0x4d1404, emissiveIntensity: 0.34, trimMetalness: 0.84, trimRoughness: 0.30 } },
     },
     fireice: {
       name: "Reinos de Fuego y Hielo",
@@ -2415,13 +2515,14 @@
     },
   };
 
-  // 4 Escenarios / Tableros en tiempo real (sin reiniciar la partida)
+  // Escenarios / Tableros en tiempo real (sin reiniciar la partida)
   const SCENARIOS = {
     castle: {
       name: "Gran Salón del Castillo",
       bg: 0x191410, fog: 0x191410, fogDensity: 0.020,
       lightSq: ["#dfd0b4", "#a38762"], darkSq: ["#61422e", "#332014"],
       wood: 0x452d1d, trim: 0xb88f46, trimEmissive: 0x000000, trimEmInt: 0,
+      boardRough: 0.58, boardMetal: 0.05,
       floor: 0x261f19, pillar: 0x423830, banner: 0x732326,
       flame: 0xf29f46, torchColor: 0xed923b, torchInt: 0.60,
       hemiSky: 0xebd9bc, hemiGround: 0x2b1f18, hemiInt: 0.42,
@@ -2430,6 +2531,51 @@
       spotColor: 0xf2d49e,
       crackEmissive: 0x000000, crackInt: 0,
       outline: 0x241b16,
+    },
+    hogwarts: {
+      name: "Gran Comedor de Hogwarts",
+      bg: 0x12121e, fog: 0x12121e, fogDensity: 0.020,
+      lightSq: ["#dbd4c4", "#a69e8e"], darkSq: ["#2d2b3b", "#171622"],
+      wood: 0x262230, trim: 0xb8964e, trimEmissive: 0x4c378a, trimEmInt: 0.36,
+      boardRough: 0.42, boardMetal: 0.24,
+      floor: 0x171522, pillar: 0x353142, banner: 0x5c1f24,
+      flame: 0x8cc9ff, torchColor: 0x7db8f5, torchInt: 0.58,
+      hemiSky: 0xb9ccf0, hemiGround: 0x1e1830, hemiInt: 0.40,
+      keyColor: 0xd9e4fa, keyInt: 0.84,
+      rimColor: 0xa27ef0, rimInt: 0.66,
+      spotColor: 0xc2d8fa,
+      crackEmissive: 0x5a42a8, crackInt: 0.45,
+      outline: 0x1a1824,
+    },
+    dune: {
+      name: "Arrakis · Desierto de Dune",
+      bg: 0x291a0e, fog: 0x3d2613, fogDensity: 0.018,
+      lightSq: ["#e0c189", "#b0894a"], darkSq: ["#403227", "#211812"],
+      wood: 0x3d2a18, trim: 0xd4a242, trimEmissive: 0x5e3b0f, trimEmInt: 0.22,
+      boardRough: 0.66, boardMetal: 0.34,
+      floor: 0x2e1e12, pillar: 0x59412b, banner: 0x33473a,
+      flame: 0xf5a442, torchColor: 0xeb8f2a, torchInt: 0.70,
+      hemiSky: 0xf5d49c, hemiGround: 0x3d2410, hemiInt: 0.44,
+      keyColor: 0xffd796, keyInt: 0.92,
+      rimColor: 0x4ec5ff, rimInt: 0.56,
+      spotColor: 0xf5c87d,
+      crackEmissive: 0x804c18, crackInt: 0.32,
+      outline: 0x24170c,
+    },
+    lotr: {
+      name: "Gondor y Mordor",
+      bg: 0x171110, fog: 0x211412, fogDensity: 0.021,
+      lightSq: ["#ebe6dc", "#b5afa4"], darkSq: ["#291c1a", "#140c0b"],
+      wood: 0x211716, trim: 0xcfd6e0, trimEmissive: 0xb83812, trimEmInt: 0.46,
+      boardRough: 0.44, boardMetal: 0.30,
+      floor: 0x1c1413, pillar: 0x382e2d, banner: 0x273545,
+      flame: 0xf26422, torchColor: 0xe64a17, torchInt: 0.80,
+      hemiSky: 0xd8dfe8, hemiGround: 0x36140c, hemiInt: 0.38,
+      keyColor: 0xf0ebe3, keyInt: 0.88,
+      rimColor: 0xe65f29, rimInt: 0.72,
+      spotColor: 0xe8b89b,
+      crackEmissive: 0xcf3811, crackInt: 0.78,
+      outline: 0x1c1210,
     },
     obsidian: {
       name: "Fortaleza de Obsidiana",
@@ -2566,9 +2712,34 @@
     castle()   { this.tone("triangle", 360, 125, 0.07, 0.13); this.tone("triangle", 480, 155, 0.07, 0.13, 0.14); this.tone("sine", 620, 820, 0.16, 0.06, 0.25); },
     check()    { this.tone("sawtooth", 480, 480, 0.1, 0.06); this.tone("sawtooth", 700, 650, 0.24, 0.07, 0.1); },
     victory()  { [392, 523.25, 659.25, 783.99].forEach((f, i) => this.tone("triangle", f, f, 0.34, 0.12, i * 0.12)); },
-    sword()    { this.noise(0.16, 3600, "highpass", 0.17); this.tone("square", 1500, 420, 0.11, 0.08); },
+    sword() {
+      // Choque realista de espadas metálicas: roce de acero (ruido paso-banda) + armónicos desafinados + impacto seco
+      const ctx = this.ensure(); if (!ctx) return;
+      // 1) Roce/afilado del acero (ruido blanco filtrado paso-banda)
+      this.noise(0.18, 2900, "bandpass", 0.20, 0);
+      this.noise(0.14, 5100, "bandpass", 0.14, 0.01);
+      // 2) Armónicos agudos ligeramente desafinados (hojas chocando)
+      const partials = [
+        [2140, 2060, 0.22, 0.065, "triangle"],
+        [2970, 2860, 0.19, 0.055, "sine"],
+        [3890, 3710, 0.16, 0.045, "sine"],
+        [4720, 4490, 0.13, 0.032, "triangle"],
+      ];
+      for (const [f1, f2, dur, vol, type] of partials) {
+        this.tone(type, f1, f2, dur, vol, 0);
+      }
+      // 3) Segundo repique metálico sutil
+      this.tone("sine", 3420, 3260, 0.14, 0.035, 0.028);
+      // 4) Golpe seco grave de cuerpo
+      this.tone("sine", 145, 46, 0.16, 0.22, 0.005);
+    },
     shield()   { this.tone("triangle", 640, 180, 0.18, 0.16); this.noise(0.09, 1400, "bandpass", 0.12); },
-    hit()      { this.tone("sine", 150, 38, 0.2, 0.26); this.noise(0.12, 580, "lowpass", 0.16); },
+    hit() {
+      // Impacto seco grave al caer la pieza
+      this.tone("sine", 135, 36, 0.22, 0.28, 0);
+      this.noise(0.12, 520, "lowpass", 0.18, 0);
+      this.noise(0.08, 2100, "bandpass", 0.07, 0);
+    },
     rock()     { this.tone("sine", 88, 28, 0.38, 0.28); this.noise(0.32, 260, "lowpass", 0.22); },
     zap()      { this.tone("sawtooth", 1250, 170, 0.28, 0.11); this.noise(0.24, 2700, "bandpass", 0.14); },
     magic()    { [523, 659, 784, 1046].forEach((f, i) => this.tone("sine", f, f * 1.15, 0.24, 0.08, i * 0.06)); },
@@ -2585,40 +2756,12 @@
     yawn()     { this.tone("sine", 320, 165, 0.48, 0.07); },
   };
 
+  // Voces robóticas desactivadas (solo SFX Web Audio metálicos de impacto)
   const VoiceFX = {
-    enabled: true,
+    enabled: false,
     voice: null,
-    profiles: {
-      p: { pitch: 1.22, rate: 1.08 },
-      n: { pitch: 1.02, rate: 1.04 },
-      b: { pitch: 0.92, rate: 0.92 },
-      r: { pitch: 0.62, rate: 0.84 },
-      q: { pitch: 1.32, rate: 0.98 },
-      k: { pitch: 0.82, rate: 0.90 },
-    },
-    init() {
-      if (!("speechSynthesis" in window)) return;
-      const pick = () => {
-        const vs = window.speechSynthesis.getVoices() || [];
-        this.voice = vs.find((v) => /^es-ES/i.test(v.lang)) || vs.find((v) => /^es/i.test(v.lang)) || null;
-      };
-      pick();
-      if (window.speechSynthesis.onvoiceschanged !== undefined) window.speechSynthesis.onvoiceschanged = pick;
-    },
-    speak(text, pieceType = "n") {
-      if (!this.enabled || !text || !("speechSynthesis" in window)) return;
-      try {
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text);
-        u.lang = (this.voice && this.voice.lang) || "es-ES";
-        if (this.voice) u.voice = this.voice;
-        const prof = this.profiles[pieceType] || { pitch: 1, rate: 1 };
-        u.pitch = prof.pitch;
-        u.rate = prof.rate;
-        u.volume = 0.92;
-        window.speechSynthesis.speak(u);
-      } catch {}
-    },
+    init() { this.stop(); },
+    speak() {},
     stop() {
       try { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch {}
     },
@@ -3904,6 +4047,16 @@
     const sqTex = getScenarioSqTextures(key);
     lightSqMat.map = sqTex.light; lightSqMat.needsUpdate = true;
     darkSqMat.map = sqTex.dark; darkSqMat.needsUpdate = true;
+    if (s.boardRough !== undefined) {
+      lightSqMat.roughness = s.boardRough;
+      darkSqMat.roughness = Math.max(0.18, s.boardRough - 0.08);
+      woodMat.roughness = s.boardRough;
+    }
+    if (s.boardMetal !== undefined) {
+      lightSqMat.metalness = s.boardMetal * 0.5;
+      darkSqMat.metalness = s.boardMetal;
+      woodMat.metalness = s.boardMetal * 0.45;
+    }
 
     scene.background.setHex(s.bg);
     scene.fog.color.setHex(s.fog);
@@ -4961,6 +5114,25 @@
         for (const k of ["main", "light", "dark", "cloth", "stone", "stoneDark"]) {
           mats[k].metalness = mp.metalness;
           mats[k].roughness = mp.roughness;
+          if (mats[k].emissive) { mats[k].emissive.setHex(0x000000); mats[k].emissiveIntensity = 0; }
+        }
+      } else if (N.pbr) {
+        const tp = N.pbr;
+        for (const k of ["main", "light", "dark", "stone", "stoneDark"]) {
+          mats[k].metalness = tp.metalness;
+          mats[k].roughness = tp.roughness;
+          if (mats[k].emissive) {
+            mats[k].emissive.setHex(tp.emissive || 0x000000);
+            mats[k].emissiveIntensity = tp.emissiveIntensity || 0;
+          }
+        }
+        mats.trim.metalness = tp.trimMetalness !== undefined ? tp.trimMetalness : 0.84;
+        mats.trim.roughness = tp.trimRoughness !== undefined ? tp.trimRoughness : 0.29;
+        mats.metal.metalness = Math.max(0.72, tp.metalness);
+        mats.metal.roughness = Math.min(0.45, tp.roughness);
+      } else {
+        for (const k of ["main", "light", "dark", "stone", "stoneDark"]) {
+          if (mats[k].emissive) { mats[k].emissive.setHex(0x000000); mats[k].emissiveIntensity = 0; }
         }
       }
     };
@@ -5213,17 +5385,22 @@
     tempEffects.push({ mesh: disc, life, maxLife: life });
   }
 
+  function _disposeTempMesh(mesh) {
+    scene.remove(mesh);
+    if (mesh.material && mesh.material.dispose) mesh.material.dispose();
+  }
+
   function clearEffects() {
-    while (particles.length) scene.remove(particles.pop().mesh);
-    while (tempEffects.length) scene.remove(tempEffects.pop().mesh);
-    while (shockwaves.length) scene.remove(shockwaves.pop().mesh);
+    while (particles.length) _disposeTempMesh(particles.pop().mesh);
+    while (tempEffects.length) _disposeTempMesh(tempEffects.pop().mesh);
+    while (shockwaves.length) _disposeTempMesh(shockwaves.pop().mesh);
   }
 
   function stepEffects(dt) {
     for (let i = particles.length - 1; i >= 0; i--) {
       const pt = particles[i];
       pt.life -= dt;
-      if (pt.life <= 0) { scene.remove(pt.mesh); particles.splice(i, 1); continue; }
+      if (pt.life <= 0) { _disposeTempMesh(pt.mesh); particles.splice(i, 1); continue; }
       pt.vy -= pt.gravity * dt;
       pt.mesh.position.x += pt.vx * dt;
       pt.mesh.position.y += pt.vy * dt;
@@ -5239,7 +5416,7 @@
     for (let i = tempEffects.length - 1; i >= 0; i--) {
       const ef = tempEffects[i];
       ef.life -= dt;
-      if (ef.life <= 0) { scene.remove(ef.mesh); tempEffects.splice(i, 1); continue; }
+      if (ef.life <= 0) { _disposeTempMesh(ef.mesh); tempEffects.splice(i, 1); continue; }
       const r = ef.life / ef.maxLife;
       ef.mesh.material.opacity = Math.min(0.85, r * 1.35);
       if (ef.growY) {
@@ -5250,7 +5427,7 @@
     for (let i = shockwaves.length - 1; i >= 0; i--) {
       const sw = shockwaves[i];
       sw.life -= dt;
-      if (sw.life <= 0) { scene.remove(sw.mesh); shockwaves.splice(i, 1); continue; }
+      if (sw.life <= 0) { _disposeTempMesh(sw.mesh); shockwaves.splice(i, 1); continue; }
       const prog = 1 - sw.life / sw.maxLife;
       const sc = 0.35 + (1 - Math.pow(1 - prog, 3)) * sw.maxScale;
       sw.mesh.scale.setScalar(sc);
@@ -5533,12 +5710,8 @@
           return;
         }
 
-        // === FASE 2: ANTICIPACIÓN CÓMICA Y VOZ EN ESPAÑOL (0.18 -> 0.40) ===
+        // === FASE 2: ANTICIPACIÓN (0.18 -> 0.40, sin voz robótica ni subtítulos) ===
         aR.position.copy(aStand);
-        once("voice", () => {
-          $("duelQuote").textContent = `«${info.quote}»`;
-          VoiceFX.speak(info.quote, A.type);
-        });
 
         const ant = seg(p, 0.18, 0.40);
         if (p < 0.40) { const sq = Math.sin(ant * Math.PI) * 0.12; setSquash(aR, 1 + sq, 1 - sq, 1 + sq); } else if (info.arch !== "burp" && info.arch !== "smash") { aR.scale.lerp(new THREE.Vector3(1,1,1), 0.18); }
@@ -5829,6 +6002,9 @@
   // Parejas de casillas de torneo limpias y de alto contraste para el modo 2D
   const BOARD_2D_THEMES = {
     castle:   { light: "#f0d9b5", dark: "#7b5c43", frame: "#2b211a", border: "#3a2d24" }, // Madera clásica torneo
+    hogwarts: { light: "#e3ddd0", dark: "#3b384d", frame: "#1b1926", border: "#35304a" }, // Piedra rúnica y obsidiana
+    dune:     { light: "#ecd2a0", dark: "#694d32", frame: "#2b1d12", border: "#4d3520" }, // Arena Atreides y bronce Harkonnen
+    lotr:     { light: "#efece6", dark: "#473532", frame: "#1f1514", border: "#6e2a17" }, // Mármol Gondor y brasa Mordor
     garden:   { light: "#eae0cf", dark: "#6f8a6e", frame: "#233024", border: "#354a37" }, // Verde clásico ajedrez
     obsidian: { light: "#dde3ed", dark: "#4c5f7a", frame: "#1b2230", border: "#303b52" }, // Pizarra nítida nocturna
     volcano:  { light: "#f0d4c0", dark: "#864f3e", frame: "#2b1914", border: "#4d2c22" }, // Terracota cálida
@@ -6245,22 +6421,7 @@
   }
 
   function renderCoords2D() {
-    const files = state.flip2d ? "HGFEDCBA" : "ABCDEFGH";
-    const ranks = state.flip2d ? "12345678" : "87654321";
-    const fillBar = (id, chars) => {
-      const el = $(id);
-      if (!el) return;
-      el.innerHTML = "";
-      for (const ch of chars) {
-        const s = document.createElement("span");
-        s.textContent = ch;
-        el.appendChild(s);
-      }
-    };
-    fillBar("coordTop", files);
-    fillBar("coordBot", files);
-    fillBar("coordLeft", ranks);
-    fillBar("coordRight", ranks);
+    // Las coordenadas ahora se dibujan dentro de las casillas en renderBoard2D()
   }
 
   function renderBoard2D() {
@@ -6280,8 +6441,6 @@
       if (!legalMap.has(m.to)) legalMap.set(m.to, !!m.captured);
     }
 
-    renderCoords2D();
-
     const frag = document.createDocumentFragment();
     for (let gr = 0; gr < 8; gr++) {
       for (let gc = 0; gc < 8; gc++) {
@@ -6297,6 +6456,23 @@
         if (last && last.from === idx) sq.classList.add("last-from");
         if (last && last.to === idx) sq.classList.add("last-to");
         if (idx === kingIdx) sq.classList.add("check");
+
+        // Coordenadas dentro de las casillas (alto contraste opuesto)
+        const coordColor = isLight ? t2d.dark : t2d.light;
+        if (gc === 0) {
+          const rk = document.createElement("span");
+          rk.className = "coord2d-rank";
+          rk.textContent = String(8 - r);
+          rk.style.color = coordColor;
+          sq.appendChild(rk);
+        }
+        if (gr === 7) {
+          const fl = document.createElement("span");
+          fl.className = "coord2d-file";
+          fl.textContent = "abcdefgh"[c];
+          fl.style.color = coordColor;
+          sq.appendChild(fl);
+        }
 
         const p = state.chess.b[idx];
         if (p) {
@@ -6397,10 +6573,8 @@
       $("lastDuelDesc").textContent = `${PIECE_NAMES[attType]} venció a ${PIECE_NAMES[defenderType]} — ${info.ref}.`;
       const qEl = $("duel2dQuote");
       if (qEl) {
-        qEl.textContent = `⚔ ${info.title}: «${info.quote}»`;
-        qEl.hidden = false;
-        clearTimeout(playCapture2DVfx.qt);
-        playCapture2DVfx.qt = setTimeout(() => { qEl.hidden = true; }, 2200);
+        qEl.hidden = true;
+        qEl.textContent = "";
       }
 
       // Fantasma atacante deslizándose rápido hacia la casilla objetivo
@@ -6416,7 +6590,8 @@
       });
 
       setTimeout(() => {
-        AudioFX.hit();
+        AudioFX.sword();
+        setTimeout(() => AudioFX.hit(), 55);
         const cx = (dG.gc + 0.5) * 12.5;
         const cy = (dG.gr + 0.5) * 12.5;
 
@@ -7670,10 +7845,102 @@
   const wsTurn = new THREE.Group();
   wsScene.add(wsTurn);
   const wsPedMat = new THREE.MeshStandardMaterial({ color: 0x3b2c22, roughnessMap: PBR.wood.rough, bumpMap: PBR.wood.bump, bumpScale: 0.02, roughness: 0.52, metalness: 0.12 });
-  const wsTrimMat = new THREE.MeshStandardMaterial({ color: 0xc99c4a, roughness: 0.28, metalness: 0.85 });
-  const wsFloor = new THREE.Mesh(new THREE.CircleGeometry(8, 36), new THREE.MeshStandardMaterial({ color: 0x221a15, roughness: 0.86, metalness: 0.05 }));
+  const wsTrimMat = new THREE.MeshStandardMaterial({ color: 0xc99c4a, roughness: 0.28, metalness: 0.85, emissive: 0x000000, emissiveIntensity: 0 });
+  const wsFloorMat = new THREE.MeshStandardMaterial({ color: 0x221a15, roughness: 0.86, metalness: 0.05 });
+  const wsFloor = new THREE.Mesh(new THREE.CircleGeometry(8, 36), wsFloorMat);
   wsFloor.rotation.x = -Math.PI / 2; wsFloor.position.y = -0.34; wsFloor.receiveShadow = true;
   wsScene.add(wsFloor);
+
+  // Temáticas cinematográficas / fantasía (guardadas en localStorage: bc3d_set_theme)
+  const SET_THEME_KEY = "bc3d_set_theme";
+  const SET_THEMES = {
+    classic_set: {
+      name: "Clásico Realista",
+      palKey: "hall",
+      scenario: "castle",
+      pedColor: 0x3b2c22, pedRough: 0.52, pedMetal: 0.12,
+      trimColor: 0xc99c4a, trimEm: 0x000000, trimEmInt: 0,
+      floorColor: 0x221a15, bgColor: 0x1b1511,
+      rimColor: 0xa3c8f5, spotColor: 0xffe1a6,
+    },
+    hogwarts: {
+      name: "Harry Potter: Ajedrez Mágico",
+      palKey: "hogwarts",
+      scenario: "hogwarts",
+      pedColor: 0x262432, pedRough: 0.42, pedMetal: 0.34,
+      trimColor: 0xb8964e, trimEm: 0x5a42a8, trimEmInt: 0.55,
+      floorColor: 0x16141f, bgColor: 0x12111d,
+      rimColor: 0xa27ef0, spotColor: 0xc2d8fa,
+    },
+    dune: {
+      name: "Dune: Arrakis",
+      palKey: "dune",
+      scenario: "dune",
+      pedColor: 0x3a2a1c, pedRough: 0.60, pedMetal: 0.42,
+      trimColor: 0xd4a242, trimEm: 0x704512, trimEmInt: 0.30,
+      floorColor: 0x241911, bgColor: 0x1f150c,
+      rimColor: 0x4ec5ff, spotColor: 0xffd796,
+    },
+    lotr: {
+      name: "El Señor de los Anillos",
+      palKey: "lotr",
+      scenario: "lotr",
+      pedColor: 0x211918, pedRough: 0.46, pedMetal: 0.44,
+      trimColor: 0xcfd6e0, trimEm: 0xc93f14, trimEmInt: 0.62,
+      floorColor: 0x160f0e, bgColor: 0x140e0d,
+      rimColor: 0xe65f29, spotColor: 0xe8b89b,
+    },
+  };
+
+  function loadSavedSetTheme() {
+    try {
+      const k = localStorage.getItem(SET_THEME_KEY);
+      return (k && SET_THEMES[k]) ? k : "classic_set";
+    } catch {
+      return "classic_set";
+    }
+  }
+  let currentSetTheme = loadSavedSetTheme();
+
+  function updateSetThemeCards() {
+    document.querySelectorAll("#wsSetThemeGrid .ws-theme-card").forEach((b) => {
+      b.classList.toggle("active", b.dataset.setTheme === currentSetTheme);
+    });
+  }
+
+  function applySetTheme(themeKey, persist = true) {
+    const t = SET_THEMES[themeKey] || SET_THEMES.classic_set;
+    currentSetTheme = SET_THEMES[themeKey] ? themeKey : "classic_set";
+    if (persist) {
+      try { localStorage.setItem(SET_THEME_KEY, currentSetTheme); } catch {}
+    }
+    applyScenario(t.scenario);
+    applyPaletteAll(t.palKey);
+
+    // Actualizar pedestal y ambiente del Taller al instante
+    wsPedMat.color.setHex(t.pedColor);
+    wsPedMat.roughness = t.pedRough;
+    wsPedMat.metalness = t.pedMetal;
+    wsTrimMat.color.setHex(t.trimColor);
+    wsTrimMat.emissive.setHex(t.trimEm);
+    wsTrimMat.emissiveIntensity = t.trimEmInt;
+    wsFloorMat.color.setHex(t.floorColor);
+    wsScene.background.setHex(t.bgColor);
+    wsRim.color.setHex(t.rimColor);
+    wsSpot.color.setHex(t.spotColor);
+
+    updateSetThemeCards();
+    if (state.inWorkshop) rebuildWsPiece(true);
+    if (wsState.tab === "pergaminos") renderScrollBoard();
+  }
+
+  document.querySelectorAll("#wsSetThemeGrid .ws-theme-card").forEach((btn) => {
+    btn.onclick = () => {
+      const key = btn.dataset.setTheme;
+      applySetTheme(key, true);
+      toast(`Temática: ${SET_THEMES[key].name}`);
+    };
+  });
   const wsBase1 = new THREE.Mesh(new THREE.CylinderGeometry(1.42, 1.62, 0.22, 32), wsPedMat);
   wsBase1.position.y = -0.23; wsBase1.receiveShadow = true; wsBase1.castShadow = true; wsTurn.add(wsBase1);
   const wsBase2 = new THREE.Mesh(new THREE.CylinderGeometry(1.18, 1.32, 0.14, 32), wsPedMat);
@@ -8321,7 +8588,7 @@
   }
 
   buildGalleryMatrix();
-  applyScenario("castle");
+  applySetTheme(currentSetTheme, false);
   setSheetOpen(false);
   applyResponsiveViewport(true);
   rebuildBoardPieces();
